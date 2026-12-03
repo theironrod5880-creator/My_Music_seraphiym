@@ -87,7 +87,29 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 .tt-shutter{width:82px;height:82px;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.25)}
 .tt-input{width:100%;box-sizing:border-box;background:#05030d;color:#fff;border:1px solid #4c3a9e;border-radius:12px;padding:11px;margin:6px 0}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js">
+// ===== Share tab + accounts =====
+function shareOut(t){document.getElementById('shareOut').textContent=t}
+function doShare(title,text,url){const payload=title+'\n'+text+'\n'+url;if(window.AndroidShare&&AndroidShare.shareText){AndroidShare.shareText(title,text,url);shareOut('Share sheet opened.');return}if(navigator.share){navigator.share({title,text,url}).then(()=>shareOut('Shared.')).catch(()=>shareOut('Share cancelled.'));return}if(navigator.clipboard){navigator.clipboard.writeText(payload);shareOut('Share text copied.')}else shareOut(payload)}
+document.getElementById('shareNowBtn').onclick=()=>doShare(document.getElementById('shareTitle').value,document.getElementById('shareText').value,document.getElementById('shareUrl').value);
+document.getElementById('shareCopyBtn').onclick=()=>{const u=document.getElementById('shareUrl').value;if(navigator.clipboard)navigator.clipboard.writeText(u);shareOut('Link copied: '+u)};
+document.getElementById('shareProfileBtn').onclick=()=>{const a=currentAccount();doShare('Man Born In The Mud','Follow '+(a?a.handle:'@man.born.in.the.mud')+' on Seraphiym — songs & testimony.','https://theironrod5880-creator.github.io/My_Music_seraphiym/')};
+document.getElementById('shareLatestBtn').onclick=()=>{const posts=ttSeed();const p=posts[0];doShare(p.title,p.text+' '+p.creator,'https://theironrod5880-creator.github.io/My_Music_seraphiym/')};
+async function hashPass(pw){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('seraphiym:'+pw));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function loadAccounts(){try{return JSON.parse(localStorage.getItem('seraphiym_accounts_v1')||'[]')}catch(e){return[]}}
+function saveAccounts(a){localStorage.setItem('seraphiym_accounts_v1',JSON.stringify(a))}
+function currentAccount(){try{return JSON.parse(localStorage.getItem('seraphiym_session_v1')||'null')}catch(e){return null}}
+function setSession(a){if(a)localStorage.setItem('seraphiym_session_v1',JSON.stringify(a));else localStorage.removeItem('seraphiym_session_v1');renderAccount()}
+function renderAccount(){const a=currentAccount();document.getElementById('accountStatus').textContent=a?('Signed in as '+a.name+' ('+a.handle+'). Posts will use this handle.'):'Not signed in. Create an account or sign in.';const srv=localStorage.getItem('seraphiym_account_server')||'';document.getElementById('acctServer').value=srv}
+document.getElementById('acctCreateBtn').onclick=async()=>{const name=document.getElementById('acctName').value.trim();let handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;if(!name||!handle||pw.length<4){document.getElementById('accountStatus').textContent='Enter a name, handle, and a password of at least 4 characters.';return}if(!handle.startsWith('@'))handle='@'+handle;const accts=loadAccounts();if(accts.some(a=>a.handle===handle)){document.getElementById('accountStatus').textContent='That handle already exists on this device. Sign in instead.';return}const acct={name,handle,hash:await hashPass(pw),created:new Date().toISOString()};accts.push(acct);saveAccounts(accts);setSession({name,handle});ttInbox('Account created: '+handle);ttRender()};
+document.getElementById('acctSignInBtn').onclick=async()=>{let handle=document.getElementById('acctHandle').value.trim();if(handle&&!handle.startsWith('@'))handle='@'+handle;const pw=document.getElementById('acctPass').value;const acct=loadAccounts().find(a=>a.handle===handle);if(!acct||acct.hash!==await hashPass(pw)){document.getElementById('accountStatus').textContent='Sign-in failed. Check the handle and password.';return}setSession({name:acct.name,handle:acct.handle})};
+document.getElementById('acctSignOutBtn').onclick=()=>setSession(null);
+document.getElementById('acctSaveServerBtn').onclick=()=>{const u=document.getElementById('acctServer').value.trim();if(u&&!u.startsWith('https://')){document.getElementById('accountStatus').textContent='Use an HTTPS server address.';return}localStorage.setItem('seraphiym_account_server',u);document.getElementById('accountStatus').textContent=u?'Server address saved. Cross-phone accounts connect when the server is deployed.':'Server address cleared.'};
+document.getElementById('acctDeleteBtn').onclick=()=>{const a=currentAccount();if(!a)return;saveAccounts(loadAccounts().filter(x=>x.handle!==a.handle));setSession(null);document.getElementById('accountStatus').textContent='Device account deleted.'};
+const ttPublishBase=document.getElementById('ttPublish').onclick;
+document.getElementById('ttPublish').onclick=()=>{const a=currentAccount();const title=document.getElementById('ttPostTitle').value.trim()||'New Seraphiym post';const text=document.getElementById('ttPostText').value.trim()||'A new creation from Seraphiym Studio.';const posts=ttSeed();posts.unshift({id:'p'+Date.now(),creator:a?a.handle:'@man.born.in.the.mud',title,text,tags:'#Seraphiym #BibleStudy',likes:0,views:1,comments:[],saved:false});ttSavePosts(posts);ttInbox('You published: '+title);document.getElementById('ttStatus').textContent='Published to this device feed. Public server sync comes later.';ttRender();ttScreen('home')};
+renderAccount();
+</script>
 </head>
 <body>
 <div id="ttApp" aria-label="Seraphiym public feed">
@@ -320,6 +342,9 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <div class="row"><button id="aiAskBtn">Ask the AI</button></div>
 <pre class="out" id="aiOut">Your AI help will appear here.</pre>
 </section>
+
+<section class="panel"><h2>Share</h2><p class="small">Share Seraphiym posts, your profile, or the app link. On Android this opens the real share sheet.</p><label>Share title <input id="shareTitle" type="text" value="My Music Seraphiym"></label><label>Share text <textarea id="shareText">Songs, testimony, and Bible study from the man born in the mud.</textarea></label><label>Share link <input id="shareUrl" type="url" value="https://theironrod5880-creator.github.io/My_Music_seraphiym/"></label><div class="row"><button id="shareNowBtn">Share now</button><button class="secondary" id="shareCopyBtn">Copy link</button><button class="secondary" id="shareProfileBtn">Share my profile</button><button class="secondary" id="shareLatestBtn">Share latest post</button></div><pre class="out" id="shareOut">Ready to share.</pre></section>
+<section class="panel"><h2>Accounts</h2><p class="small">Create a Seraphiym account on this device. Your password is stored only as a hash. Cross-phone sign-in needs the Seraphiym server; the server address field below is ready for that connection.</p><pre class="out" id="accountStatus">Not signed in.</pre><label>Display name <input id="acctName" type="text" placeholder="Man Born In The Mud"></label><label>Handle <input id="acctHandle" type="text" placeholder="@man.born.in.the.mud"></label><label>Password <input id="acctPass" type="password" placeholder="Password"></label><div class="row"><button id="acctCreateBtn">Create account</button><button class="secondary" id="acctSignInBtn">Sign in</button><button class="secondary" id="acctSignOutBtn">Sign out</button></div><label>Seraphiym server address (HTTPS, for real cross-phone accounts) <input id="acctServer" type="url" placeholder="https://your-server.example"></label><div class="row"><button class="secondary" id="acctSaveServerBtn">Save server address</button><button class="secondary" id="acctDeleteBtn">Delete this device account</button></div></section>
 </main>
 <script>
 const tracks=["Kick","Snare","Hat","Bass","Banjo","Piano"];
@@ -653,7 +678,7 @@ bryarAct=function(cmd){
 const previewWrap=document.getElementById('previewWrap');
 previewWrap.appendChild(stage);previewWrap.appendChild(picCanvas);
 document.getElementById('pinPic')?.remove();document.getElementById('pinStage')?.remove();
-const tabDefs=[['Bryar','Bryar'],['Beat','Beat Maker'],['Song','Song Studio'],['Video','Video Studio'],['Picture','Picture Editor'],['Documents','Document Tools'],['Voice','Voiceover'],['Vaults','Archival Vaults'],['AEGIS','AEGIS'],['Browser','Internet Browser'],['AI','AI Help']];
+const tabDefs=[['Bryar','Bryar'],['Beat','Beat Maker'],['Song','Song Studio'],['Video','Video Studio'],['Picture','Picture Editor'],['Documents','Document Tools'],['Voice','Voiceover'],['Vaults','Archival Vaults'],['AEGIS','AEGIS'],['Browser','Internet Browser'],['AI','AI Help'],['Share','Share'],['Account','Accounts']];
 const sections=[...document.querySelectorAll('main section.panel')];
 function sectionFor(head){return sections.find(sec=>{const h=sec.querySelector('h2');return h&&h.textContent.trim()===head;});}
 const tabBar=document.getElementById('tabBar');

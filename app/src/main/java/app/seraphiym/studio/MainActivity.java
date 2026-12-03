@@ -40,6 +40,20 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    public class ShareBridge {
+        @JavascriptInterface public void shareText(String title, String text, String url) {
+            try {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_SUBJECT, title);
+                i.putExtra(Intent.EXTRA_TEXT, text + "\n" + url);
+                startActivity(Intent.createChooser(i, title));
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Share failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }
+    }
     public class SystemBridge {
         @JavascriptInterface public String getSystemInfo() {
             try {
@@ -70,6 +84,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(true);
         webView.addJavascriptInterface(new Saver(), "AndroidSaver");
         webView.addJavascriptInterface(new SystemBridge(), "AndroidSystem");
+        webView.addJavascriptInterface(new ShareBridge(), "AndroidShare");
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(PermissionRequest req) { req.grant(req.getResources()); }
@@ -80,7 +95,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        webView.loadUrl("file:///android_asset/index.html?v=37");
+        webView.loadUrl("file:///android_asset/index.html?v=38");
     }
     @Override protected void onActivityResult(int req, int res, Intent data) {
         if (req == 42 && fileCallback != null) {
