@@ -3,11 +3,11 @@ android {
     namespace 'app.seraphiym.studio'
     compileSdk 36
     defaultConfig {
-        applicationId 'app.seraphiym.studio'
+        applicationId 'app.seraphiym.mymusic'
         minSdk 26
         targetSdk 34
-        versionCode 40
-        versionName '4.0'
+        versionCode 41
+        versionName '4.1'
     }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        webView.loadUrl("file:///android_asset/index.html?v=40");
+        webView.loadUrl("file:///android_asset/index.html?v=41");
     }
     @Override protected void onActivityResult(int req, int res, Intent data) {
         if (req == 42 && fileCallback != null) {
