@@ -109,6 +109,18 @@ document.getElementById('acctDeleteBtn').onclick=()=>{const a=currentAccount();i
 const ttPublishBase=document.getElementById('ttPublish').onclick;
 document.getElementById('ttPublish').onclick=()=>{const a=currentAccount();const title=document.getElementById('ttPostTitle').value.trim()||'New Seraphiym post';const text=document.getElementById('ttPostText').value.trim()||'A new creation from Seraphiym Studio.';const posts=ttSeed();posts.unshift({id:'p'+Date.now(),creator:a?a.handle:'@man.born.in.the.mud',title,text,tags:'#Seraphiym #BibleStudy',likes:0,views:1,comments:[],saved:false});ttSavePosts(posts);ttInbox('You published: '+title);document.getElementById('ttStatus').textContent='Published to this device feed. Public server sync comes later.';ttRender();ttScreen('home')};
 renderAccount();
+
+// ===== Server sync for real cross-phone accounts =====
+function serverBase(){return (localStorage.getItem('seraphiym_account_server')||'').replace(/\/$/,'')}
+async function serverPost(path,data,auth){const base=serverBase();if(!base)return null;const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...(auth&&localStorage.getItem('seraphiym_token')?{Authorization:'Bearer '+localStorage.getItem('seraphiym_token')}:{})},body:JSON.stringify(data)});return r.json()}
+async function loadServerPosts(){const base=serverBase();if(!base)return;try{const r=await fetch(base+'/posts');const d=await r.json();if(d.posts&&d.posts.length){ttSavePosts(d.posts);ttRender()}}catch(e){}}
+const acctCreateLocal=document.getElementById('acctCreateBtn').onclick;
+document.getElementById('acctCreateBtn').onclick=async()=>{if(serverBase()){const name=document.getElementById('acctName').value.trim();const handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;const d=await serverPost('/register',{name,handle,password:pw});if(d&&d.ok){const l=await serverPost('/login',{handle,password:pw});if(l&&l.ok){localStorage.setItem('seraphiym_token',l.token);setSession({name:l.name,handle:l.handle});loadServerPosts();return}}document.getElementById('accountStatus').textContent='Server account failed: '+((d&&d.error)||'check server address');return}return acctCreateLocal()};
+const acctSignInLocal=document.getElementById('acctSignInBtn').onclick;
+document.getElementById('acctSignInBtn').onclick=async()=>{if(serverBase()){const handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;const l=await serverPost('/login',{handle,password:pw});if(l&&l.ok){localStorage.setItem('seraphiym_token',l.token);setSession({name:l.name,handle:l.handle});loadServerPosts();return}document.getElementById('accountStatus').textContent='Server sign-in failed.';return}return acctSignInLocal()};
+const ttPublishLocal=document.getElementById('ttPublish').onclick;
+document.getElementById('ttPublish').onclick=async()=>{await ttPublishLocal();if(serverBase()&&localStorage.getItem('seraphiym_token')){const posts=ttSeed();const p=posts[0];await serverPost('/posts',{title:p.title,text:p.text,tags:p.tags},true);loadServerPosts()}};
+loadServerPosts();
 </script>
 </head>
 <body>
