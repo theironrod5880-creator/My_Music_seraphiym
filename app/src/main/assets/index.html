@@ -292,6 +292,17 @@ loadServerPosts();
 <button class="secondary" id="styleBtn">Bryar, build style</button>
 <button id="renderSongBtn">Create song</button>
 </div>
+
+<div class="panel" style="margin-top:12px"><h3>Files for creation and editing</h3><p class="small">Choose a song file to edit from, load lyrics from a text file, browse your device files, or search/load from the cloud.</p>
+<label>Choose audio file <input id="songFileAudio" type="file" accept="audio/*"></label>
+<label>Choose lyrics or text file <input id="songFileText" type="file" accept=".txt,.md,text/plain"></label>
+<div class="row"><button class="secondary" id="songBrowseBtn">Browse files</button><button class="secondary" id="songUseFileBtn">Use file title</button></div>
+<audio id="songPreview" controls style="width:100%;margin-top:8px"></audio>
+<label>Cloud audio link <input id="songCloudUrl" type="url" placeholder="Paste a cloud audio link"></label>
+<div class="row"><button class="secondary" id="songCloudLoadBtn">Load cloud audio</button></div>
+<label>Cloud / web search <input id="songCloudSearch" type="text" placeholder="Search songs, lyrics, sounds"></label>
+<div class="row"><button class="secondary" id="songCloudSearchBtn">Search cloud and web</button><button class="secondary" id="songSearchLyricsBtn">Search lyrics</button></div>
+<p class="small" id="songFileStatus">No file chosen yet.</p></div>
 <label>Song length (seconds) <input id="songLen" type="number" min="8" max="120" value="30"></label>
 <p class="small" id="songStatus">No song rendered yet.</p>
 </section>
@@ -629,6 +640,18 @@ document.getElementById('renderSongBtn').onclick=()=>{
  rec.start(500);songStatus('Creating your song… '+secs+' seconds.');
  setTimeout(()=>rec.stop(),secs*1000);
 };
+
+// ===== Song files, browsing, and cloud search =====
+function songFileStatus(t){document.getElementById('songFileStatus').textContent=t}
+let songChosenFile=null;
+document.getElementById('songBrowseBtn').onclick=()=>document.getElementById('songFileAudio').click();
+document.getElementById('songFileAudio').onchange=e=>{const f=e.target.files[0];if(!f)return;songChosenFile=f;const url=URL.createObjectURL(f);const a=document.getElementById('songPreview');a.src=url;a.onloadedmetadata=()=>songFileStatus('Audio loaded: '+f.name+' · '+Math.round(a.duration||0)+' seconds. Press play, edit the title/style/lyrics, then create your song.');document.getElementById('songTitle').value=f.name.replace(/\.[^.]+$/,'');songStatus('File ready for creation and editing: '+f.name)};
+document.getElementById('songFileText').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();document.getElementById('songLyrics').value=t;if(!document.getElementById('songTitle').value)document.getElementById('songTitle').value=f.name.replace(/\.[^.]+$/,'');songFileStatus('Lyrics loaded from '+f.name+'. Edit them above.');songStatus('Lyrics file loaded.')};
+document.getElementById('songUseFileBtn').onclick=()=>{if(songChosenFile){document.getElementById('songTitle').value=songChosenFile.name.replace(/\.[^.]+$/,'');songFileStatus('Title set from file: '+songChosenFile.name)}else songFileStatus('Choose an audio file first.')};
+document.getElementById('songCloudLoadBtn').onclick=()=>{const u=document.getElementById('songCloudUrl').value.trim();if(!u){songFileStatus('Paste a cloud audio link first.');return}const a=document.getElementById('songPreview');a.src=u;songFileStatus('Cloud audio loading. If it will not play, the cloud link may block direct playback; download it to the phone, then choose it from files.')};
+function songSearch(q){const query=(q||document.getElementById('songCloudSearch').value.trim()||document.getElementById('songTitle').value.trim()||'songs');showTab('Browser');if(typeof brOpen==='function')brOpen('https://www.google.com/search?q='+encodeURIComponent(query));songFileStatus('Searching cloud and web for: '+query)}
+document.getElementById('songCloudSearchBtn').onclick=()=>songSearch();
+document.getElementById('songSearchLyricsBtn').onclick=()=>songSearch((document.getElementById('songTitle').value.trim()||'song')+' lyrics');
 // Bryar expert commands for the toolset
 const bryarActBase=bryarAct;
 bryarAct=function(cmd){
