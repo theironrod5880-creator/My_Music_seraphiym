@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Music Seraphiym — Studio</title>
+<title>My Music Seraphiym — Studio + Public Feed</title>
 <style>
 :root{--bg:#10131c;--panel:#1b2133;--panel2:#232c45;--gold:#e6b94f;--cream:#f5efe0;--muted:#aab3c5;--line:#39415e;--on:#e6b94f;--off:#2b3350;--now:#7dd3fc}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--cream)}
@@ -54,6 +54,38 @@ main{flex:1 1 auto;overflow-y:auto}
 
 
 @media(max-width:640px){.grid{grid-template-columns:64px repeat(16,1fr);gap:3px}.step{height:28px}.trackname{font-size:12px}h1{font-size:22px}}
+
+/* ===== Seraphiym TikTok-style public shell ===== */
+body.tt-open{overflow:hidden}
+#ttApp{position:fixed;inset:0;z-index:200;background:#05030d;color:#fff;display:none;font-family:Arial,Helvetica,sans-serif}
+body.tt-open #ttApp{display:flex;flex-direction:column}
+.tt-top{display:flex;align-items:center;gap:16px;padding:14px 16px 8px;background:linear-gradient(#000,#05030d)}
+.tt-top b{font-size:18px}.tt-top button{background:none;border:0;color:#cfc8e8;font-weight:800;font-size:16px;padding:4px}
+.tt-top button.active{color:#fff;border-bottom:3px solid #fff}
+.tt-search{margin-left:auto;font-size:22px!important;color:#fff!important}
+.tt-screen{display:none;flex:1;overflow:auto;padding-bottom:78px}.tt-screen.active{display:block}
+.tt-feed{height:calc(100vh - 150px);overflow-y:auto;scroll-snap-type:y mandatory}
+.tt-card{min-height:calc(100vh - 150px);scroll-snap-align:start;position:relative;display:flex;align-items:flex-end;padding:18px;background:radial-gradient(circle at 70% 20%,#6b4dff,#160b35 55%,#05030d);border-bottom:1px solid #24184d}
+.tt-card:nth-child(2){background:radial-gradient(circle at 30% 20%,#b7791f,#2a1605 55%,#05030d)}
+.tt-card:nth-child(3){background:radial-gradient(circle at 60% 25%,#0e7490,#082f3a 55%,#05030d)}
+.tt-card:nth-child(4){background:radial-gradient(circle at 40% 20%,#9d174d,#2b0718 55%,#05030d)}
+.tt-caption{max-width:78%;text-shadow:0 2px 8px #000}.tt-caption h3{margin:0 0 6px;font-size:22px}.tt-caption p{margin:4px 0;line-height:1.35}
+.tt-rail{position:absolute;right:12px;bottom:90px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.tt-rail button{width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;font-weight:900}
+.tt-rail span{font-size:12px;font-weight:800;text-shadow:0 1px 4px #000}
+.tt-disc{width:46px;height:46px;border-radius:50%;background:conic-gradient(#111,#555,#111,#777,#111);border:3px solid #222;animation:ttspin 5s linear infinite}@keyframes ttspin{to{transform:rotate(360deg)}}
+.tt-stories{display:flex;gap:14px;overflow-x:auto;padding:14px}.tt-story{text-align:center;min-width:78px}.tt-story i{display:block;width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a855f7,#f59e0b);border:3px solid #22d3ee;margin:auto}.tt-story b{display:block;margin-top:6px;font-size:13px}
+.tt-bottom{position:absolute;left:0;right:0;bottom:0;height:70px;background:#000;border-top:1px solid #1f183d;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center}
+.tt-bottom button{background:none;border:0;color:#d8d2f2;font-weight:800;font-size:13px}.tt-bottom button.active{color:#fff}
+.tt-plus{display:inline-block;background:linear-gradient(90deg,#22d3ee,#fff,#fb7185);color:#000;border-radius:12px;padding:4px 16px;font-size:24px}
+.tt-panel{margin:14px;background:#100a24;border:1px solid #2b1d5e;border-radius:18px;padding:14px}
+.tt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.tt-grid div{min-height:120px;background:linear-gradient(160deg,#312e81,#111827);padding:8px;font-size:13px}
+.tt-row{display:flex;gap:10px;flex-wrap:wrap}.tt-row button,.tt-panel button{background:#24184d;color:#fff;border:1px solid #4c3a9e;border-radius:12px;padding:10px 12px;font-weight:800}
+.tt-badge{background:#f43f5e;border-radius:999px;padding:1px 7px;font-size:12px}
+.tt-menu{position:absolute;top:54px;right:10px;width:min(340px,92vw);background:#171717;border-radius:16px;padding:14px;display:none;z-index:5}.tt-menu.open{display:block}.tt-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:12px 4px;font-size:16px}
+.tt-camera{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:radial-gradient(circle at 50% 25%,#fef3c7,#78350f 45%,#111827);border-radius:22px;margin:14px;padding:18px}
+.tt-shutter{width:82px;height:82px;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.25)}
+.tt-input{width:100%;box-sizing:border-box;background:#05030d;color:#fff;border:1px solid #4c3a9e;border-radius:12px;padding:11px;margin:6px 0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js">
 // ===== Document Tools =====
@@ -240,9 +272,42 @@ document.getElementById('brReload').onclick=()=>{brFrame.src=brFrame.src;};
 document.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>brOpen(b.dataset.br));
 const bryarActBr=bryarAct;
 bryarAct=function(cmd){const c=cmd.toLowerCase();if(c.startsWith('browse ')){showTab('Browser');brOpen(cmd.slice(7).trim());return 'Browser open.';}if(c.includes('open browser')){showTab('Browser');return 'Browser is open.';}return bryarActBr(cmd);};
+
+// ===== Seraphiym public feed shell (TikTok-style template, Bryar checked) =====
+const ttPostsKey='seraphiym_public_posts_v1';
+function ttLoadPosts(){try{return JSON.parse(localStorage.getItem(ttPostsKey)||'[]')}catch(e){return[]}}
+function ttSavePosts(p){localStorage.setItem(ttPostsKey,JSON.stringify(p))}
+function ttSeed(){let p=ttLoadPosts();if(!p.length){p=[{id:'wheels',creator:'@man.born.in.the.mud',title:'Wheels in the Sky',text:'A song about the wheels that keep time.',tags:'#TeachingTime #BibleStudy',likes:25,views:102,comments:[],saved:false},{id:'temple',creator:'@man.born.in.the.mud',title:'The Temple Stones',text:'The center of the wheel, counted in the open.',tags:'#CenterOfTheWheel #WheelOfTime',likes:76,views:259,comments:[],saved:false},{id:'testimony',creator:'@man.born.in.the.mud',title:'Born in the Mud',text:'Songs and testimony from the man born in the mud.',tags:'#Testimony #PraiseJah',likes:59,views:214,comments:[],saved:false}];ttSavePosts(p)}return p}
+function ttCard(post){return `<article class="tt-card"><div class="tt-caption"><h3>${post.creator}</h3><p><b>${post.title}</b></p><p>${post.text}</p><p>${post.tags||''}</p><p>Bryar checked · love · wisdom · justice · power · ${post.views||0} views</p></div><div class="tt-rail"><button data-tt-follow="${post.creator}">+</button><span>Follow</span><button data-tt-like="${post.id}">♥</button><span>${post.likes||0}</span><button data-tt-comment="${post.id}">💬</button><span>${(post.comments||[]).length}</span><button data-tt-save="${post.id}">▣</button><span>Save</span><button data-tt-share="${post.id}">↗</button><span>Share</span><div class="tt-disc"></div></div></article>`}
+function ttRender(){const posts=ttSeed();document.getElementById('ttFeed').innerHTML=posts.map(ttCard).join('');document.getElementById('ttFriendFeed').innerHTML=posts.filter(p=>p.creator==='@man.born.in.the.mud').map(ttCard).join('');const stories='<div class="tt-story"><i></i><b>Create</b></div>'+[...new Set(posts.map(p=>p.creator))].map(c=>`<div class="tt-story"><i></i><b>${c}</b></div>`).join('');document.getElementById('ttStories').innerHTML=stories;document.getElementById('ttFriendStories').innerHTML=stories;document.getElementById('ttProfileGrid').innerHTML=posts.map(p=>`<div><b>${p.title}</b><br>▶ ${p.views||0} · ♥ ${p.likes||0}</div>`).join('');document.getElementById('ttLikeCount').textContent=posts.reduce((a,p)=>a+(p.likes||0),0);const inbox=JSON.parse(localStorage.getItem('seraphiym_inbox_v1')||'[]');document.getElementById('ttInboxBadge').textContent=inbox.length;document.getElementById('ttInboxList').innerHTML=inbox.length?inbox.map(x=>`<p>${x}</p>`).join(''):'<p>No new activity yet. Likes, saves, comments, and posts will appear here.</p>'}
+function ttInbox(msg){const inbox=JSON.parse(localStorage.getItem('seraphiym_inbox_v1')||'[]');inbox.unshift(msg);localStorage.setItem('seraphiym_inbox_v1',JSON.stringify(inbox.slice(0,50)))}
+function ttScreen(name){document.querySelectorAll('.tt-screen').forEach(x=>x.classList.toggle('active',x.id==='tt-'+name));document.querySelectorAll('[data-tt-screen]').forEach(b=>b.classList.toggle('active',b.dataset.ttScreen===name));document.getElementById('ttMenu').classList.remove('open')}
+document.getElementById('ttOpen').onclick=()=>{document.body.classList.add('tt-open');ttRender()};
+document.getElementById('ttClose').onclick=()=>document.body.classList.remove('tt-open');
+document.getElementById('ttMenuBtn').onclick=()=>document.getElementById('ttMenu').classList.toggle('open');
+document.querySelectorAll('[data-tt-screen]').forEach(b=>b.onclick=()=>ttScreen(b.dataset.ttScreen));
+document.querySelectorAll('[data-studio-tab]').forEach(b=>b.onclick=()=>{document.body.classList.remove('tt-open');showTab(b.dataset.studioTab)});
+document.querySelectorAll('[data-tt-mode]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tt-mode]').forEach(x=>x.classList.toggle('active',x===b));ttScreen(b.dataset.ttMode==='friends'?'friends':'home')});
+document.getElementById('ttShutter').onclick=()=>{document.body.classList.remove('tt-open');showTab('Video')};
+document.getElementById('ttAddSound').onclick=()=>{document.body.classList.remove('tt-open');showTab('Song')};
+document.getElementById('ttPublish').onclick=()=>{const title=document.getElementById('ttPostTitle').value.trim()||'New Seraphiym post';const text=document.getElementById('ttPostText').value.trim()||'A new creation from Seraphiym Studio.';const posts=ttSeed();posts.unshift({id:'p'+Date.now(),creator:'@man.born.in.the.mud',title,text,tags:'#Seraphiym #BibleStudy',likes:0,views:1,comments:[],saved:false});ttSavePosts(posts);ttInbox('You published: '+title);document.getElementById('ttStatus').textContent='Published to this device feed. Public server sync comes later.';ttRender();ttScreen('home')};
+document.getElementById('ttApp').addEventListener('click',e=>{const like=e.target.closest('[data-tt-like]'),save=e.target.closest('[data-tt-save]'),share=e.target.closest('[data-tt-share]'),comment=e.target.closest('[data-tt-comment]'),follow=e.target.closest('[data-tt-follow]');const posts=ttSeed();let changed=false;if(like){const p=posts.find(x=>x.id===like.dataset.ttLike);p.likes=(p.likes||0)+1;ttInbox('Liked: '+p.title);changed=true}if(save){const p=posts.find(x=>x.id===save.dataset.ttSave);p.saved=true;ttInbox('Saved: '+p.title);changed=true}if(comment){const p=posts.find(x=>x.id===comment.dataset.ttComment);const c=prompt('Add a comment');if(c){p.comments=p.comments||[];p.comments.push(c);ttInbox('Comment on: '+p.title);changed=true}}if(follow){ttInbox('Following '+follow.dataset.ttFollow);changed=true}if(share){const p=posts.find(x=>x.id===share.dataset.ttShare);const txt=p.title+' — '+p.text+' from the man born in the mud';if(navigator.clipboard)navigator.clipboard.writeText(txt);ttInbox('Share copied: '+p.title);changed=true}if(changed){ttSavePosts(posts);ttRender()}});
+ttRender();
 </script>
 </head>
 <body>
+<div id="ttApp" aria-label="Seraphiym public feed">
+  <div class="tt-top"><b>LIVE</b><button data-tt-mode="following">Following</button><button data-tt-mode="foryou" class="active">For You</button><button data-tt-mode="friends">Friends</button><button class="tt-search" id="ttSearchBtn">⌕</button><button id="ttMenuBtn">☰</button></div>
+  <div class="tt-menu" id="ttMenu"><b>Assets</b><button data-studio-tab="Vaults">Balance / Vaults</button><b>Personal tools</b><button data-tt-screen="inbox">Activity center</button><button data-studio-tab="Vaults">Offline videos</button><button data-studio-tab="Browser">Your QR code / Browser</button><b>Creation & business tools</b><button data-studio-tab="Bryar">Seraphiym Studio</button><button data-studio-tab="AI">Settings and privacy</button><button id="ttClose">Open full studio</button></div>
+  <section class="tt-screen active" id="tt-home"><div class="tt-stories" id="ttStories"></div><div class="tt-feed" id="ttFeed"></div></section>
+  <section class="tt-screen" id="tt-friends"><div class="tt-stories" id="ttFriendStories"></div><div class="tt-feed" id="ttFriendFeed"></div></section>
+  <section class="tt-screen" id="tt-create"><div class="tt-camera"><button id="ttAddSound">♪ Add sound</button><div class="tt-row"><button>15s</button><button>60s</button><button>10m</button><button>PHOTO</button><button>TEXT</button></div><button class="tt-shutter" id="ttShutter" aria-label="Create"></button><b>CAMERA · TRENDS · LIVE</b></div><div class="tt-panel"><h3>Add to Story</h3><div class="tt-row"><button data-studio-tab="Song">Text / Song</button><button data-studio-tab="Video">Drafts / Video</button><button data-studio-tab="Picture">Picture</button><button data-studio-tab="Beat">Beat</button></div><input class="tt-input" id="ttPostTitle" placeholder="Post title"><textarea class="tt-input" id="ttPostText" placeholder="Write your testimony, song note, or study note"></textarea><input class="tt-input" id="ttPostFile" type="file" accept="image/*,video/*" multiple><button id="ttPublish">Publish to Seraphiym feed</button><p id="ttStatus"></p></div></section>
+  <section class="tt-screen" id="tt-inbox"><div class="tt-panel"><h3>Inbox</h3><p>Activity & new followers <span class="tt-badge" id="ttInboxBadge">0</span></p><div id="ttInboxList"></div></div></section>
+  <section class="tt-screen" id="tt-profile"><div class="tt-panel"><h2>Man Born In The Mud</h2><p>@man.born.in.the.mud</p><p><b id="ttFollowingCount">216</b> Following · <b id="ttFollowerCount">162</b> Followers · <b id="ttLikeCount">17</b> Likes</p><p>from the man born in the mud · songs & testimony · Praise Jah Productions</p><div class="tt-row"><button>Posts</button><button>Drafts: <span id="ttDraftCount">1</span></button><button>Saved</button><button>Liked</button></div></div><div class="tt-grid" id="ttProfileGrid"></div></section>
+  <nav class="tt-bottom"><button data-tt-screen="home" class="active">⌂<br>Home</button><button data-tt-screen="friends">♟<br>Friends</button><button data-tt-screen="create"><span class="tt-plus">+</span></button><button data-tt-screen="inbox">✉<br>Inbox</button><button data-tt-screen="profile">◉<br>Profile</button></nav>
+</div>
+<button id="ttOpen" style="position:fixed;right:14px;bottom:14px;z-index:150;background:#f43f5e;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:900">Seraphiym Feed</button>
+
 <header>
 <h1>My Music Seraphiym</h1>
 <p class="sub">Bryar hosts this studio — beat maker, video, voiceovers, tasks, and AI help in one home.</p>
