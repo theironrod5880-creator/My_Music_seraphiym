@@ -56,7 +56,7 @@ main{flex:1 1 auto;overflow-y:auto}
 @media(max-width:640px){.grid{grid-template-columns:64px repeat(16,1fr);gap:3px}.step{height:28px}.trackname{font-size:12px}h1{font-size:22px}}
 
 /* ===== Seraphiym TikTok-style public shell ===== */
-body.tt-open{overflow:hidden}
+body.tt-open{overflow:hidden}body.tt-open #ttOpen{display:none}
 #ttApp{position:fixed;inset:0;z-index:200;background:#05030d;color:#fff;display:none;font-family:Arial,Helvetica,sans-serif}
 body.tt-open #ttApp{display:flex;flex-direction:column}
 .tt-top{display:flex;align-items:center;gap:16px;padding:14px 16px 8px;background:linear-gradient(#000,#05030d)}
@@ -134,7 +134,7 @@ loadServerPosts();
   <section class="tt-screen" id="tt-profile"><div class="tt-panel"><h2>Man Born In The Mud</h2><p>@man.born.in.the.mud</p><p><b id="ttFollowingCount">216</b> Following · <b id="ttFollowerCount">162</b> Followers · <b id="ttLikeCount">17</b> Likes</p><p>from the man born in the mud · songs & testimony · Praise Jah Productions</p><div class="tt-row"><button>Posts</button><button>Drafts: <span id="ttDraftCount">1</span></button><button>Saved</button><button>Liked</button></div></div><div class="tt-grid" id="ttProfileGrid"></div></section>
   <nav class="tt-bottom"><button data-tt-screen="home" class="active">⌂<br>Home</button><button data-tt-screen="friends">♟<br>Friends</button><button data-tt-screen="create"><span class="tt-plus">+</span></button><button data-tt-screen="inbox">✉<br>Inbox</button><button data-tt-screen="profile">◉<br>Profile</button></nav>
 </div>
-<button id="ttOpen" style="position:fixed;right:14px;bottom:14px;z-index:150;background:#f43f5e;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:900">Seraphiym Feed</button>
+<button id="ttOpen" style="position:fixed;right:14px;bottom:14px;z-index:150;background:#f43f5e;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:900">Open Feed</button>
 
 <header>
 <h1>My Music Seraphiym</h1>
@@ -844,7 +844,7 @@ document.getElementById('ttShutter').onclick=()=>{document.body.classList.remove
 document.getElementById('ttAddSound').onclick=()=>{document.body.classList.remove('tt-open');showTab('Song')};
 document.getElementById('ttPublish').onclick=()=>{const title=document.getElementById('ttPostTitle').value.trim()||'New Seraphiym post';const text=document.getElementById('ttPostText').value.trim()||'A new creation from Seraphiym Studio.';const posts=ttSeed();posts.unshift({id:'p'+Date.now(),creator:'@man.born.in.the.mud',title,text,tags:'#Seraphiym #BibleStudy',likes:0,views:1,comments:[],saved:false});ttSavePosts(posts);ttInbox('You published: '+title);document.getElementById('ttStatus').textContent='Published to this device feed. Public server sync comes later.';ttRender();ttScreen('home')};
 document.getElementById('ttApp').addEventListener('click',e=>{const like=e.target.closest('[data-tt-like]'),save=e.target.closest('[data-tt-save]'),share=e.target.closest('[data-tt-share]'),comment=e.target.closest('[data-tt-comment]'),follow=e.target.closest('[data-tt-follow]');const posts=ttSeed();let changed=false;if(like){const p=posts.find(x=>x.id===like.dataset.ttLike);p.likes=(p.likes||0)+1;ttInbox('Liked: '+p.title);changed=true}if(save){const p=posts.find(x=>x.id===save.dataset.ttSave);p.saved=true;ttInbox('Saved: '+p.title);changed=true}if(comment){const p=posts.find(x=>x.id===comment.dataset.ttComment);const c=prompt('Add a comment');if(c){p.comments=p.comments||[];p.comments.push(c);ttInbox('Comment on: '+p.title);changed=true}}if(follow){ttInbox('Following '+follow.dataset.ttFollow);changed=true}if(share){const p=posts.find(x=>x.id===share.dataset.ttShare);const txt=p.title+' — '+p.text+' from the man born in the mud';if(navigator.clipboard)navigator.clipboard.writeText(txt);ttInbox('Share copied: '+p.title);changed=true}if(changed){ttSavePosts(posts);ttRender()}});
-ttRender();
+ttRender();document.body.classList.add('tt-open');ttScreen('home');
 </script>
 </body>
 </html>
