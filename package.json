@@ -1,0 +1,6 @@
+{
+  "name": "my-music-seraphiym",
+  "private": true,
+  "scripts": { "start": "node server/social-server.js" },
+  "engines": { "node": ">=18" }
+}

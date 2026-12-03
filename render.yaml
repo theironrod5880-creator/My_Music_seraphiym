@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: seraphiym-social
+    env: node
+    buildCommand: ""
+    startCommand: node server/social-server.js
+    envVars:
+      - key: DATA_FILE
+        value: ./social-data.json
