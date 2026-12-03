@@ -6,8 +6,8 @@ android {
         applicationId 'app.seraphiym.studio'
         minSdk 26
         targetSdk 34
-        versionCode 36
-        versionName '3.6'
+        versionCode 37
+        versionName '3.7'
     }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

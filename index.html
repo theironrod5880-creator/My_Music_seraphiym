@@ -87,213 +87,7 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 .tt-shutter{width:82px;height:82px;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.25)}
 .tt-input{width:100%;box-sizing:border-box;background:#05030d;color:#fff;border:1px solid #4c3a9e;border-radius:12px;padding:11px;margin:6px 0}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js">
-// ===== Document Tools =====
-let docSel=null,docSelecting=false,docStart=null;
-function docStatus(t){document.getElementById('docStatus').textContent=t;}
-document.getElementById('docRead').onclick=async()=>{
- if(!picImg){docStatus('Load a document photo in the Picture Editor first.');return;}
- docStatus('Reading the words… this can take a moment.');
- try{const tc=document.createElement('canvas');tc.width=picImg.naturalWidth;tc.height=picImg.naturalHeight;const tx=tc.getContext('2d');tx.filter='contrast(135%) grayscale(100%)';tx.drawImage(picImg,0,0);const r=await Tesseract.recognize(tc.toDataURL('image/png'),'eng');document.getElementById('docText').value=r.data.text.trim();docStatus('Words read. Edit them above if needed.');}
- catch(e){docStatus('Reading failed: '+e.message);}
-};
-document.getElementById('docCopy').onclick=async()=>{
- const t=document.getElementById('docText').value;
- try{await navigator.clipboard.writeText(t);docStatus('Words copied.');}
- catch(e){const ta=document.getElementById('docText');ta.select();document.execCommand('copy');docStatus('Words copied.');}
-};
-document.getElementById('docSelect').onclick=()=>{docSelecting=true;docSel=null;docStatus('Now drag on the picture to select an area.');};
-picCanvas.addEventListener('pointerdown',e=>{if(!docSelecting)return;const r=picCanvas.getBoundingClientRect();docStart={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};});
-picCanvas.addEventListener('pointerup',e=>{if(!docSelecting||!docStart)return;const r=picCanvas.getBoundingClientRect();const x2=(e.clientX-r.left)/r.width,y2=(e.clientY-r.top)/r.height;docSel={x:Math.min(docStart.x,x2),y:Math.min(docStart.y,y2),w:Math.abs(x2-docStart.x),h:Math.abs(y2-docStart.y)};docSelecting=false;docStatus('Area selected. Choose Cut, Remove, or Replace.');});
-
-function bakePic(){const img=new Image();img.onload=()=>{picImg=img;picRot=0;picFlip=false;picGray=false;drawStack=[];renderPic();};img.src=picCanvas.toDataURL('image/png');}
-function selPx(){const W=picCanvas.width,H=picCanvas.height;return{x:docSel.x*W,y:docSel.y*H,w:docSel.w*W,h:docSel.h*H};}
-document.getElementById('docCut').onclick=()=>{if(!docSel){docStatus('Select an area first.');return;}const s=selPx();const c=document.createElement('canvas');c.width=s.w;c.height=s.h;c.getContext('2d').drawImage(picCanvas,s.x,s.y,s.w,s.h,0,0,s.w,s.h);c.toBlob(b=>saveBlob(b,'cut-out.png'),'image/png');docStatus('Area cut out and saved.');};
-function coverArea(){const s=selPx();const px=pctx.getImageData(Math.max(0,s.x-2),Math.max(0,s.y-2),1,1).data;pctx.fillStyle=`rgb(${px[0]},${px[1]},${px[2]})`;pctx.fillRect(s.x,s.y,s.w,s.h);return s;}
-document.getElementById('docRemove').onclick=()=>{if(!docSel){docStatus('Select an area first.');return;}coverArea();bakePic();docStatus('Area removed and kept. Save the picture when ready.');};
-document.getElementById('docReplaceBtn').onclick=()=>{if(!docSel){docStatus('Select an area first.');return;}const s=coverArea();const t=document.getElementById('docReplace').value.trim();pctx.fillStyle='#1a1a1a';pctx.font=`bold ${Math.round(s.h*0.6)}px Arial`;pctx.textAlign='left';pctx.fillText(t,s.x+4,s.y+s.h*0.75,s.w-8);bakePic();docStatus('Words replaced and kept. Save the picture when ready.');};
-document.getElementById('docPasteBtn').onclick=()=>{document.getElementById('pText').value=document.getElementById('docReplace').value||document.getElementById('docText').value.split('\n')[0];renderPic();docStatus('Words pasted on the picture.');};
-// Templates
-let templates=JSON.parse(localStorage.getItem('seraphiym_templates')||'[]');
-function drawTemplates(){const el=document.getElementById('tplList');el.innerHTML='';templates.forEach((t,i)=>{const d=document.createElement('div');d.className='clip';d.innerHTML=`<b>${t.name}</b> <button class="secondary">Use</button> <button class="secondary">Delete</button>`;const bs=d.querySelectorAll('button');bs[0].onclick=()=>{document.getElementById('pText').value=t.text;document.getElementById('pCrop').value=t.crop;document.getElementById('docText').value=t.doc;renderPic();docStatus('Template applied: '+t.name);};bs[1].onclick=()=>{templates.splice(i,1);localStorage.setItem('seraphiym_templates',JSON.stringify(templates));drawTemplates();};el.appendChild(d);});}
-drawTemplates();
-document.getElementById('tplSave').onclick=()=>{const name=document.getElementById('tplName').value.trim()||'Template '+(templates.length+1);templates.push({name,text:document.getElementById('pText').value,crop:document.getElementById('pCrop').value,doc:document.getElementById('docText').value});localStorage.setItem('seraphiym_templates',JSON.stringify(templates));drawTemplates();docStatus('Template saved: '+name);};
-// Bryar document commands
-const bryarActDoc=bryarAct;
-bryarAct=function(cmd){
- const c=cmd.toLowerCase();
- if(c.includes('read')&&(c.includes('words')||c.includes('document')||c.includes('text'))){document.getElementById('docRead').click();return 'Reading the document words.';}
- if(c.includes('copy')&&(c.includes('words')||c.includes('text'))){document.getElementById('docCopy').click();return 'Words copied.';}
- if(c.includes('remove')&&(c.includes('words')||c.includes('text')||c.includes('area'))){document.getElementById('docRemove').click();return 'Removing the selected area.';}
- if(c.includes('template')){document.getElementById('tplSave').click();return 'Template saved.';}
- return bryarActDoc(cmd);
-};
-
-document.getElementById('pinPic').onclick=()=>{picCanvas.classList.toggle('pinned');};
-document.getElementById('pinStage').onclick=()=>{stage.classList.toggle('pinned');};
-picCanvas.classList.add('pinned');stage.classList.add('pinned');
-
-// ===== App shell: stationary preview, tabs, layers =====
-const previewWrap=document.getElementById('previewWrap');
-previewWrap.appendChild(stage);previewWrap.appendChild(picCanvas);
-document.getElementById('pinPic')?.remove();document.getElementById('pinStage')?.remove();
-const tabDefs=[['Bryar','Bryar'],['Beat','Beat Maker'],['Song','Song Studio'],['Video','Video Studio'],['Picture','Picture Editor'],['Documents','Document Tools'],['Voice','Voiceover'],['Vaults','Archival Vaults'],['AEGIS','AEGIS'],['Browser','Internet Browser'],['AI','AI Help']];
-const sections=[...document.querySelectorAll('main section.panel')];
-function sectionFor(head){return sections.find(sec=>{const h=sec.querySelector('h2');return h&&h.textContent.trim()===head;});}
-const tabBar=document.getElementById('tabBar');
-function showTab(name){
- const beatHeads=['Mixer','Piano','Banjo strings','Bass notes'];
- sections.forEach(sec=>{
-  const h=sec.querySelector('h2');const head=h?h.textContent.trim():'';
-  let show=false;
-  if(name==='Beat')show=(head===''||beatHeads.includes(head));
-  else{const def=tabDefs.find(d=>d[0]===name);show=def&&head===def[1];}
-  sec.style.display=show?'':'none';
- });
- [...tabBar.children].forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
- stage.style.display=(name==='Video')?'':'none';
- picCanvas.style.display=(name==='Picture'||name==='Documents')?'':'none';
- previewWrap.style.display=(name==='Video'||name==='Picture'||name==='Documents')?'':'none';
-}
-tabDefs.forEach(([label])=>{const b=document.createElement('button');b.className='secondary';b.dataset.tab=label;b.textContent=label;b.onclick=()=>showTab(label);tabBar.appendChild(b);});
-showTab('Bryar');
-// Suggestion chips like the big AI apps
-const chips=document.createElement('div');chips.className='chips';
-['Make me a beat','Write lyrics','Create song','Play my video','Read the words','What can you do?'].forEach(t=>{const b=document.createElement('button');b.className='secondary';b.textContent=t;b.onclick=()=>bryarReply(t);chips.appendChild(b);});
-document.getElementById('bryarLog').after(chips);
-// Layers for the picture
-const layers={base:true,draw:true,text:true};
-const layerBox=document.createElement('div');
-layerBox.innerHTML='<h3>Layers</h3>'+[['base','Picture'],['draw','Drawings'],['text','Words']].map(([k,l])=>`<div class="layerRow"><label><input type="checkbox" data-layer="${k}" checked> ${l} layer</label></div>`).join('');
-document.getElementById('picStatus').before(layerBox);
-layerBox.querySelectorAll('input').forEach(cb=>cb.onchange=()=>{layers[cb.dataset.layer]=cb.checked;renderPic();});
-const renderPicBase=renderPic;
-renderPic=function(){
- if(!picImg)return;
- const crop=document.getElementById('pCrop').value;let W=1080,H=1080;
- if(crop==='tall'){W=720;H=1280;}else if(crop==='wide'){W=1280;H=720;}else if(crop==='free'){H=Math.round(1080*picImg.naturalHeight/picImg.naturalWidth);}
- picCanvas.width=W;picCanvas.height=H;
- if(layers.base){pctx.save();pctx.filter=`brightness(${document.getElementById('pBright').value}%) contrast(${document.getElementById('pContrast').value}%) saturate(${document.getElementById('pColor').value}%) sepia(${document.getElementById('pWarm').value}%)${picGray?' grayscale(100%)':''}`;pctx.translate(W/2,H/2);pctx.rotate(picRot*Math.PI/180);if(picFlip)pctx.scale(-1,1);const sw2=(picRot%180!==0);const tw=sw2?H:W,th=sw2?W:H;const sc=Math.max(tw/picImg.naturalWidth,th/picImg.naturalHeight);pctx.drawImage(picImg,-picImg.naturalWidth*sc/2,-picImg.naturalHeight*sc/2,picImg.naturalWidth*sc,picImg.naturalHeight*sc);pctx.restore();}
- if(layers.draw)drawStack.forEach(seg=>{pctx.strokeStyle=seg.color;pctx.lineWidth=seg.size;pctx.lineCap='round';pctx.beginPath();seg.points.forEach((pt,i)=>{const x=pt.x*W,y=pt.y*H;i?pctx.lineTo(x,y):pctx.moveTo(x,y);});pctx.stroke();});
- const t=document.getElementById('pText').value.trim();
- if(layers.text&&t){pctx.font=`bold ${Math.round(H*0.06)}px Arial`;pctx.textAlign='center';pctx.fillStyle='rgba(0,0,0,.5)';const w=pctx.measureText(t).width+36;pctx.fillRect((W-w)/2,H*0.88,w,H*0.09);pctx.fillStyle='#f5efe0';pctx.fillText(t,W/2,H*0.945);}
-};
-// Bryar opens tabs by command
-const bryarActShell=bryarAct;
-bryarAct=function(cmd){
- const c=cmd.toLowerCase();
- const tab=tabDefs.find(([l])=>c.includes('open '+l.toLowerCase())||c.includes('go to '+l.toLowerCase()));
- if(tab){showTab(tab[0]);return tab[0]+' is open.';}
- return bryarActShell(cmd);
-};
-
-// ===== Archival Floor v2.4 — Bryar the Archivist =====
-const VAULTS=['Vault 1: The Journey','Vault 2: The Math','Vault 3: The Testimony','Vault 4: The Public Work','Vault 5: Production','Vault 6: The Floor & Rules'];
-let blocks=JSON.parse(localStorage.getItem('bryar_blocks')||'[]');
-function vaultFor(t){const c=t.toLowerCase();
- if(/5880|timeline|paradox|daniel|1914|chronolog/.test(c))return 1;
- if(/cell|vow|dream|testimony|prison/.test(c))return 2;
- if(/book|chapter|public|article/.test(c))return 3;
- if(/suno|song|github|video|album|production/.test(c))return 4;
- if(/rule|floor|stauros|seal|protocol/.test(c))return 5;
- return 0;}
-function drawVaults(){const el=document.getElementById('vaultList');el.innerHTML='';VAULTS.forEach((v,i)=>{const d=document.createElement('div');d.className='clip';const mine=blocks.filter(b=>b.vault===i);d.innerHTML=`<b>${v}</b> — ${mine.length} block(s)`+mine.map(b=>`<div class="small">Block ${b.n} ${b.stamp}: ${b.text.slice(0,80)}</div>`).join('');el.appendChild(d);});}
-drawVaults();
-document.getElementById('intakeBtn').onclick=()=>{
- const t=document.getElementById('intakeText').value.trim();if(!t)return;
- if(/passphrase|pin|one-time code/i.test(t)){bryarSay('SEALED DATA DETECTED: a passphrase or code is named in that text. I will not open or use it.');return;}
- const v=vaultFor(t);const n=blocks.length+1;
- blocks.push({n,vault:v,stamp:document.getElementById('domainStamp').value,text:t});
- localStorage.setItem('bryar_blocks',JSON.stringify(blocks));drawVaults();
- bryarSay('Filed as Storage Block '+n+' in '+VAULTS[v]+'. Copy it to your external storage to keep it safe.');
-};
-document.getElementById('handoffBtn').onclick=()=>{
- const last=blocks.slice(-3).map(b=>'Block '+b.n).join(', ')||'none yet';
- document.getElementById('handoffOut').textContent='HANDOFF NOTE\n1. Blocks to refill context: '+last+'\n2. Open item: studio work in progress.\n3. Rule 8 collisions unresolved: none in this app.';
-};
-// Bryar stamps every reply with the domain and files on command
-const bryarSayBase=bryarSay;
-bryarSay=function(t){bryarSayBase(document.getElementById('domainStamp').value+' '+t);};
-const bryarActArch=bryarAct;
-bryarAct=function(cmd){
- const c=cmd.toLowerCase();
- if(c.includes('safe harbor')){document.getElementById('handoffBtn').click();return 'Handoff note written. Work continues.';}
- if(c.startsWith('file ')){document.getElementById('intakeText').value=cmd.slice(5);document.getElementById('intakeBtn').click();return 'Filing that now.';}
- if(c.includes('open vaults')||c.includes('go to vaults')){showTab('Vaults');return 'Vaults are open.';}
- return bryarActArch(cmd);
-};
-
-// ===== AEGIS HUD =====
-function aegisLog(msg){const el=document.getElementById('aegisLog');const t=new Date().toLocaleTimeString();el.textContent+=`[${t}] ${msg}\n`;}
-function gb(b){return (b/1073741824).toFixed(1)+' GB';}
-function aegisScan(){
- let info=null;
- if(window.AndroidSystem){try{info=JSON.parse(AndroidSystem.getSystemInfo());}catch(e){}}
- const hud=document.getElementById('aegisHud');
- if(info&&!info.error){
-  hud.textContent=`AEGIS // SEC-HUD\nDevice: ${info.maker} ${info.model}\nAndroid: ${info.android} (SDK ${info.sdk})\nBattery: ${info.battery}%${info.charging?' charging':''}\nStorage free: ${gb(info.storageFree)} of ${gb(info.storageTotal)}\nMemory free: ${gb(info.ramFree)} of ${gb(info.ramTotal)}\nCPU cores: ${info.cores}\nNetwork: ${info.network}\nUptime: ${Math.round(info.uptimeMs/60000)} min\nStatus: SECURE`;
- }else{
-  hud.textContent=`AEGIS // SEC-HUD (browser mode)\nOnline: ${navigator.onLine}\nCPU cores: ${navigator.hardwareConcurrency||'?'}\nMemory: ${navigator.deviceMemory||'?'} GB\nFull phone data needs the installed app.`;
- }
- aegisLog('Scan complete. System data read.');
-}
-document.getElementById('aegisScan').onclick=aegisScan;
-document.getElementById('aegisLedger').onclick=()=>{document.getElementById('aegisOut').textContent=`Repo: My_Music_seraphiym\nStorage blocks filed: ${blocks.length}\nTasks: ${JSON.parse(localStorage.getItem('bryar_tasks')||'[]').length}\nNotes: ${JSON.parse(localStorage.getItem('bryar_notes')||'[]').length}`;aegisLog('Ledger read.');};
-document.getElementById('aegisStorage').onclick=()=>{let out='Local storage:\n';for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);out+=k+': '+(localStorage.getItem(k)||'').length+' chars\n';}document.getElementById('aegisOut').textContent=out;aegisLog('Local storage listed.');};
-document.getElementById('aegisRun').onclick=()=>{
- const c=document.getElementById('aegisCmd').value.trim().toLowerCase();const out=document.getElementById('aegisOut');
- if(c==='help')out.textContent='Commands: status, scan, ledger, storage, help';
- else if(c==='status'||c==='scan')aegisScan();
- else if(c==='ledger')document.getElementById('aegisLedger').click();
- else if(c==='storage')document.getElementById('aegisStorage').click();
- else out.textContent='Unknown command. Type help.';
-};
-const bryarActAegis=bryarAct;
-bryarAct=function(cmd){const c=cmd.toLowerCase();if(c.includes('aegis')||c.includes('scan')){showTab('AEGIS');aegisScan();return 'AEGIS scan done.';}return bryarActAegis(cmd);};
-
-// ===== Bryar present on every page =====
-const bryarBar=document.createElement('div');bryarBar.id='bryarBar';
-bryarBar.innerHTML='<div class="row"><input id="bryarBarInput" placeholder="Bryar is here — ask or command from any page" style="flex:1"><button id="bryarBarAsk">Ask Bryar</button></div><div id="bryarBarReply">Bryar is with you on every page.</div>';
-tabBar.after(bryarBar);
-function bryarBarSend(){const v=document.getElementById('bryarBarInput').value.trim();if(!v)return;document.getElementById('bryarBarInput').value='';bryarReply(v);}
-document.getElementById('bryarBarAsk').onclick=bryarBarSend;
-document.getElementById('bryarBarInput').addEventListener('keydown',e=>{if(e.key==='Enter')bryarBarSend();});
-const bryarSayBar=bryarSay;
-bryarSay=function(t){bryarSayBar(t);const r=document.getElementById('bryarBarReply');if(r)r.textContent=t;};
-
-// ===== Internet Browser tab =====
-const brFrame=document.getElementById('brFrame');
-function brOpen(u){if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;document.getElementById('brUrl').value=u;brFrame.src=u;}
-document.getElementById('brGo').onclick=()=>brOpen(document.getElementById('brUrl').value.trim());
-document.getElementById('brUrl').addEventListener('keydown',e=>{if(e.key==='Enter')brOpen(e.target.value.trim());});
-document.getElementById('brBack').onclick=()=>{try{brFrame.contentWindow.history.back();}catch(e){}};
-document.getElementById('brFwd').onclick=()=>{try{brFrame.contentWindow.history.forward();}catch(e){}};
-document.getElementById('brReload').onclick=()=>{brFrame.src=brFrame.src;};
-document.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>brOpen(b.dataset.br));
-const bryarActBr=bryarAct;
-bryarAct=function(cmd){const c=cmd.toLowerCase();if(c.startsWith('browse ')){showTab('Browser');brOpen(cmd.slice(7).trim());return 'Browser open.';}if(c.includes('open browser')){showTab('Browser');return 'Browser is open.';}return bryarActBr(cmd);};
-
-// ===== Seraphiym public feed shell (TikTok-style template, Bryar checked) =====
-const ttPostsKey='seraphiym_public_posts_v1';
-function ttLoadPosts(){try{return JSON.parse(localStorage.getItem(ttPostsKey)||'[]')}catch(e){return[]}}
-function ttSavePosts(p){localStorage.setItem(ttPostsKey,JSON.stringify(p))}
-function ttSeed(){let p=ttLoadPosts();if(!p.length){p=[{id:'wheels',creator:'@man.born.in.the.mud',title:'Wheels in the Sky',text:'A song about the wheels that keep time.',tags:'#TeachingTime #BibleStudy',likes:25,views:102,comments:[],saved:false},{id:'temple',creator:'@man.born.in.the.mud',title:'The Temple Stones',text:'The center of the wheel, counted in the open.',tags:'#CenterOfTheWheel #WheelOfTime',likes:76,views:259,comments:[],saved:false},{id:'testimony',creator:'@man.born.in.the.mud',title:'Born in the Mud',text:'Songs and testimony from the man born in the mud.',tags:'#Testimony #PraiseJah',likes:59,views:214,comments:[],saved:false}];ttSavePosts(p)}return p}
-function ttCard(post){return `<article class="tt-card"><div class="tt-caption"><h3>${post.creator}</h3><p><b>${post.title}</b></p><p>${post.text}</p><p>${post.tags||''}</p><p>Bryar checked · love · wisdom · justice · power · ${post.views||0} views</p></div><div class="tt-rail"><button data-tt-follow="${post.creator}">+</button><span>Follow</span><button data-tt-like="${post.id}">♥</button><span>${post.likes||0}</span><button data-tt-comment="${post.id}">💬</button><span>${(post.comments||[]).length}</span><button data-tt-save="${post.id}">▣</button><span>Save</span><button data-tt-share="${post.id}">↗</button><span>Share</span><div class="tt-disc"></div></div></article>`}
-function ttRender(){const posts=ttSeed();document.getElementById('ttFeed').innerHTML=posts.map(ttCard).join('');document.getElementById('ttFriendFeed').innerHTML=posts.filter(p=>p.creator==='@man.born.in.the.mud').map(ttCard).join('');const stories='<div class="tt-story"><i></i><b>Create</b></div>'+[...new Set(posts.map(p=>p.creator))].map(c=>`<div class="tt-story"><i></i><b>${c}</b></div>`).join('');document.getElementById('ttStories').innerHTML=stories;document.getElementById('ttFriendStories').innerHTML=stories;document.getElementById('ttProfileGrid').innerHTML=posts.map(p=>`<div><b>${p.title}</b><br>▶ ${p.views||0} · ♥ ${p.likes||0}</div>`).join('');document.getElementById('ttLikeCount').textContent=posts.reduce((a,p)=>a+(p.likes||0),0);const inbox=JSON.parse(localStorage.getItem('seraphiym_inbox_v1')||'[]');document.getElementById('ttInboxBadge').textContent=inbox.length;document.getElementById('ttInboxList').innerHTML=inbox.length?inbox.map(x=>`<p>${x}</p>`).join(''):'<p>No new activity yet. Likes, saves, comments, and posts will appear here.</p>'}
-function ttInbox(msg){const inbox=JSON.parse(localStorage.getItem('seraphiym_inbox_v1')||'[]');inbox.unshift(msg);localStorage.setItem('seraphiym_inbox_v1',JSON.stringify(inbox.slice(0,50)))}
-function ttScreen(name){document.querySelectorAll('.tt-screen').forEach(x=>x.classList.toggle('active',x.id==='tt-'+name));document.querySelectorAll('[data-tt-screen]').forEach(b=>b.classList.toggle('active',b.dataset.ttScreen===name));document.getElementById('ttMenu').classList.remove('open')}
-document.getElementById('ttOpen').onclick=()=>{document.body.classList.add('tt-open');ttRender()};
-document.getElementById('ttClose').onclick=()=>document.body.classList.remove('tt-open');
-document.getElementById('ttMenuBtn').onclick=()=>document.getElementById('ttMenu').classList.toggle('open');
-document.querySelectorAll('[data-tt-screen]').forEach(b=>b.onclick=()=>ttScreen(b.dataset.ttScreen));
-document.querySelectorAll('[data-studio-tab]').forEach(b=>b.onclick=()=>{document.body.classList.remove('tt-open');showTab(b.dataset.studioTab)});
-document.querySelectorAll('[data-tt-mode]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tt-mode]').forEach(x=>x.classList.toggle('active',x===b));ttScreen(b.dataset.ttMode==='friends'?'friends':'home')});
-document.getElementById('ttShutter').onclick=()=>{document.body.classList.remove('tt-open');showTab('Video')};
-document.getElementById('ttAddSound').onclick=()=>{document.body.classList.remove('tt-open');showTab('Song')};
-document.getElementById('ttPublish').onclick=()=>{const title=document.getElementById('ttPostTitle').value.trim()||'New Seraphiym post';const text=document.getElementById('ttPostText').value.trim()||'A new creation from Seraphiym Studio.';const posts=ttSeed();posts.unshift({id:'p'+Date.now(),creator:'@man.born.in.the.mud',title,text,tags:'#Seraphiym #BibleStudy',likes:0,views:1,comments:[],saved:false});ttSavePosts(posts);ttInbox('You published: '+title);document.getElementById('ttStatus').textContent='Published to this device feed. Public server sync comes later.';ttRender();ttScreen('home')};
-document.getElementById('ttApp').addEventListener('click',e=>{const like=e.target.closest('[data-tt-like]'),save=e.target.closest('[data-tt-save]'),share=e.target.closest('[data-tt-share]'),comment=e.target.closest('[data-tt-comment]'),follow=e.target.closest('[data-tt-follow]');const posts=ttSeed();let changed=false;if(like){const p=posts.find(x=>x.id===like.dataset.ttLike);p.likes=(p.likes||0)+1;ttInbox('Liked: '+p.title);changed=true}if(save){const p=posts.find(x=>x.id===save.dataset.ttSave);p.saved=true;ttInbox('Saved: '+p.title);changed=true}if(comment){const p=posts.find(x=>x.id===comment.dataset.ttComment);const c=prompt('Add a comment');if(c){p.comments=p.comments||[];p.comments.push(c);ttInbox('Comment on: '+p.title);changed=true}}if(follow){ttInbox('Following '+follow.dataset.ttFollow);changed=true}if(share){const p=posts.find(x=>x.id===share.dataset.ttShare);const txt=p.title+' — '+p.text+' from the man born in the mud';if(navigator.clipboard)navigator.clipboard.writeText(txt);ttInbox('Share copied: '+p.title);changed=true}if(changed){ttSavePosts(posts);ttRender()}});
-ttRender();
-</script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
 <div id="ttApp" aria-label="Seraphiym public feed">
@@ -855,51 +649,6 @@ bryarAct=function(cmd){
  return bryarActPic(cmd);
 };
 
-// ===== Document Tools =====
-let docSel=null,docSelecting=false,docStart=null;
-function docStatus(t){document.getElementById('docStatus').textContent=t;}
-document.getElementById('docRead').onclick=async()=>{
- if(!picImg){docStatus('Load a document photo in the Picture Editor first.');return;}
- docStatus('Reading the words… this can take a moment.');
- try{const tc=document.createElement('canvas');tc.width=picImg.naturalWidth;tc.height=picImg.naturalHeight;const tx=tc.getContext('2d');tx.filter='contrast(135%) grayscale(100%)';tx.drawImage(picImg,0,0);const r=await Tesseract.recognize(tc.toDataURL('image/png'),'eng');document.getElementById('docText').value=r.data.text.trim();docStatus('Words read. Edit them above if needed.');}
- catch(e){docStatus('Reading failed: '+e.message);}
-};
-document.getElementById('docCopy').onclick=async()=>{
- const t=document.getElementById('docText').value;
- try{await navigator.clipboard.writeText(t);docStatus('Words copied.');}
- catch(e){const ta=document.getElementById('docText');ta.select();document.execCommand('copy');docStatus('Words copied.');}
-};
-document.getElementById('docSelect').onclick=()=>{docSelecting=true;docSel=null;docStatus('Now drag on the picture to select an area.');};
-picCanvas.addEventListener('pointerdown',e=>{if(!docSelecting)return;const r=picCanvas.getBoundingClientRect();docStart={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};});
-picCanvas.addEventListener('pointerup',e=>{if(!docSelecting||!docStart)return;const r=picCanvas.getBoundingClientRect();const x2=(e.clientX-r.left)/r.width,y2=(e.clientY-r.top)/r.height;docSel={x:Math.min(docStart.x,x2),y:Math.min(docStart.y,y2),w:Math.abs(x2-docStart.x),h:Math.abs(y2-docStart.y)};docSelecting=false;docStatus('Area selected. Choose Cut, Remove, or Replace.');});
-
-function bakePic(){const img=new Image();img.onload=()=>{picImg=img;picRot=0;picFlip=false;picGray=false;drawStack=[];renderPic();};img.src=picCanvas.toDataURL('image/png');}
-function selPx(){const W=picCanvas.width,H=picCanvas.height;return{x:docSel.x*W,y:docSel.y*H,w:docSel.w*W,h:docSel.h*H};}
-document.getElementById('docCut').onclick=()=>{if(!docSel){docStatus('Select an area first.');return;}const s=selPx();const c=document.createElement('canvas');c.width=s.w;c.height=s.h;c.getContext('2d').drawImage(picCanvas,s.x,s.y,s.w,s.h,0,0,s.w,s.h);c.toBlob(b=>saveBlob(b,'cut-out.png'),'image/png');docStatus('Area cut out and saved.');};
-function coverArea(){const s=selPx();const px=pctx.getImageData(Math.max(0,s.x-2),Math.max(0,s.y-2),1,1).data;pctx.fillStyle=`rgb(${px[0]},${px[1]},${px[2]})`;pctx.fillRect(s.x,s.y,s.w,s.h);return s;}
-document.getElementById('docRemove').onclick=()=>{if(!docSel){docStatus('Select an area first.');return;}coverArea();bakePic();docStatus('Area removed and kept. Save the picture when ready.');};
-document.getElementById('docReplaceBtn').onclick=()=>{if(!docSel){docStatus('Select an area first.');return;}const s=coverArea();const t=document.getElementById('docReplace').value.trim();pctx.fillStyle='#1a1a1a';pctx.font=`bold ${Math.round(s.h*0.6)}px Arial`;pctx.textAlign='left';pctx.fillText(t,s.x+4,s.y+s.h*0.75,s.w-8);bakePic();docStatus('Words replaced and kept. Save the picture when ready.');};
-document.getElementById('docPasteBtn').onclick=()=>{document.getElementById('pText').value=document.getElementById('docReplace').value||document.getElementById('docText').value.split('\n')[0];renderPic();docStatus('Words pasted on the picture.');};
-// Templates
-let templates=JSON.parse(localStorage.getItem('seraphiym_templates')||'[]');
-function drawTemplates(){const el=document.getElementById('tplList');el.innerHTML='';templates.forEach((t,i)=>{const d=document.createElement('div');d.className='clip';d.innerHTML=`<b>${t.name}</b> <button class="secondary">Use</button> <button class="secondary">Delete</button>`;const bs=d.querySelectorAll('button');bs[0].onclick=()=>{document.getElementById('pText').value=t.text;document.getElementById('pCrop').value=t.crop;document.getElementById('docText').value=t.doc;renderPic();docStatus('Template applied: '+t.name);};bs[1].onclick=()=>{templates.splice(i,1);localStorage.setItem('seraphiym_templates',JSON.stringify(templates));drawTemplates();};el.appendChild(d);});}
-drawTemplates();
-document.getElementById('tplSave').onclick=()=>{const name=document.getElementById('tplName').value.trim()||'Template '+(templates.length+1);templates.push({name,text:document.getElementById('pText').value,crop:document.getElementById('pCrop').value,doc:document.getElementById('docText').value});localStorage.setItem('seraphiym_templates',JSON.stringify(templates));drawTemplates();docStatus('Template saved: '+name);};
-// Bryar document commands
-const bryarActDoc=bryarAct;
-bryarAct=function(cmd){
- const c=cmd.toLowerCase();
- if(c.includes('read')&&(c.includes('words')||c.includes('document')||c.includes('text'))){document.getElementById('docRead').click();return 'Reading the document words.';}
- if(c.includes('copy')&&(c.includes('words')||c.includes('text'))){document.getElementById('docCopy').click();return 'Words copied.';}
- if(c.includes('remove')&&(c.includes('words')||c.includes('text')||c.includes('area'))){document.getElementById('docRemove').click();return 'Removing the selected area.';}
- if(c.includes('template')){document.getElementById('tplSave').click();return 'Template saved.';}
- return bryarActDoc(cmd);
-};
-
-document.getElementById('pinPic').onclick=()=>{picCanvas.classList.toggle('pinned');};
-document.getElementById('pinStage').onclick=()=>{stage.classList.toggle('pinned');};
-picCanvas.classList.add('pinned');stage.classList.add('pinned');
-
 // ===== App shell: stationary preview, tabs, layers =====
 const previewWrap=document.getElementById('previewWrap');
 previewWrap.appendChild(stage);previewWrap.appendChild(picCanvas);
@@ -1039,6 +788,26 @@ document.getElementById('brReload').onclick=()=>{brFrame.src=brFrame.src;};
 document.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>brOpen(b.dataset.br));
 const bryarActBr=bryarAct;
 bryarAct=function(cmd){const c=cmd.toLowerCase();if(c.startsWith('browse ')){showTab('Browser');brOpen(cmd.slice(7).trim());return 'Browser open.';}if(c.includes('open browser')){showTab('Browser');return 'Browser is open.';}return bryarActBr(cmd);};
+// ===== Seraphiym public feed shell (TikTok-style template, Bryar checked) =====
+const ttPostsKey='seraphiym_public_posts_v1';
+function ttLoadPosts(){try{return JSON.parse(localStorage.getItem(ttPostsKey)||'[]')}catch(e){return[]}}
+function ttSavePosts(p){localStorage.setItem(ttPostsKey,JSON.stringify(p))}
+function ttSeed(){let p=ttLoadPosts();if(!p.length){p=[{id:'wheels',creator:'@man.born.in.the.mud',title:'Wheels in the Sky',text:'A song about the wheels that keep time.',tags:'#TeachingTime #BibleStudy',likes:25,views:102,comments:[],saved:false},{id:'temple',creator:'@man.born.in.the.mud',title:'The Temple Stones',text:'The center of the wheel, counted in the open.',tags:'#CenterOfTheWheel #WheelOfTime',likes:76,views:259,comments:[],saved:false},{id:'testimony',creator:'@man.born.in.the.mud',title:'Born in the Mud',text:'Songs and testimony from the man born in the mud.',tags:'#Testimony #PraiseJah',likes:59,views:214,comments:[],saved:false}];ttSavePosts(p)}return p}
+function ttCard(post){return `<article class="tt-card"><div class="tt-caption"><h3>${post.creator}</h3><p><b>${post.title}</b></p><p>${post.text}</p><p>${post.tags||''}</p><p>Bryar checked · love · wisdom · justice · power · ${post.views||0} views</p></div><div class="tt-rail"><button data-tt-follow="${post.creator}">+</button><span>Follow</span><button data-tt-like="${post.id}">♥</button><span>${post.likes||0}</span><button data-tt-comment="${post.id}">💬</button><span>${(post.comments||[]).length}</span><button data-tt-save="${post.id}">▣</button><span>Save</span><button data-tt-share="${post.id}">↗</button><span>Share</span><div class="tt-disc"></div></div></article>`}
+function ttRender(){const posts=ttSeed();document.getElementById('ttFeed').innerHTML=posts.map(ttCard).join('');document.getElementById('ttFriendFeed').innerHTML=posts.filter(p=>p.creator==='@man.born.in.the.mud').map(ttCard).join('');const stories='<div class="tt-story"><i></i><b>Create</b></div>'+[...new Set(posts.map(p=>p.creator))].map(c=>`<div class="tt-story"><i></i><b>${c}</b></div>`).join('');document.getElementById('ttStories').innerHTML=stories;document.getElementById('ttFriendStories').innerHTML=stories;document.getElementById('ttProfileGrid').innerHTML=posts.map(p=>`<div><b>${p.title}</b><br>▶ ${p.views||0} · ♥ ${p.likes||0}</div>`).join('');document.getElementById('ttLikeCount').textContent=posts.reduce((a,p)=>a+(p.likes||0),0);const inbox=JSON.parse(localStorage.getItem('seraphiym_inbox_v1')||'[]');document.getElementById('ttInboxBadge').textContent=inbox.length;document.getElementById('ttInboxList').innerHTML=inbox.length?inbox.map(x=>`<p>${x}</p>`).join(''):'<p>No new activity yet. Likes, saves, comments, and posts will appear here.</p>'}
+function ttInbox(msg){const inbox=JSON.parse(localStorage.getItem('seraphiym_inbox_v1')||'[]');inbox.unshift(msg);localStorage.setItem('seraphiym_inbox_v1',JSON.stringify(inbox.slice(0,50)))}
+function ttScreen(name){document.querySelectorAll('.tt-screen').forEach(x=>x.classList.toggle('active',x.id==='tt-'+name));document.querySelectorAll('[data-tt-screen]').forEach(b=>b.classList.toggle('active',b.dataset.ttScreen===name));document.getElementById('ttMenu').classList.remove('open')}
+document.getElementById('ttOpen').onclick=()=>{document.body.classList.add('tt-open');ttRender()};
+document.getElementById('ttClose').onclick=()=>document.body.classList.remove('tt-open');
+document.getElementById('ttMenuBtn').onclick=()=>document.getElementById('ttMenu').classList.toggle('open');
+document.querySelectorAll('[data-tt-screen]').forEach(b=>b.onclick=()=>ttScreen(b.dataset.ttScreen));
+document.querySelectorAll('[data-studio-tab]').forEach(b=>b.onclick=()=>{document.body.classList.remove('tt-open');showTab(b.dataset.studioTab)});
+document.querySelectorAll('[data-tt-mode]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tt-mode]').forEach(x=>x.classList.toggle('active',x===b));ttScreen(b.dataset.ttMode==='friends'?'friends':'home')});
+document.getElementById('ttShutter').onclick=()=>{document.body.classList.remove('tt-open');showTab('Video')};
+document.getElementById('ttAddSound').onclick=()=>{document.body.classList.remove('tt-open');showTab('Song')};
+document.getElementById('ttPublish').onclick=()=>{const title=document.getElementById('ttPostTitle').value.trim()||'New Seraphiym post';const text=document.getElementById('ttPostText').value.trim()||'A new creation from Seraphiym Studio.';const posts=ttSeed();posts.unshift({id:'p'+Date.now(),creator:'@man.born.in.the.mud',title,text,tags:'#Seraphiym #BibleStudy',likes:0,views:1,comments:[],saved:false});ttSavePosts(posts);ttInbox('You published: '+title);document.getElementById('ttStatus').textContent='Published to this device feed. Public server sync comes later.';ttRender();ttScreen('home')};
+document.getElementById('ttApp').addEventListener('click',e=>{const like=e.target.closest('[data-tt-like]'),save=e.target.closest('[data-tt-save]'),share=e.target.closest('[data-tt-share]'),comment=e.target.closest('[data-tt-comment]'),follow=e.target.closest('[data-tt-follow]');const posts=ttSeed();let changed=false;if(like){const p=posts.find(x=>x.id===like.dataset.ttLike);p.likes=(p.likes||0)+1;ttInbox('Liked: '+p.title);changed=true}if(save){const p=posts.find(x=>x.id===save.dataset.ttSave);p.saved=true;ttInbox('Saved: '+p.title);changed=true}if(comment){const p=posts.find(x=>x.id===comment.dataset.ttComment);const c=prompt('Add a comment');if(c){p.comments=p.comments||[];p.comments.push(c);ttInbox('Comment on: '+p.title);changed=true}}if(follow){ttInbox('Following '+follow.dataset.ttFollow);changed=true}if(share){const p=posts.find(x=>x.id===share.dataset.ttShare);const txt=p.title+' — '+p.text+' from the man born in the mud';if(navigator.clipboard)navigator.clipboard.writeText(txt);ttInbox('Share copied: '+p.title);changed=true}if(changed){ttSavePosts(posts);ttRender()}});
+ttRender();
 </script>
 </body>
 </html>
