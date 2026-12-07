@@ -861,7 +861,8 @@ const bryarSayBase=bryarSay;
 bryarSay=function(t){bryarSayBase(document.getElementById('domainStamp').value+' '+t);};
 
 // ===== AEGIS HUD =====
-function aegisLog(msg){const el=document.getElementById('aegisLog');const t=new Date().toLocaleTimeString();el.textContent+=`[${t}] ${msg}\n`;}
+let aegisLastLog={msg:'',count:0,time:''};
+function aegisLog(msg){const el=document.getElementById('aegisLog');const t=new Date().toLocaleTimeString();if(msg===aegisLastLog.msg&&el.textContent){aegisLastLog.count++;const lines=el.textContent.replace(/\n$/,'').split('\n');lines[lines.length-1]=`[${aegisLastLog.time}] ${msg} (x${aegisLastLog.count})`;el.textContent=lines.join('\n')+'\n';}else{aegisLastLog={msg:msg,count:1,time:t};el.textContent+=`[${t}] ${msg}\n`;}}
 function gb(b){return (b/1073741824).toFixed(1)+' GB';}
 function aegisScan(){
  let info=null;
@@ -875,15 +876,22 @@ function aegisScan(){
  aegisLog('Scan complete. System data read.');
 }
 document.getElementById('aegisScan').onclick=aegisScan;
-document.getElementById('aegisLedger').onclick=()=>{document.getElementById('aegisOut').textContent=`Repo: My_Music_seraphiym\nStorage blocks filed: ${blocks.length}\nTasks: ${JSON.parse(localStorage.getItem('bryar_tasks')||'[]').length}\nNotes: ${JSON.parse(localStorage.getItem('bryar_notes')||'[]').length}`;aegisLog('Ledger read.');};
-document.getElementById('aegisStorage').onclick=()=>{let out='Local storage:\n';for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);out+=k+': '+(localStorage.getItem(k)||'').length+' chars\n';}document.getElementById('aegisOut').textContent=out;aegisLog('Local storage listed.');};
+function aegisLedgerText(){return `Repo: My_Music_seraphiym\nStorage blocks filed: ${blocks.length}\nTasks: ${JSON.parse(localStorage.getItem('bryar_tasks')||'[]').length}\nNotes: ${JSON.parse(localStorage.getItem('bryar_notes')||'[]').length}`;}
+document.getElementById('aegisLedger').onclick=()=>{document.getElementById('aegisOut').textContent=aegisLedgerText();aegisLog('Ledger read.');};
+function aegisStorageText(){let out='Local storage:\n';for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);out+=k+': '+(localStorage.getItem(k)||'').length+' chars\n';}return out;}
+document.getElementById('aegisStorage').onclick=()=>{document.getElementById('aegisOut').textContent=aegisStorageText();aegisLog('Local storage listed.');};
 document.getElementById('aegisRun').onclick=()=>{
- const c=document.getElementById('aegisCmd').value.trim().toLowerCase();const out=document.getElementById('aegisOut');
- if(c==='help')out.textContent='Commands: status, scan, ledger, storage, help';
- else if(c==='status'||c==='scan')aegisScan();
- else if(c==='ledger')document.getElementById('aegisLedger').click();
- else if(c==='storage')document.getElementById('aegisStorage').click();
- else out.textContent='Unknown command. Type help.';
+ const raw=document.getElementById('aegisCmd').value.trim().toLowerCase();const out=document.getElementById('aegisOut');
+ if(!raw){out.textContent='Type a command, or type help.';return;}
+ const cmds=raw.split(/[\s,;]+/).filter(Boolean);const parts=[];
+ cmds.forEach(c=>{
+  if(c==='help')parts.push('Commands: status, scan, ledger, storage, help — separate several with commas, e.g. "status, scan, ledger".');
+  else if(c==='status'||c==='scan'){aegisScan();parts.push('Scan complete. System data read.');}
+  else if(c==='ledger'){aegisLog('Ledger read.');parts.push(aegisLedgerText());}
+  else if(c==='storage'){aegisLog('Local storage listed.');parts.push(aegisStorageText());}
+  else parts.push("I don't know '"+c+"' — type help.");
+ });
+ out.textContent=parts.join('\n');
 };
 
 // ===== Bryar present on every page =====
