@@ -1,20 +1,379 @@
-const http=require('http'),fs=require('fs'),crypto=require('crypto');
-const PORT=process.env.PORT||8090, FILE=process.env.DATA_FILE||'./social-data.json';
-let db={users:[],posts:[],tokens:{}}; try{db=JSON.parse(fs.readFileSync(FILE,'utf8'))}catch(e){}
-function save(){fs.writeFileSync(FILE,JSON.stringify(db,null,2))}
-function hash(pw,salt){return crypto.scryptSync(pw,salt,32).toString('hex')}
-function send(res,code,obj){res.writeHead(code,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type,Authorization','Access-Control-Allow-Methods':'GET,POST,OPTIONS'});res.end(JSON.stringify(obj))}
-function body(req){return new Promise(r=>{let d='';req.on('data',c=>d+=c);req.on('end',()=>{try{r(JSON.parse(d||'{}'))}catch(e){r({})}})})}
-function auth(req){const t=(req.headers.authorization||'').replace('Bearer ','');return db.tokens[t]||null}
-http.createServer(async(req,res)=>{
- if(req.method==='OPTIONS')return send(res,200,{ok:true});
- const url=new URL(req.url,'http://x');
- if(url.pathname==='/health')return send(res,200,{ok:true,users:db.users.length,posts:db.posts.length});
- if(url.pathname==='/register'&&req.method==='POST'){const b=await body(req);let h=(b.handle||'').trim();if(h&&!h.startsWith('@'))h='@'+h;if(!b.name||!h||!b.password||b.password.length<4)return send(res,400,{error:'name, handle, password required'});if(db.users.some(u=>u.handle===h))return send(res,409,{error:'handle exists'});const salt=crypto.randomBytes(8).toString('hex');db.users.push({name:b.name,handle:h,salt,hash:hash(b.password,salt),created:new Date().toISOString()});save();return send(res,200,{ok:true,handle:h})}
- if(url.pathname==='/login'&&req.method==='POST'){const b=await body(req);let h=(b.handle||'').trim();if(h&&!h.startsWith('@'))h='@'+h;const u=db.users.find(x=>x.handle===h);if(!u||u.hash!==hash(b.password||'',u.salt))return send(res,401,{error:'bad login'});const token=crypto.randomBytes(24).toString('hex');db.tokens[token]=h;save();return send(res,200,{ok:true,token,name:u.name,handle:h})}
- if(url.pathname==='/posts'&&req.method==='GET')return send(res,200,{posts:db.posts.slice().reverse()});
- if(url.pathname==='/posts'&&req.method==='POST'){const h=auth(req);if(!h)return send(res,401,{error:'login required'});const b=await body(req);const p={id:'p'+Date.now(),creator:h,title:b.title||'New post',text:b.text||'',tags:b.tags||'#Seraphiym',likes:0,views:1,comments:[],created:new Date().toISOString()};db.posts.push(p);save();return send(res,200,{ok:true,post:p})}
- if(url.pathname==='/like'&&req.method==='POST'){const h=auth(req);if(!h)return send(res,401,{error:'login required'});const b=await body(req);const p=db.posts.find(x=>x.id===b.id);if(p)p.likes++;save();return send(res,200,{ok:true})}
- if(url.pathname==='/comment'&&req.method==='POST'){const h=auth(req);if(!h)return send(res,401,{error:'login required'});const b=await body(req);const p=db.posts.find(x=>x.id===b.id);if(p)p.comments.push({by:h,text:b.text||''});save();return send(res,200,{ok:true})}
- return send(res,404,{error:'not found'});
-}).listen(PORT,()=>console.log('Seraphiym social server on '+PORT));
+// Seraphiym social server — v2
+// Storage: Postgres when DATABASE_URL is set (see schema.sql), otherwise
+// the original JSON-file storage (DATA_FILE, default ./social-data.json).
+// If DATABASE_URL is set but the database cannot be reached, the server
+// logs the error and falls back to JSON storage instead of crashing.
+// Only dependency: pg (only loaded when DATABASE_URL is set).
+// Endpoints: GET /health, POST /register, POST /login, GET /posts (cursor
+// pagination), POST /posts, POST /like (toggle), POST /comment,
+// POST /follow, POST /unfollow.
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const PORT = process.env.PORT || 8090;
+const FILE = process.env.DATA_FILE || './social-data.json';
+const DATABASE_URL = process.env.DATABASE_URL || '';
+
+let pool = null;          // pg Pool when Postgres is up
+let storage = 'json';     // 'postgres' | 'json'
+
+// ---------- JSON-file backend (original behaviour) ----------
+let db = { users: [], posts: [], tokens: {}, likes: [], follows: [] };
+try { const d = JSON.parse(fs.readFileSync(FILE, 'utf8')); db = Object.assign({ likes: [], follows: [] }, d); } catch (e) {}
+if (!Array.isArray(db.likes)) db.likes = [];
+if (!Array.isArray(db.follows)) db.follows = [];
+function save() { try { fs.writeFileSync(FILE, JSON.stringify(db, null, 2)); } catch (e) { console.error('save failed:', e.message); } }
+
+function hash(pw, salt) { return crypto.scryptSync(pw, salt, 32).toString('hex'); }
+function send(res, code, obj) {
+  res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type,Authorization', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' });
+  res.end(JSON.stringify(obj));
+}
+function readBody(req) { return new Promise(r => { let d = ''; req.on('data', c => d += c); req.on('end', () => { try { r(JSON.parse(d || '{}')); } catch (e) { r({}); } }); }); }
+function newPostId() { return 'p' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'); }
+function trim(s, max) { s = (s == null ? '' : String(s)).trim(); return max && s.length > max ? s.slice(0, max) : s; }
+function normHandle(h) { h = trim(h); if (h && !h.startsWith('@')) h = '@' + h; return h; }
+
+// ---------- rate limiting (in-memory) ----------
+const buckets = new Map();
+function rateLimit(key, max, windowMs) {
+  const now = Date.now();
+  const arr = (buckets.get(key) || []).filter(t => now - t < windowMs);
+  if (arr.length >= max) return false;
+  arr.push(now); buckets.set(key, arr);
+  return true;
+}
+
+// ---------- Postgres backend ----------
+const DDL = `
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  handle TEXT NOT NULL UNIQUE,
+  salt TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  created TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS tokens (
+  token TEXT PRIMARY KEY,
+  handle TEXT NOT NULL,
+  created TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS follows (
+  follower_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  followed_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (follower_id, followed_id)
+);
+CREATE TABLE IF NOT EXISTS posts (
+  id TEXT PRIMARY KEY,
+  author TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT 'New post',
+  text TEXT NOT NULL DEFAULT '',
+  tags TEXT NOT NULL DEFAULT '#Seraphiym',
+  media_url TEXT,
+  views INTEGER NOT NULL DEFAULT 1,
+  created TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS likes (
+  post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  user_handle TEXT NOT NULL,
+  created TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (post_id, user_handle)
+);
+CREATE TABLE IF NOT EXISTS comments (
+  id SERIAL PRIMARY KEY,
+  post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  author TEXT NOT NULL,
+  text TEXT NOT NULL,
+  parent_id INTEGER REFERENCES comments(id) ON DELETE SET NULL,
+  created TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_posts_created ON posts (created DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_posts_author ON posts (author);
+CREATE INDEX IF NOT EXISTS idx_likes_post ON likes (post_id);
+CREATE INDEX IF NOT EXISTS idx_comments_post ON comments (post_id, created ASC);
+CREATE INDEX IF NOT EXISTS idx_follows_follower ON follows (follower_id);
+`;
+
+async function initPostgres() {
+  if (!DATABASE_URL) return false;
+  let pg;
+  try { pg = require('pg'); } catch (e) { console.error('DATABASE_URL is set but the pg package is not installed; using JSON storage.'); return false; }
+  const p = new pg.Pool({ connectionString: DATABASE_URL, connectionTimeoutMillis: 5000 });
+  try {
+    await p.query('SELECT 1');
+    let sql = DDL;
+    try { sql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'); } catch (e) { /* fall back to inline DDL */ }
+    await p.query(sql);
+    pool = p; storage = 'postgres';
+    console.log('Seraphiym social server: Postgres storage active');
+    return true;
+  } catch (e) {
+    console.error('Postgres unreachable (' + e.message + '); falling back to JSON storage.');
+    try { await p.end(); } catch (_) {}
+    return false;
+  }
+}
+
+// ---------- storage helpers (same shapes in both backends) ----------
+async function findUser(handle) {
+  if (storage === 'postgres') {
+    const r = await pool.query('SELECT id, name, handle, salt, password_hash AS hash, created FROM users WHERE handle = $1', [handle]);
+    return r.rows[0] || null;
+  }
+  return db.users.find(u => u.handle === handle) || null;
+}
+async function createUser(name, handle, salt, pwHash) {
+  if (storage === 'postgres') {
+    await pool.query('INSERT INTO users (name, handle, salt, password_hash) VALUES ($1,$2,$3,$4)', [name, handle, salt, pwHash]);
+    return;
+  }
+  db.users.push({ name, handle, salt, hash: pwHash, created: new Date().toISOString() });
+  save();
+}
+async function issueToken(handle) {
+  const token = crypto.randomBytes(24).toString('hex');
+  if (storage === 'postgres') {
+    await pool.query('INSERT INTO tokens (token, handle) VALUES ($1,$2)', [token, handle]);
+  } else {
+    db.tokens[token] = handle; save();
+  }
+  return token;
+}
+async function authHandle(req) {
+  const t = (req.headers.authorization || '').replace('Bearer ', '').trim();
+  if (!t) return null;
+  if (storage === 'postgres') {
+    const r = await pool.query('SELECT handle FROM tokens WHERE token = $1', [t]);
+    return r.rows[0] ? r.rows[0].handle : null;
+  }
+  return db.tokens[t] || null;
+}
+async function counts() {
+  if (storage === 'postgres') {
+    const r = await pool.query('SELECT (SELECT count(*) FROM users) AS users, (SELECT count(*) FROM posts) AS posts');
+    return { users: Number(r.rows[0].users), posts: Number(r.rows[0].posts) };
+  }
+  return { users: db.users.length, posts: db.posts.length };
+}
+
+// Shape a post the way the app expects: {id, creator, title, text, tags,
+// media_url, likes, views, comments:[{by, text, parent_id}], created}
+async function shapePost(row) {
+  let likes = 0, comments = [];
+  if (storage === 'postgres') {
+    const lr = await pool.query('SELECT count(*) AS c FROM likes WHERE post_id = $1', [row.id]);
+    likes = Number(lr.rows[0].c);
+    const cr = await pool.query('SELECT author AS by, text, parent_id FROM comments WHERE post_id = $1 ORDER BY created ASC, id ASC', [row.id]);
+    comments = cr.rows.map(c => ({ by: c.by, text: c.text, parent_id: c.parent_id }));
+  } else {
+    likes = db.likes.filter(l => l.post === row.id).length;
+    const src = db.posts.find(p => p.id === row.id);
+    comments = (src && src.comments) ? src.comments : [];
+  }
+  return {
+    id: row.id, creator: row.author || row.creator, title: row.title, text: row.text,
+    tags: row.tags, media_url: row.media_url || null, likes, views: row.views || 1,
+    comments, created: row.created instanceof Date ? row.created.toISOString() : row.created
+  };
+}
+
+async function listPosts(cursor, limit) {
+  if (storage === 'postgres') {
+    let rows, params = [limit + 1];
+    if (cursor) {
+      const sep = cursor.indexOf('|');
+      const cCreated = cursor.slice(0, sep), cId = cursor.slice(sep + 1);
+      if (sep > 0 && cId && !isNaN(Date.parse(cCreated))) {
+        rows = (await pool.query(
+          'SELECT id, author, title, text, tags, media_url, views, created FROM posts ' +
+          'WHERE (created, id) < ($2::timestamptz, $3) ORDER BY created DESC, id DESC LIMIT $1',
+          [limit + 1, cCreated, cId])).rows;
+      }
+    }
+    if (!rows) {
+      rows = (await pool.query(
+        'SELECT id, author, title, text, tags, media_url, views, created FROM posts ORDER BY created DESC, id DESC LIMIT $1',
+        params)).rows;
+    }
+    const hasMore = rows.length > limit;
+    const page = hasMore ? rows.slice(0, limit) : rows;
+    const out = [];
+    for (const r of page) out.push(await shapePost(r));
+    let nextCursor = null;
+    if (hasMore) {
+      const last = page[page.length - 1];
+      const c = last.created instanceof Date ? last.created.toISOString() : last.created;
+      nextCursor = c + '|' + last.id;
+    }
+    return { posts: out, nextCursor };
+  }
+  // JSON backend: newest first, same cursor format (created|id)
+  const all = db.posts.slice().sort((a, b) => (b.created + b.id).localeCompare(a.created + a.id));
+  let start = 0;
+  if (cursor) {
+    const sep = cursor.indexOf('|');
+    const cCreated = cursor.slice(0, sep), cId = cursor.slice(sep + 1);
+    const idx = all.findIndex(p => p.created === cCreated && p.id === cId);
+    if (idx >= 0) start = idx + 1;
+  }
+  const page = all.slice(start, start + limit);
+  const hasMore = start + limit < all.length;
+  const out = [];
+  for (const p of page) out.push(await shapePost({ id: p.id, author: p.creator, title: p.title, text: p.text, tags: p.tags, media_url: p.media_url, views: p.views, created: p.created }));
+  const nextCursor = hasMore && page.length ? page[page.length - 1].created + '|' + page[page.length - 1].id : null;
+  return { posts: out, nextCursor };
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return send(res, 200, { ok: true });
+    const url = new URL(req.url, 'http://x');
+    const ip = req.socket.remoteAddress || 'unknown';
+
+    if (url.pathname === '/health') {
+      const c = await counts();
+      return send(res, 200, { ok: true, users: c.users, posts: c.posts, storage });
+    }
+
+    if (url.pathname === '/register' && req.method === 'POST') {
+      if (!rateLimit('auth:' + ip, 10, 15 * 60 * 1000)) return send(res, 429, { error: 'too many requests' });
+      const b = await readBody(req);
+      const name = trim(b.name, 120), handle = normHandle(b.handle);
+      if (!name || !handle || !b.password || String(b.password).length < 4)
+        return send(res, 400, { error: 'name, handle, password required' });
+      if (await findUser(handle)) return send(res, 409, { error: 'handle exists' });
+      const salt = crypto.randomBytes(8).toString('hex');
+      await createUser(name, handle, salt, hash(b.password, salt));
+      return send(res, 200, { ok: true, handle });
+    }
+
+    if (url.pathname === '/login' && req.method === 'POST') {
+      if (!rateLimit('auth:' + ip, 10, 15 * 60 * 1000)) return send(res, 429, { error: 'too many requests' });
+      const b = await readBody(req);
+      const handle = normHandle(b.handle);
+      const u = await findUser(handle);
+      if (!u || u.hash !== hash(b.password || '', u.salt)) return send(res, 401, { error: 'bad login' });
+      const token = await issueToken(handle);
+      return send(res, 200, { ok: true, token, name: u.name, handle });
+    }
+
+    if (url.pathname === '/posts' && req.method === 'GET') {
+      let limit = parseInt(url.searchParams.get('limit') || '20', 10);
+      if (isNaN(limit) || limit < 1) limit = 20;
+      if (limit > 50) limit = 50;
+      const cursor = url.searchParams.get('cursor') || null;
+      return send(res, 200, await listPosts(cursor, limit));
+    }
+
+    if (url.pathname === '/posts' && req.method === 'POST') {
+      const h = await authHandle(req);
+      if (!h) return send(res, 401, { error: 'login required' });
+      if (!rateLimit('act:' + h, 30, 60 * 1000)) return send(res, 429, { error: 'too many requests' });
+      const b = await readBody(req);
+      const title = trim(b.title, 120) || 'New post';
+      const text = trim(b.text, 2000);
+      if (!text) return send(res, 400, { error: 'post text required' });
+      const tags = trim(b.tags, 200) || '#Seraphiym';
+      const mediaUrl = trim(b.media_url, 500) || null;
+      const p = { id: newPostId(), creator: h, title, text, tags, media_url: mediaUrl, likes: 0, views: 1, comments: [], created: new Date().toISOString() };
+      if (storage === 'postgres') {
+        await pool.query('INSERT INTO posts (id, author, title, text, tags, media_url, views, created) VALUES ($1,$2,$3,$4,$5,$6,1,$7)',
+          [p.id, h, title, text, tags, mediaUrl, p.created]);
+      } else {
+        db.posts.push(p); save();
+      }
+      return send(res, 200, { ok: true, post: p });
+    }
+
+    if (url.pathname === '/like' && req.method === 'POST') {
+      const h = await authHandle(req);
+      if (!h) return send(res, 401, { error: 'login required' });
+      if (!rateLimit('act:' + h, 30, 60 * 1000)) return send(res, 429, { error: 'too many requests' });
+      const b = await readBody(req);
+      const id = String(b.id || '');
+      let liked = false, likes = 0;
+      if (storage === 'postgres') {
+        const exists = await pool.query('SELECT 1 FROM posts WHERE id = $1', [id]);
+        if (!exists.rows.length) return send(res, 404, { error: 'post not found' });
+        const had = await pool.query('SELECT 1 FROM likes WHERE post_id = $1 AND user_handle = $2', [id, h]);
+        if (had.rows.length) {
+          await pool.query('DELETE FROM likes WHERE post_id = $1 AND user_handle = $2', [id, h]);
+          liked = false;
+        } else {
+          await pool.query('INSERT INTO likes (post_id, user_handle) VALUES ($1,$2)', [id, h]);
+          liked = true;
+        }
+        likes = Number((await pool.query('SELECT count(*) AS c FROM likes WHERE post_id = $1', [id])).rows[0].c);
+      } else {
+        const p = db.posts.find(x => x.id === id);
+        if (!p) return send(res, 404, { error: 'post not found' });
+        const i = db.likes.findIndex(l => l.post === id && l.by === h);
+        if (i >= 0) { db.likes.splice(i, 1); liked = false; }
+        else { db.likes.push({ post: id, by: h, created: new Date().toISOString() }); liked = true; }
+        likes = db.likes.filter(l => l.post === id).length;
+        save();
+      }
+      return send(res, 200, { ok: true, liked, likes });
+    }
+
+    if (url.pathname === '/comment' && req.method === 'POST') {
+      const h = await authHandle(req);
+      if (!h) return send(res, 401, { error: 'login required' });
+      if (!rateLimit('act:' + h, 30, 60 * 1000)) return send(res, 429, { error: 'too many requests' });
+      const b = await readBody(req);
+      const id = String(b.id || '');
+      const text = trim(b.text, 2000);
+      if (!text) return send(res, 400, { error: 'comment text required' });
+      const parentId = b.parent_id ? parseInt(b.parent_id, 10) : null;
+      if (storage === 'postgres') {
+        const exists = await pool.query('SELECT 1 FROM posts WHERE id = $1', [id]);
+        if (!exists.rows.length) return send(res, 404, { error: 'post not found' });
+        if (parentId) {
+          const pr = await pool.query('SELECT 1 FROM comments WHERE id = $1 AND post_id = $2', [parentId, id]);
+          if (!pr.rows.length) return send(res, 400, { error: 'parent comment not found on this post' });
+        }
+        const r = await pool.query('INSERT INTO comments (post_id, author, text, parent_id) VALUES ($1,$2,$3,$4) RETURNING id',
+          [id, h, text, parentId]);
+        return send(res, 200, { ok: true, comment: { by: h, text, parent_id: parentId, id: r.rows[0].id } });
+      }
+      const p = db.posts.find(x => x.id === id);
+      if (!p) return send(res, 404, { error: 'post not found' });
+      const c = { by: h, text, parent_id: parentId };
+      p.comments.push(c); save();
+      return send(res, 200, { ok: true, comment: c });
+    }
+
+    if ((url.pathname === '/follow' || url.pathname === '/unfollow') && req.method === 'POST') {
+      const h = await authHandle(req);
+      if (!h) return send(res, 401, { error: 'login required' });
+      if (!rateLimit('act:' + h, 30, 60 * 1000)) return send(res, 429, { error: 'too many requests' });
+      const b = await readBody(req);
+      const target = normHandle(b.handle);
+      if (!target || target === h) return send(res, 400, { error: 'a valid handle to follow is required' });
+      const follow = url.pathname === '/follow';
+      if (storage === 'postgres') {
+        const me = await pool.query('SELECT id FROM users WHERE handle = $1', [h]);
+        const them = await pool.query('SELECT id FROM users WHERE handle = $1', [target]);
+        if (!them.rows.length) return send(res, 404, { error: 'user not found' });
+        if (follow) await pool.query('INSERT INTO follows (follower_id, followed_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [me.rows[0].id, them.rows[0].id]);
+        else await pool.query('DELETE FROM follows WHERE follower_id = $1 AND followed_id = $2', [me.rows[0].id, them.rows[0].id]);
+      } else {
+        if (!db.users.some(u => u.handle === target)) return send(res, 404, { error: 'user not found' });
+        const i = db.follows.findIndex(f => f.follower === h && f.followed === target);
+        if (follow && i < 0) db.follows.push({ follower: h, followed: target, created: new Date().toISOString() });
+        if (!follow && i >= 0) db.follows.splice(i, 1);
+        save();
+      }
+      return send(res, 200, { ok: true, following: follow, handle: target });
+    }
+
+    return send(res, 404, { error: 'not found' });
+  } catch (e) {
+    console.error('request error:', e.message);
+    return send(res, 500, { error: 'server error' });
+  }
+});
+
+initPostgres().then(() => {
+  server.listen(PORT, () => console.log('Seraphiym social server on ' + PORT + ' (storage: ' + storage + ')'));
+});

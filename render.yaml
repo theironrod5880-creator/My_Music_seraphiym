@@ -2,8 +2,18 @@ services:
   - type: web
     name: seraphiym-social
     env: node
-    buildCommand: ""
+    plan: free
+    buildCommand: npm install
     startCommand: node server/social-server.js
     envVars:
       - key: DATA_FILE
         value: ./social-data.json
+      - key: DATABASE_URL
+        fromDatabase:
+          name: seraphiym-db
+          property: connectionString
+
+databases:
+  - name: seraphiym-db
+    databaseName: seraphiym_social
+    plan: free
