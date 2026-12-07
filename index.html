@@ -87,58 +87,6 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 .tt-shutter{width:82px;height:82px;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.25)}
 .tt-input{width:100%;box-sizing:border-box;background:#05030d;color:#fff;border:1px solid #4c3a9e;border-radius:12px;padding:11px;margin:6px 0}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js">
-// ===== Share tab + accounts =====
-function shareOut(t){document.getElementById('shareOut').textContent=t}
-function doShare(title,text,url){const payload=title+'\n'+text+'\n'+url;if(window.AndroidShare&&AndroidShare.shareText){AndroidShare.shareText(title,text,url);shareOut('Share sheet opened.');return}if(navigator.share){navigator.share({title,text,url}).then(()=>shareOut('Shared.')).catch(()=>shareOut('Share cancelled.'));return}if(navigator.clipboard){navigator.clipboard.writeText(payload);shareOut('Share text copied.')}else shareOut(payload)}
-document.getElementById('shareNowBtn').onclick=()=>doShare(document.getElementById('shareTitle').value,document.getElementById('shareText').value,document.getElementById('shareUrl').value);
-document.getElementById('shareCopyBtn').onclick=()=>{const u=document.getElementById('shareUrl').value;if(navigator.clipboard)navigator.clipboard.writeText(u);shareOut('Link copied: '+u)};
-const SHARE_PAGE='https://theironrod5880-creator.github.io/My_Music_seraphiym/share.html';
-document.getElementById('shareAppBtn').onclick=()=>doShare('My Music Seraphiym','Songs, video, and the feed — from the man born in the mud. Make beats, share songs, and connect.',SHARE_PAGE);
-document.getElementById('shareAppCopyBtn').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(SHARE_PAGE);shareOut('App link copied: '+SHARE_PAGE)};
-document.getElementById('shareProfileBtn').onclick=()=>{const a=currentAccount();doShare('Man Born In The Mud','Follow '+(a?a.handle:'@man.born.in.the.mud')+' on Seraphiym — songs & testimony.','https://theironrod5880-creator.github.io/My_Music_seraphiym/')};
-document.getElementById('shareLatestBtn').onclick=()=>{const posts=ttSeed();const p=posts[0];doShare(p.title,p.text+' '+p.creator,'https://theironrod5880-creator.github.io/My_Music_seraphiym/')};
-async function hashPass(pw){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('seraphiym:'+pw));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
-function loadAccounts(){try{return JSON.parse(localStorage.getItem('seraphiym_accounts_v1')||'[]')}catch(e){return[]}}
-function saveAccounts(a){localStorage.setItem('seraphiym_accounts_v1',JSON.stringify(a))}
-function currentAccount(){try{return JSON.parse(localStorage.getItem('seraphiym_session_v1')||'null')}catch(e){return null}}
-function setSession(a){if(a)localStorage.setItem('seraphiym_session_v1',JSON.stringify(a));else localStorage.removeItem('seraphiym_session_v1');renderAccount()}
-function renderAccount(){const a=currentAccount();document.getElementById('accountStatus').textContent=a?('Signed in as '+a.name+' ('+a.handle+'). Posts will use this handle.'):'Not signed in. Create an account or sign in.';const srv=localStorage.getItem('seraphiym_account_server')||'https://seraphiym-social.onrender.com';document.getElementById('acctServer').value=srv}
-document.getElementById('acctCreateBtn').onclick=async()=>{const name=document.getElementById('acctName').value.trim();let handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;if(!name||!handle||pw.length<4){document.getElementById('accountStatus').textContent='Enter a name, handle, and a password of at least 4 characters.';return}if(!handle.startsWith('@'))handle='@'+handle;const accts=loadAccounts();if(accts.some(a=>a.handle===handle)){document.getElementById('accountStatus').textContent='That handle already exists on this device. Sign in instead.';return}const acct={name,handle,hash:await hashPass(pw),created:new Date().toISOString()};accts.push(acct);saveAccounts(accts);setSession({name,handle});ttInbox('Account created: '+handle);ttRender()};
-document.getElementById('acctSignInBtn').onclick=async()=>{let handle=document.getElementById('acctHandle').value.trim();if(handle&&!handle.startsWith('@'))handle='@'+handle;const pw=document.getElementById('acctPass').value;const acct=loadAccounts().find(a=>a.handle===handle);if(!acct||acct.hash!==await hashPass(pw)){document.getElementById('accountStatus').textContent='Sign-in failed. Check the handle and password.';return}setSession({name:acct.name,handle:acct.handle})};
-document.getElementById('acctSignOutBtn').onclick=()=>setSession(null);
-document.getElementById('acctSaveServerBtn').onclick=()=>{const u=document.getElementById('acctServer').value.trim();if(u&&!u.startsWith('https://')){document.getElementById('accountStatus').textContent='Use an HTTPS server address.';return}localStorage.setItem('seraphiym_account_server',u);document.getElementById('accountStatus').textContent=u?'Server address saved. Cross-phone accounts connect when the server is deployed.':'Server address cleared.'};
-document.getElementById('acctDeleteBtn').onclick=()=>{const a=currentAccount();if(!a)return;saveAccounts(loadAccounts().filter(x=>x.handle!==a.handle));setSession(null);document.getElementById('accountStatus').textContent='Device account deleted.'};
-const ttPublishBase=document.getElementById('ttPublish').onclick;
-document.getElementById('ttPublish').onclick=()=>{const a=currentAccount();const title=document.getElementById('ttPostTitle').value.trim()||'New Seraphiym post';const text=document.getElementById('ttPostText').value.trim()||'A new creation from Seraphiym Studio.';const posts=ttSeed();posts.unshift({id:'p'+Date.now(),creator:a?a.handle:'@man.born.in.the.mud',title,text,tags:'#Seraphiym #BibleStudy',likes:0,views:1,comments:[],saved:false});ttSavePosts(posts);ttInbox('You published: '+title);document.getElementById('ttStatus').textContent='Published to this device feed. Public server sync comes later.';ttRender();ttScreen('home')};
-renderAccount();
-
-// ===== Server sync for real cross-phone accounts =====
-function serverBase(){return (localStorage.getItem('seraphiym_account_server')||'https://seraphiym-social.onrender.com').replace(/\/$/,'')}
-async function serverPost(path,data,auth){const base=serverBase();if(!base)return null;const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...(auth&&localStorage.getItem('seraphiym_token')?{Authorization:'Bearer '+localStorage.getItem('seraphiym_token')}:{})},body:JSON.stringify(data)});return r.json()}
-async function loadServerPosts(){const base=serverBase();if(!base)return;try{const r=await fetch(base+'/posts');const d=await r.json();if(d.posts&&d.posts.length){ttSavePosts(d.posts);ttRender()}}catch(e){}}
-const acctCreateLocal=document.getElementById('acctCreateBtn').onclick;
-document.getElementById('acctCreateBtn').onclick=async()=>{if(serverBase()){const name=document.getElementById('acctName').value.trim();const handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;const d=await serverPost('/register',{name,handle,password:pw});if(d&&d.ok){const l=await serverPost('/login',{handle,password:pw});if(l&&l.ok){localStorage.setItem('seraphiym_token',l.token);setSession({name:l.name,handle:l.handle});loadServerPosts();return}}document.getElementById('accountStatus').textContent='Server account failed: '+((d&&d.error)||'check server address');return}return acctCreateLocal()};
-const acctSignInLocal=document.getElementById('acctSignInBtn').onclick;
-document.getElementById('acctSignInBtn').onclick=async()=>{if(serverBase()){const handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;const l=await serverPost('/login',{handle,password:pw});if(l&&l.ok){localStorage.setItem('seraphiym_token',l.token);setSession({name:l.name,handle:l.handle});loadServerPosts();return}document.getElementById('accountStatus').textContent='Server sign-in failed.';return}return acctSignInLocal()};
-const ttPublishLocal=document.getElementById('ttPublish').onclick;
-document.getElementById('ttPublish').onclick=async()=>{await ttPublishLocal();if(serverBase()&&localStorage.getItem('seraphiym_token')){const posts=ttSeed();const p=posts[0];await serverPost('/posts',{title:p.title,text:p.text,tags:p.tags},true);loadServerPosts()}};
-loadServerPosts();
-
-// ===== Public account sharing =====
-const PUBLIC_HOME='https://theironrod5880-creator.github.io/My_Music_seraphiym/';
-function shareToAccount(name){doShare('My Music Seraphiym','Seraphiym is live — songs, testimony, and Bible study in one public feed. '+name,PUBLIC_HOME)}
-document.getElementById('shareFacebookBtn').onclick=()=>{showTab('Browser');if(typeof brOpen==='function')brOpen('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(PUBLIC_HOME));shareOut('Facebook share opened.')};
-document.getElementById('shareTikTokBtn').onclick=()=>shareToAccount('TikTok @man.born.in.the.mud');
-document.getElementById('shareInstagramBtn').onclick=()=>shareToAccount('Instagram');
-document.getElementById('shareYouTubeBtn').onclick=()=>shareToAccount('YouTube');
-document.getElementById('shareMessengerBtn').onclick=()=>shareToAccount('Messenger');
-document.getElementById('openFbPageBtn').onclick=()=>{showTab('Browser');if(typeof brOpen==='function')brOpen('https://www.facebook.com/profile.php?id=61595423010922')};
-document.getElementById('openTikTokBtn').onclick=()=>{showTab('Browser');if(typeof brOpen==='function')brOpen('https://www.tiktok.com/@man.born.in.the.mud')};
-document.getElementById('acctFbBtn').onclick=()=>document.getElementById('openFbPageBtn').click();
-document.getElementById('acctTikTokBtn').onclick=()=>document.getElementById('openTikTokBtn').click();
-document.getElementById('acctShareAllBtn').onclick=()=>shareToAccount('public home page');
-</script>
 </head>
 <body>
 <div id="ttApp" aria-label="Seraphiym public feed">
@@ -163,9 +111,9 @@ document.getElementById('acctShareAllBtn').onclick=()=>shareToAccount('public ho
 
 <section class="panel" id="bryarPanel">
 <h2>Bryar — your host</h2>
-<p class="small">This studio is Bryar's home. Talk to Bryar and he works the tabs for you: beats, video, voice, tasks, and notes.</p>
+<p class="small">This studio is Bryar's home. Talk to Bryar and he works the tools for you: beats, songs, video, pictures, voice, the feed, sharing, tasks, and notes.</p>
 <pre class="out" id="bryarLog">Bryar: Welcome home. Tell me what to build — a beat, a video, a voiceover, or a task.</pre>
-<label>Talk to Bryar <input id="bryarInput" type="text" placeholder="Try: play the beat · tempo 120 · preset gospel · title My Song · export video"></label>
+<label>Talk to Bryar <input id="bryarInput" type="text" placeholder="Try: play the beat · write lyrics · create song · open the feed · share this app · what can you do?"></label>
 <div class="row">
 <button id="bryarSend">Send to Bryar</button>
 <button class="secondary" id="bryarBeatBtn">Make me a beat</button>
@@ -612,27 +560,154 @@ let bryarTasks=JSON.parse(localStorage.getItem('bryar_tasks')||'[]');
 function drawBryarTasks(){const el=document.getElementById('bryarTasks');el.innerHTML='';bryarTasks.forEach((t,i)=>{const d=document.createElement('div');d.className='clip';d.innerHTML=`<label><input type="checkbox" ${t.done?'checked':''}> ${t.text}</label>`;d.querySelector('input').onchange=e=>{t.done=e.target.checked;localStorage.setItem('bryar_tasks',JSON.stringify(bryarTasks));drawBryarTasks();};el.appendChild(d);});}
 drawBryarTasks();
 document.getElementById('bryarTaskAdd').onclick=()=>{const v=document.getElementById('bryarTaskInput').value.trim();if(v){bryarTasks.push({text:v,done:false});localStorage.setItem('bryar_tasks',JSON.stringify(bryarTasks));drawBryarTasks();bryarSay('Task added: '+v);}};
+// ===== Bryar command helpers — plain words run the real tools =====
+function bryarEl(id){return document.getElementById(id);}
+function bryarClick(id){const e=bryarEl(id);if(e){e.click();return true;}return false;}
+function bryarSet(id,v){const e=bryarEl(id);if(e){e.value=v;return true;}return false;}
+function bryarFire(id,ev){const e=bryarEl(id);if(e){e.dispatchEvent(new Event(ev));return true;}return false;}
+function bryarGo(name){if(document.body.classList.contains('tt-open'))document.body.classList.remove('tt-open');showTab(name);}
+function bryarBump(id,delta,min,max){const e=bryarEl(id);if(!e)return null;const v=Math.max(min,Math.min(max,(+e.value||0)+delta));e.value=v;e.dispatchEvent(new Event('input'));return v;}
+function bryarMix(word,dir){if(!dir)return null;const map={kick:'Kick',snare:'Snare',hat:'Hat',bass:'Bass',banjo:'Banjo',piano:'Piano'};const key=Object.keys(map).find(k=>word.includes(k));if(!key)return null;const t=map[key];volumes[t]=Math.max(0,Math.min(1,(volumes[t]||0)+dir*0.1));if(trackGains[t])trackGains[t].gain.value=volumes[t];const mix=bryarEl('mixer');if(mix){const box=mix.children[tracks.indexOf(t)];if(box){const r=box.querySelector('input[type=range]');if(r)r.value=Math.round(volumes[t]*100);}}return t+' '+(dir>0?'up':'down')+' — '+Math.round(volumes[t]*100)+'%.';}
+function bryarLike(i){const posts=ttSeed();const p=posts[i];if(!p)return null;p.likes=(p.likes||0)+1;ttSavePosts(posts);ttRender();ttInbox('Liked: '+p.title);return p;}
 function bryarAct(cmd){
- const c=cmd.toLowerCase();
- if(c.includes('play')&&c.includes('beat')){if(!playing)togglePlay();return 'Beat is playing.';}
- if(c.includes('stop')&&c.includes('beat')){if(playing)togglePlay();return 'Beat stopped.';}
- const tempo=c.match(/tempo\s*(\d+)/);if(tempo){document.getElementById('bpm').value=tempo[1];document.getElementById('bpmVal').textContent=tempo[1];return 'Tempo set to '+tempo[1]+' BPM.';}
- if(c.includes('preset')){const name=['southern','porch','gospel','empty'].find(n=>c.includes(n));if(name){loadPreset(name);document.getElementById('preset').value=name;return 'Preset loaded: '+name+'.';}}
- if(c.startsWith('title ')){document.getElementById('titleText').value=cmd.slice(6);return 'Video title set.';}
- if(c.includes('export')){runVideo(true);return 'Exporting your video now.';}
- if(c.includes('play')&&c.includes('video')){runVideo(false);return 'Playing your video.';}
- if(c.startsWith('speak ')){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(cmd.slice(6)));return 'Speaking now.';}
- if(c.startsWith('task ')){bryarTasks.push({text:cmd.slice(5),done:false});localStorage.setItem('bryar_tasks',JSON.stringify(bryarTasks));drawBryarTasks();return 'Task added.';}
- if(c.startsWith('note ')){const notes=JSON.parse(localStorage.getItem('bryar_notes')||'[]');notes.push(cmd.slice(5));localStorage.setItem('bryar_notes',JSON.stringify(notes));return 'Note saved in my home.';}
- if(c.includes('notes')){const notes=JSON.parse(localStorage.getItem('bryar_notes')||'[]');return notes.length?('My notes: '+notes.join(' | ')):'No notes saved yet.';}
- return null;
+ const c=cmd.toLowerCase().trim();
+ const restAfter=function(p){return cmd.slice(cmd.toLowerCase().indexOf(p)+p.length).trim();};
+ try{
+  // help — the full list, grouped by tool
+  if(c.includes('what can you do')||c==='help'||c.includes('show commands')||c.includes('list commands')){return 'Here is everything I can run, in plain words.\nBeat: play the beat, stop the beat, tempo 120, beat faster, beat slower, preset southern / porch / gospel, clear the beat, turn the bass / kick / snare / hat / banjo / piano up or down, mute the bass, unmute the bass.\nSong: write lyrics, set the title to ..., set the lyrics to ..., create song, build style, choose a song file, choose a lyrics file, browse files, use file title, search songs for ..., search lyrics for ..., play my song, make a script, make song lines, make an edit plan, ask the AI ...\nVideo: play my video, export my video, stop the video, add clips, wide video, tall video, set the video title to ..., video brighter, video darker, use my beat in the video, music volume 60.\nPicture: load a picture, brighter, darker, crop square / tall / wide, black and white, turn the picture, flip the picture, warmer, cooler, more color, less color, more contrast, less contrast, put words on the picture ..., save picture.\nVoice: speak ..., record my voice, stop recording, hear my recording, voice volume 90.\nVaults and tasks: file ..., open vaults, safe harbor, task ..., show my tasks, note ..., notes.\nAEGIS: scan, show the ledger, show storage.\nBrowser: browse ..., open browser, go back, go forward, reload the page.\nShare: share this app, copy the app link, share my profile, share the latest post, share now, share on Facebook / TikTok / Instagram / YouTube / Messenger, open the 5880 page, open TikTok.\nAccounts: who am I signed in as, am I signed in, sign out, open accounts, save the server address.\nFeed: open the feed, open the studio, show my profile, show my inbox, show my friends, publish my post, like the first post, save the first post.\nTabs: open Beat, Song, Video, Picture, Documents, Voice, Vaults, AEGIS, Browser, AI, Share, Account.';}
+  // tasks and notes
+  if(c.startsWith('show my tasks')){bryarGo('Bryar');drawBryarTasks();return bryarTasks.length?('Your tasks: '+bryarTasks.map((t,i)=>(i+1)+'. '+(t.done?'done — ':'')+t.text).join(' | ')):'No tasks yet. Say: task finish the song.';}
+  if(c.startsWith('task ')){bryarTasks.push({text:cmd.slice(5).trim(),done:false});localStorage.setItem('bryar_tasks',JSON.stringify(bryarTasks));drawBryarTasks();return 'Task added.';}
+  if(c.startsWith('note ')){const notes=JSON.parse(localStorage.getItem('bryar_notes')||'[]');notes.push(cmd.slice(5).trim());localStorage.setItem('bryar_notes',JSON.stringify(notes));return 'Note saved in my home.';}
+  if(c.includes('notes')){const notes=JSON.parse(localStorage.getItem('bryar_notes')||'[]');return notes.length?('My notes: '+notes.join(' | ')):'No notes saved yet.';}
+  // feed
+  if(c.includes('open the feed')||c.includes('show the feed')){document.body.classList.add('tt-open');ttRender();ttScreen('home');return 'The feed is open.';}
+  if(c.includes('show my profile')){document.body.classList.add('tt-open');ttRender();ttScreen('profile');return 'Your profile is open.';}
+  if(c.includes('show my inbox')){document.body.classList.add('tt-open');ttRender();ttScreen('inbox');return 'Your inbox is open.';}
+  if(c.includes('show my friends')){document.body.classList.add('tt-open');ttRender();ttScreen('friends');return 'Friends is open.';}
+  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')){document.body.classList.remove('tt-open');showTab('Bryar');return 'The studio is open.';}
+  if(c.includes('publish my post')||c.includes('publish this post')||c.includes('publish the post')){bryarClick('ttPublish');return 'Published to the feed.';}
+  if(c.includes('like the first post')){const p=bryarLike(0);return p?('Liked the first post: '+p.title+'.'):'No posts yet.';}
+  if(c.includes('save the first post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';p.saved=true;ttSavePosts(posts);ttRender();ttInbox('Saved: '+p.title);return 'Saved the first post: '+p.title+'.';}
+  // accounts
+  if(c.includes('who am i signed in as')||c.includes('who am i')||c.includes('am i signed in')){const a=(typeof currentAccount==='function')?currentAccount():null;return a?('You are signed in as '+a.name+' ('+a.handle+').'):'You are not signed in. Open Accounts to create one or sign in.';}
+  if(c.includes('sign out')||c.includes('log out')){bryarClick('acctSignOutBtn');return 'Signed out.';}
+  if(c.includes('save the server address')){bryarClick('acctSaveServerBtn');return 'Server address saved.';}
+  if(c.includes('open accounts')){bryarGo('Account');return 'Accounts is open.';}
+  // share
+  if(c.includes('share this app')){bryarClick('shareAppBtn');return 'Share sheet for the app is open.';}
+  if(c.includes('copy the app link')){bryarClick('shareAppCopyBtn');return 'App link copied.';}
+  if(c.includes('share my profile')){bryarClick('shareProfileBtn');return 'Sharing your profile.';}
+  if(c.includes('share the latest post')){bryarClick('shareLatestBtn');return 'Sharing your latest post.';}
+  if(c.includes('share on facebook')){bryarClick('shareFacebookBtn');return 'Facebook share opened.';}
+  if(c.includes('share on tiktok')){bryarClick('shareTikTokBtn');return 'Sharing to TikTok.';}
+  if(c.includes('share on instagram')){bryarClick('shareInstagramBtn');return 'Sharing to Instagram.';}
+  if(c.includes('share on youtube')){bryarClick('shareYouTubeBtn');return 'Sharing to YouTube.';}
+  if(c.includes('share on messenger')){bryarClick('shareMessengerBtn');return 'Sharing to Messenger.';}
+  if(c.includes('open the 5880 page')||c.includes('open facebook page')){bryarClick('openFbPageBtn');return 'Opening the 5880 concepts Page.';}
+  if(c.includes('open tiktok')){bryarClick('openTikTokBtn');return 'Opening your TikTok profile.';}
+  if(c.includes('share now')){bryarClick('shareNowBtn');return 'Sharing now.';}
+  // aegis
+  if(c.includes('show the ledger')||c.includes('repo ledger')){bryarGo('AEGIS');bryarClick('aegisLedger');return 'Ledger is on the AEGIS screen.';}
+  if(c.includes('show storage')||c.includes('local storage')){bryarGo('AEGIS');bryarClick('aegisStorage');return 'Local storage is on the AEGIS screen.';}
+  if(c.includes('aegis')||c.includes('scan')){bryarGo('AEGIS');aegisScan();return 'AEGIS scan done.';}
+  // browser
+  if(c.startsWith('browse ')){bryarGo('Browser');brOpen(cmd.slice(7).trim());return 'Browser open.';}
+  if(c.includes('open browser')){bryarGo('Browser');return 'Browser is open.';}
+  if(c.includes('go back')){bryarClick('brBack');return 'Went back.';}
+  if(c.includes('go forward')){bryarClick('brFwd');return 'Went forward.';}
+  if(c.includes('reload the page')){bryarClick('brReload');return 'Page reloaded.';}
+  // vaults
+  if(c.includes('safe harbor')){bryarClick('handoffBtn');return 'Handoff note written. Work continues.';}
+  if(c.startsWith('file ')){const ft=cmd.slice(5).trim();if(/passphrase|pin|one-time code/i.test(ft))return 'That text names a passphrase or code, so I will not file it.';bryarSet('intakeText',ft);bryarClick('intakeBtn');return 'Filing that now.';}
+  if(c.includes('open vaults')||c.includes('go to vaults')||c.includes('show the vaults')){bryarGo('Vaults');drawVaults();return 'Vaults are open.';}
+  // voice
+  if(c.includes('stop recording')){if(rec&&rec.state==='recording'){bryarClick('recBtn');return 'Recording stopped.';}return 'Nothing is recording.';}
+  if(c.includes('record my voice')||c.includes('record voice')){bryarGo('Voice');bryarClick('recBtn');return 'Recording — tap stop when done, or say: stop recording.';}
+  if(c.includes('hear my recording')||c.includes('play my recording')){bryarClick('playVoiceBtn');return voiceURL?'Playing your recording.':'No recording yet. Say: record my voice.';}
+  if(c.startsWith('speak ')){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(cmd.slice(6).trim()));return 'Speaking now.';}
+  const vv=c.match(/voice volume\s*(\d+)/);if(vv){bryarSet('voiceVol',vv[1]);if(voiceGain)voiceGain.gain.value=+vv[1]/100;return 'Voice volume set to '+vv[1]+'.';}
+  // video
+  if(c.includes('stop the video')||c.includes('stop video')){bryarClick('stopVideoBtn');return 'Video stopped.';}
+  if(c.includes('play my video')||c.includes('play video')){if(!clips.length)return 'Add a clip or photo first — say: add clips.';bryarGo('Video');runVideo(false);return 'Playing your video.';}
+  if(c.includes('export my video')||c.includes('export video')||c.includes('export')){if(!clips.length)return 'Add a clip or photo first — say: add clips.';bryarGo('Video');runVideo(true);return 'Exporting your video now.';}
+  if(c.includes('add clips')||c.includes('add a clip')||c.includes('choose clips')){bryarGo('Video');bryarClick('clipFiles');return 'Choose your clips.';}
+  if(c.includes('wide video')||c.includes('make it wide')){bryarGo('Video');bryarSet('shape','wide');bryarFire('shape','change');return 'Video is wide.';}
+  if(c.includes('tall video')||c.includes('make it tall')){bryarGo('Video');bryarSet('shape','tall');bryarFire('shape','change');return 'Video is tall.';}
+  if(c.includes('video brighter')){bryarBump('fBright',20,50,150);return 'Video brightened.';}
+  if(c.includes('video darker')){bryarBump('fBright',-20,50,150);return 'Video darkened.';}
+  if(c.startsWith('set the video title to ')){bryarGo('Video');bryarSet('titleText',restAfter('set the video title to '));return 'Video title set.';}
+  if(c.startsWith('video title ')){bryarGo('Video');bryarSet('titleText',restAfter('video title '));return 'Video title set.';}
+  if(c.includes('use my beat in the video')){const e=bryarEl('useBeat');if(e)e.checked=true;return 'Your beat will ride in the video.';}
+  if(c.includes("don't use my beat")||c.includes('dont use my beat')){const e=bryarEl('useBeat');if(e)e.checked=false;return 'Your beat will not ride in the video.';}
+  const mv=c.match(/music volume\s*(\d+)/);if(mv){bryarSet('musicVol',mv[1]);if(musicGain)musicGain.gain.value=+mv[1]/100;return 'Music volume set to '+mv[1]+'.';}
+  // picture
+  if(c.includes('load a picture')||c.includes('choose a picture')){bryarGo('Picture');bryarClick('picFile');return 'Choose your picture.';}
+  if(c.includes('turn the picture')||c.includes('rotate the picture')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarClick('pRotate');return 'Picture turned.';}
+  if(c.includes('flip the picture')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarClick('pFlip');return 'Picture flipped.';}
+  if(c.includes('undo my drawing')||c.includes('undo drawing')){bryarClick('pUndo');return 'Last drawing undone.';}
+  if(c.includes('warmer')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pWarm',20,0,100);renderPic();return 'Picture is warmer.';}
+  if(c.includes('cooler')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pWarm',-20,0,100);renderPic();return 'Picture is cooler.';}
+  if(c.includes('more color')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pColor',20,0,220);renderPic();return 'More color.';}
+  if(c.includes('less color')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pColor',-20,0,220);renderPic();return 'Less color.';}
+  if(c.includes('more contrast')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pContrast',20,40,180);renderPic();return 'More contrast.';}
+  if(c.includes('less contrast')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pContrast',-20,40,180);renderPic();return 'Less contrast.';}
+  if(c.includes('brighter')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pBright',20,40,180);renderPic();return 'Picture brightened.';}
+  if(c.includes('darker')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pBright',-20,40,180);renderPic();return 'Picture darkened.';}
+  if(c.includes('crop square')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarSet('pCrop','square');renderPic();return 'Cropped square.';}
+  if(c.includes('crop tall')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarSet('pCrop','tall');renderPic();return 'Cropped tall.';}
+  if(c.includes('crop wide')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarSet('pCrop','wide');renderPic();return 'Cropped wide.';}
+  if(c.includes('black and white')||c.includes('black & white')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');picGray=true;renderPic();return 'Black and white set.';}
+  if(c.includes('save picture')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarClick('pSave');return 'Saving your picture.';}
+  if(c.startsWith('put words on the picture ')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarSet('pText',restAfter('put words on the picture '));renderPic();return 'Words placed on the picture.';}
+  if(c.startsWith('words on picture ')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarSet('pText',restAfter('words on picture '));renderPic();return 'Words placed on the picture.';}
+  // song
+  if(c.includes('write lyrics')||c.includes('make lyrics')){bryarGo('Song');bryarClick('lyricsBtn');return 'Lyrics are in the Song Studio. Edit them, then say: create song.';}
+  if(c.includes('make a script')){bryarGo('AI');bryarClick('aiScriptBtn');return 'Your video script is in AI Help.';}
+  if(c.includes('make song lines')){bryarGo('AI');bryarClick('aiSongBtn');return 'Your song lines are in AI Help.';}
+  if(c.includes('make an edit plan')){bryarGo('AI');bryarClick('aiPlanBtn');return 'Your edit plan is in AI Help.';}
+  if(c.startsWith('ask the ai ')||c.startsWith('ask ai ')){const q=restAfter(c.startsWith('ask the ai ')?'ask the ai ':'ask ai ');if(q)bryarSet('aiTopic',q);bryarGo('AI');bryarClick('aiAskBtn');return 'Asking the AI.';}
+  if(c.includes('create song')||c.includes('make song')||c.includes('render song')){bryarGo('Song');bryarClick('renderSongBtn');return 'Creating your song from the beat, style, and lyrics.';}
+  if(c.includes('build style')||c.includes('style')){bryarGo('Song');bryarClick('styleBtn');return 'Style built and tempo set.';}
+  if(c.startsWith('set the title to ')){bryarGo('Song');bryarSet('songTitle',restAfter('set the title to '));return 'Song title set.';}
+  if(c.startsWith('song title ')){bryarGo('Song');bryarSet('songTitle',restAfter('song title '));return 'Song title set.';}
+  if(c.startsWith('set the lyrics to ')){bryarGo('Song');bryarSet('songLyrics',restAfter('set the lyrics to '));return 'Lyrics set.';}
+  if(c.includes('choose a song file')||c.includes('load my song')||c.includes('load a song')||c.includes('choose audio file')){bryarGo('Song');bryarClick('songFileAudio');return 'Choose your song file.';}
+  if(c.includes('choose a lyrics file')||c.includes('load lyrics file')){bryarGo('Song');bryarClick('songFileText');return 'Choose your lyrics file.';}
+  if(c.includes('browse files')){bryarGo('Song');bryarClick('songBrowseBtn');return 'Browsing your files.';}
+  if(c.includes('use file title')){bryarClick('songUseFileBtn');return 'Title set from the file.';}
+  if(c.includes('search lyrics for ')){songSearch(restAfter('search lyrics for ')+' lyrics');return 'Searching lyrics.';}
+  if(c.includes('search lyrics')){songSearch((((bryarEl('songTitle')||{}).value)||'song').trim()+' lyrics');return 'Searching lyrics.';}
+  if(c.includes('search songs for ')){songSearch(restAfter('search songs for '));return 'Searching songs.';}
+  if(c.includes('search for ')){songSearch(restAfter('search for '));return 'Searching.';}
+  if(c.includes('load cloud link ')){bryarSet('songCloudUrl',restAfter('load cloud link '));bryarClick('songCloudLoadBtn');return 'Loading the cloud audio.';}
+  if(c.includes('load cloud audio')){bryarClick('songCloudLoadBtn');return 'Loading the cloud audio.';}
+  if(c.includes('play my song')){const a=bryarEl('songPreview');if(a&&a.src){a.play();return 'Playing your song.';}return 'No song loaded yet. Say: choose a song file.';}
+  // beat
+  if(c.includes('stop the beat')||c.includes('stop beat')){if(playing)togglePlay();return 'Beat stopped.';}
+  if(c.includes('play the beat')||c.includes('play beat')||c.includes('make me a beat')){bryarGo('Beat');if(!playing)togglePlay();return 'Beat is playing.';}
+  if(c.includes('beat faster')){bryarGo('Beat');const b=bryarEl('bpm');const v=Math.min(160,(+b.value||92)+10);b.value=v;bryarEl('bpmVal').textContent=v;return 'Tempo up to '+v+' BPM.';}
+  if(c.includes('beat slower')){bryarGo('Beat');const b=bryarEl('bpm');const v=Math.max(60,(+b.value||92)-10);b.value=v;bryarEl('bpmVal').textContent=v;return 'Tempo down to '+v+' BPM.';}
+  const tempo=c.match(/tempo\s*(\d+)/);if(tempo){bryarGo('Beat');bryarEl('bpm').value=tempo[1];bryarEl('bpmVal').textContent=tempo[1];return 'Tempo set to '+tempo[1]+' BPM.';}
+  if(c.includes('preset')){const name=['southern','porch','gospel','empty'].find(n=>c.includes(n));if(name){bryarGo('Beat');loadPreset(name);bryarEl('preset').value=name;return 'Preset loaded: '+name+'.';}}
+  if(c.includes('clear the beat')||c.includes('clear beat')){bryarGo('Beat');loadPreset('empty');return 'Beat cleared.';}
+  if(c.includes('mute the ')||c.includes('unmute the ')){const un=c.includes('unmute');const t=['kick','snare','hat','bass','banjo','piano'].find(k=>c.includes(k));if(t){const T=t.charAt(0).toUpperCase()+t.slice(1);muted[T]=!un;const mix=bryarEl('mixer');if(mix){const box=mix.children[tracks.indexOf(T)];if(box){const cb=box.querySelector('input[type=checkbox]');if(cb)cb.checked=!un;}}bryarGo('Beat');return T+(un?' unmuted.':' muted.');}}
+  const mix=bryarMix(c,(c.includes('up')||c.includes('louder')||c.includes('higher'))?1:((c.includes('down')||c.includes('quieter')||c.includes('lower'))?-1:0));
+  if(mix){bryarGo('Beat');return mix;}
+  if(c.startsWith('title ')){bryarGo('Video');bryarSet('titleText',cmd.slice(6).trim());return 'Video title set.';}
+  // tabs
+  const tab=tabDefs.find(([l])=>c.includes('open '+l.toLowerCase())||c.includes('go to '+l.toLowerCase()));
+  if(tab){bryarGo(tab[0]);return tab[0]+' is open.';}
+  return null;
+ }catch(err){return 'Something went wrong with that one: '+err.message;}
 }
+
 async function bryarReply(cmd){
  bryarLog.textContent+='\nYou: '+cmd;
  const acted=bryarAct(cmd);if(acted){bryarSay(acted);return;}
  const key=document.getElementById('aiKey').value.trim();
  if(key){try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:document.getElementById('aiModel').value.trim(),messages:[{role:'system',content:'You are Bryar, host of Seraphiym Studio. Help with beats, video, voiceovers, scripts, and tasks. Plain words, brief.'},{role:'user',content:cmd}]})});const j=await r.json();bryarSay((j.choices&&j.choices[0]&&j.choices[0].message.content)||'I could not answer that.');return;}catch(e){}}
- bryarSay('I can work the studio for you. Try: play the beat, tempo 120, preset gospel, title My Song, export video, speak hello, task finish the song, note remember this. Add your AI key in AI Help and I can answer anything.');
+ bryarSay('I can work the studio for you. Try: play the beat, write lyrics, create song, play my video, open the feed, share this app — or say: what can you do? Add your AI key in AI Help and I can answer anything.');
 }
 document.getElementById('bryarSend').onclick=()=>{const v=document.getElementById('bryarInput').value.trim();if(v){bryarReply(v);document.getElementById('bryarInput').value='';}};
 document.getElementById('bryarBeatBtn').onclick=()=>bryarReply('preset southern, play the beat');
@@ -674,16 +749,6 @@ document.getElementById('songCloudLoadBtn').onclick=()=>{const u=document.getEle
 function songSearch(q){const query=(q||document.getElementById('songCloudSearch').value.trim()||document.getElementById('songTitle').value.trim()||'songs');showTab('Browser');if(typeof brOpen==='function')brOpen('https://www.google.com/search?q='+encodeURIComponent(query));songFileStatus('Searching cloud and web for: '+query)}
 document.getElementById('songCloudSearchBtn').onclick=()=>songSearch();
 document.getElementById('songSearchLyricsBtn').onclick=()=>songSearch((document.getElementById('songTitle').value.trim()||'song')+' lyrics');
-// Bryar expert commands for the toolset
-const bryarActBase=bryarAct;
-bryarAct=function(cmd){
- const c=cmd.toLowerCase();
- if(c.includes('write lyrics')||c.includes('make lyrics')){document.getElementById('lyricsBtn').click();return 'Lyrics are in the Song Studio. Edit them, then say: create song.';}
- if(c.includes('create song')||c.includes('make song')||c.includes('render song')){document.getElementById('renderSongBtn').click();return 'Creating your song from the beat, style, and lyrics.';}
- if(c.includes('style')){document.getElementById('styleBtn').click();return 'Style built and tempo set.';}
- if(c.includes('tools')||c.includes('what can you do')){return 'My toolset: beat maker and mixer, Song Studio (title, style, lyrics, create song), Video Studio (clips, trim, titles, filters, export with sound), voiceover recorder and speak-words, tasks, notes, and AI help. Say a job and I will run the tools.';}
- return bryarActBase(cmd);
-};
 
 // ===== Picture Editor =====
 let picImg=null,picRot=0,picFlip=false,picGray=false,drawStack=[];
@@ -717,19 +782,6 @@ picCanvas.addEventListener('pointerdown',e=>{drawing={color:document.getElementB
 picCanvas.addEventListener('pointermove',e=>{if(!drawing)return;const r=picCanvas.getBoundingClientRect();drawing.points.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});renderPic();});
 picCanvas.addEventListener('pointerup',()=>drawing=null);
 document.getElementById('pSave').onclick=()=>{if(!picImg){picStatus('Load a picture first.');return;}renderPic();picCanvas.toBlob(b=>saveBlob(b,'seraphiym-picture.png'),'image/png');picStatus('Picture saved.');};
-// Bryar picture commands
-const bryarActPic=bryarAct;
-bryarAct=function(cmd){
- const c=cmd.toLowerCase();
- if(c.includes('brighter')){document.getElementById('pBright').value=+document.getElementById('pBright').value+20;renderPic();return 'Picture brightened.';}
- if(c.includes('darker')){document.getElementById('pBright').value=+document.getElementById('pBright').value-20;renderPic();return 'Picture darkened.';}
- if(c.includes('crop square')){document.getElementById('pCrop').value='square';renderPic();return 'Cropped square.';}
- if(c.includes('crop tall')){document.getElementById('pCrop').value='tall';renderPic();return 'Cropped tall.';}
- if(c.includes('crop wide')){document.getElementById('pCrop').value='wide';renderPic();return 'Cropped wide.';}
- if(c.includes('black and white')||c.includes('black & white')){picGray=true;renderPic();return 'Black and white set.';}
- if(c.includes('save picture')){document.getElementById('pSave').click();return 'Saving your picture.';}
- return bryarActPic(cmd);
-};
 
 // ===== App shell: stationary preview, tabs, layers =====
 const previewWrap=document.getElementById('previewWrap');
@@ -757,7 +809,7 @@ tabDefs.forEach(([label])=>{const b=document.createElement('button');b.className
 showTab('Bryar');
 // Suggestion chips like the big AI apps
 const chips=document.createElement('div');chips.className='chips';
-['Make me a beat','Write lyrics','Create song','Play my video','Read the words','What can you do?'].forEach(t=>{const b=document.createElement('button');b.className='secondary';b.textContent=t;b.onclick=()=>bryarReply(t);chips.appendChild(b);});
+['Make me a beat','Write lyrics','Create song','Play my video','Open the feed','Share this app','Show my tasks','What can you do?'].forEach(t=>{const b=document.createElement('button');b.className='secondary';b.textContent=t;b.onclick=()=>bryarReply(t);chips.appendChild(b);});
 document.getElementById('bryarLog').after(chips);
 // Layers for the picture
 const layers={base:true,draw:true,text:true};
@@ -775,14 +827,6 @@ renderPic=function(){
  if(layers.draw)drawStack.forEach(seg=>{pctx.strokeStyle=seg.color;pctx.lineWidth=seg.size;pctx.lineCap='round';pctx.beginPath();seg.points.forEach((pt,i)=>{const x=pt.x*W,y=pt.y*H;i?pctx.lineTo(x,y):pctx.moveTo(x,y);});pctx.stroke();});
  const t=document.getElementById('pText').value.trim();
  if(layers.text&&t){pctx.font=`bold ${Math.round(H*0.06)}px Arial`;pctx.textAlign='center';pctx.fillStyle='rgba(0,0,0,.5)';const w=pctx.measureText(t).width+36;pctx.fillRect((W-w)/2,H*0.88,w,H*0.09);pctx.fillStyle='#f5efe0';pctx.fillText(t,W/2,H*0.945);}
-};
-// Bryar opens tabs by command
-const bryarActShell=bryarAct;
-bryarAct=function(cmd){
- const c=cmd.toLowerCase();
- const tab=tabDefs.find(([l])=>c.includes('open '+l.toLowerCase())||c.includes('go to '+l.toLowerCase()));
- if(tab){showTab(tab[0]);return tab[0]+' is open.';}
- return bryarActShell(cmd);
 };
 
 // ===== Archival Floor v2.4 — Bryar the Archivist =====
@@ -812,14 +856,6 @@ document.getElementById('handoffBtn').onclick=()=>{
 // Bryar stamps every reply with the domain and files on command
 const bryarSayBase=bryarSay;
 bryarSay=function(t){bryarSayBase(document.getElementById('domainStamp').value+' '+t);};
-const bryarActArch=bryarAct;
-bryarAct=function(cmd){
- const c=cmd.toLowerCase();
- if(c.includes('safe harbor')){document.getElementById('handoffBtn').click();return 'Handoff note written. Work continues.';}
- if(c.startsWith('file ')){document.getElementById('intakeText').value=cmd.slice(5);document.getElementById('intakeBtn').click();return 'Filing that now.';}
- if(c.includes('open vaults')||c.includes('go to vaults')){showTab('Vaults');return 'Vaults are open.';}
- return bryarActArch(cmd);
-};
 
 // ===== AEGIS HUD =====
 function aegisLog(msg){const el=document.getElementById('aegisLog');const t=new Date().toLocaleTimeString();el.textContent+=`[${t}] ${msg}\n`;}
@@ -846,8 +882,6 @@ document.getElementById('aegisRun').onclick=()=>{
  else if(c==='storage')document.getElementById('aegisStorage').click();
  else out.textContent='Unknown command. Type help.';
 };
-const bryarActAegis=bryarAct;
-bryarAct=function(cmd){const c=cmd.toLowerCase();if(c.includes('aegis')||c.includes('scan')){showTab('AEGIS');aegisScan();return 'AEGIS scan done.';}return bryarActAegis(cmd);};
 
 // ===== Bryar present on every page =====
 const bryarBar=document.createElement('div');bryarBar.id='bryarBar';
@@ -868,8 +902,6 @@ document.getElementById('brBack').onclick=()=>{try{brFrame.contentWindow.history
 document.getElementById('brFwd').onclick=()=>{try{brFrame.contentWindow.history.forward();}catch(e){}};
 document.getElementById('brReload').onclick=()=>{brFrame.src=brFrame.src;};
 document.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>brOpen(b.dataset.br));
-const bryarActBr=bryarAct;
-bryarAct=function(cmd){const c=cmd.toLowerCase();if(c.startsWith('browse ')){showTab('Browser');brOpen(cmd.slice(7).trim());return 'Browser open.';}if(c.includes('open browser')){showTab('Browser');return 'Browser is open.';}return bryarActBr(cmd);};
 // ===== Seraphiym public feed shell (TikTok-style template, Bryar checked) =====
 const ttPostsKey='seraphiym_public_posts_v1';
 function ttLoadPosts(){try{return JSON.parse(localStorage.getItem(ttPostsKey)||'[]')}catch(e){return[]}}
@@ -887,9 +919,63 @@ document.querySelectorAll('[data-studio-tab]').forEach(b=>b.onclick=()=>{documen
 document.querySelectorAll('[data-tt-mode]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tt-mode]').forEach(x=>x.classList.toggle('active',x===b));ttScreen(b.dataset.ttMode==='friends'?'friends':'home')});
 document.getElementById('ttShutter').onclick=()=>{document.body.classList.remove('tt-open');showTab('Video')};
 document.getElementById('ttAddSound').onclick=()=>{document.body.classList.remove('tt-open');showTab('Song')};
-document.getElementById('ttPublish').onclick=()=>{const title=document.getElementById('ttPostTitle').value.trim()||'New Seraphiym post';const text=document.getElementById('ttPostText').value.trim()||'A new creation from Seraphiym Studio.';const posts=ttSeed();posts.unshift({id:'p'+Date.now(),creator:'@man.born.in.the.mud',title,text,tags:'#Seraphiym #BibleStudy',likes:0,views:1,comments:[],saved:false});ttSavePosts(posts);ttInbox('You published: '+title);document.getElementById('ttStatus').textContent='Published to this device feed. Public server sync comes later.';ttRender();ttScreen('home')};
+document.getElementById('ttPublish').onclick=()=>{const title=document.getElementById('ttPostTitle').value.trim()||'New Seraphiym post';const text=document.getElementById('ttPostText').value.trim()||'A new creation from Seraphiym Studio.';const posts=ttSeed();posts.unshift({id:'p'+Date.now(),creator:'@man.born.in.the.mud',title,text,tags:'#Seraphiym #BibleStudy',likes:0,views:1,comments:[],saved:false});ttSavePosts(posts);ttInbox('You published: '+title);document.getElementById('ttStatus').textContent='Published to the feed.';ttRender();ttScreen('home')};
 document.getElementById('ttApp').addEventListener('click',e=>{const like=e.target.closest('[data-tt-like]'),save=e.target.closest('[data-tt-save]'),share=e.target.closest('[data-tt-share]'),comment=e.target.closest('[data-tt-comment]'),follow=e.target.closest('[data-tt-follow]');const posts=ttSeed();let changed=false;if(like){const p=posts.find(x=>x.id===like.dataset.ttLike);p.likes=(p.likes||0)+1;ttInbox('Liked: '+p.title);changed=true}if(save){const p=posts.find(x=>x.id===save.dataset.ttSave);p.saved=true;ttInbox('Saved: '+p.title);changed=true}if(comment){const p=posts.find(x=>x.id===comment.dataset.ttComment);const c=prompt('Add a comment');if(c){p.comments=p.comments||[];p.comments.push(c);ttInbox('Comment on: '+p.title);changed=true}}if(follow){ttInbox('Following '+follow.dataset.ttFollow);changed=true}if(share){const p=posts.find(x=>x.id===share.dataset.ttShare);const txt=p.title+' — '+p.text+' from the man born in the mud';if(navigator.clipboard)navigator.clipboard.writeText(txt);ttInbox('Share copied: '+p.title);changed=true}if(changed){ttSavePosts(posts);ttRender()}});
 ttRender();document.body.classList.add('tt-open');ttScreen('home');
 </script>
+<script>
+// ===== Share tab + accounts (moved from <head>: a <script src> tag ignores inline code, so this block never ran) =====
+// ===== Share tab + accounts =====
+function shareOut(t){document.getElementById('shareOut').textContent=t}
+function doShare(title,text,url){const payload=title+'\n'+text+'\n'+url;if(window.AndroidShare&&AndroidShare.shareText){AndroidShare.shareText(title,text,url);shareOut('Share sheet opened.');return}if(navigator.share){navigator.share({title,text,url}).then(()=>shareOut('Shared.')).catch(()=>shareOut('Share cancelled.'));return}if(navigator.clipboard){navigator.clipboard.writeText(payload);shareOut('Share text copied.')}else shareOut(payload)}
+document.getElementById('shareNowBtn').onclick=()=>doShare(document.getElementById('shareTitle').value,document.getElementById('shareText').value,document.getElementById('shareUrl').value);
+document.getElementById('shareCopyBtn').onclick=()=>{const u=document.getElementById('shareUrl').value;if(navigator.clipboard)navigator.clipboard.writeText(u);shareOut('Link copied: '+u)};
+const SHARE_PAGE='https://theironrod5880-creator.github.io/My_Music_seraphiym/share.html';
+document.getElementById('shareAppBtn').onclick=()=>doShare('My Music Seraphiym','Songs, video, and the feed — from the man born in the mud. Make beats, share songs, and connect.',SHARE_PAGE);
+document.getElementById('shareAppCopyBtn').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(SHARE_PAGE);shareOut('App link copied: '+SHARE_PAGE)};
+document.getElementById('shareProfileBtn').onclick=()=>{const a=currentAccount();doShare('Man Born In The Mud','Follow '+(a?a.handle:'@man.born.in.the.mud')+' on Seraphiym — songs & testimony.','https://theironrod5880-creator.github.io/My_Music_seraphiym/')};
+document.getElementById('shareLatestBtn').onclick=()=>{const posts=ttSeed();const p=posts[0];doShare(p.title,p.text+' '+p.creator,'https://theironrod5880-creator.github.io/My_Music_seraphiym/')};
+async function hashPass(pw){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('seraphiym:'+pw));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function loadAccounts(){try{return JSON.parse(localStorage.getItem('seraphiym_accounts_v1')||'[]')}catch(e){return[]}}
+function saveAccounts(a){localStorage.setItem('seraphiym_accounts_v1',JSON.stringify(a))}
+function currentAccount(){try{return JSON.parse(localStorage.getItem('seraphiym_session_v1')||'null')}catch(e){return null}}
+function setSession(a){if(a)localStorage.setItem('seraphiym_session_v1',JSON.stringify(a));else localStorage.removeItem('seraphiym_session_v1');renderAccount()}
+function renderAccount(){const a=currentAccount();document.getElementById('accountStatus').textContent=a?('Signed in as '+a.name+' ('+a.handle+'). Posts will use this handle.'):'Not signed in. Create an account or sign in.';const srv=localStorage.getItem('seraphiym_account_server')||'https://seraphiym-social.onrender.com';document.getElementById('acctServer').value=srv}
+document.getElementById('acctCreateBtn').onclick=async()=>{const name=document.getElementById('acctName').value.trim();let handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;if(!name||!handle||pw.length<4){document.getElementById('accountStatus').textContent='Enter a name, handle, and a password of at least 4 characters.';return}if(!handle.startsWith('@'))handle='@'+handle;const accts=loadAccounts();if(accts.some(a=>a.handle===handle)){document.getElementById('accountStatus').textContent='That handle already exists on this device. Sign in instead.';return}const acct={name,handle,hash:await hashPass(pw),created:new Date().toISOString()};accts.push(acct);saveAccounts(accts);setSession({name,handle});ttInbox('Account created: '+handle);ttRender()};
+document.getElementById('acctSignInBtn').onclick=async()=>{let handle=document.getElementById('acctHandle').value.trim();if(handle&&!handle.startsWith('@'))handle='@'+handle;const pw=document.getElementById('acctPass').value;const acct=loadAccounts().find(a=>a.handle===handle);if(!acct||acct.hash!==await hashPass(pw)){document.getElementById('accountStatus').textContent='Sign-in failed. Check the handle and password.';return}setSession({name:acct.name,handle:acct.handle})};
+document.getElementById('acctSignOutBtn').onclick=()=>setSession(null);
+document.getElementById('acctSaveServerBtn').onclick=()=>{const u=document.getElementById('acctServer').value.trim();if(u&&!u.startsWith('https://')){document.getElementById('accountStatus').textContent='Use an HTTPS server address.';return}localStorage.setItem('seraphiym_account_server',u);document.getElementById('accountStatus').textContent=u?'Server address saved. Cross-phone accounts connect when the server is deployed.':'Server address cleared.'};
+document.getElementById('acctDeleteBtn').onclick=()=>{const a=currentAccount();if(!a)return;saveAccounts(loadAccounts().filter(x=>x.handle!==a.handle));setSession(null);document.getElementById('accountStatus').textContent='Device account deleted.'};
+const ttPublishBase=document.getElementById('ttPublish').onclick;
+document.getElementById('ttPublish').onclick=()=>{const a=currentAccount();const title=document.getElementById('ttPostTitle').value.trim()||'New Seraphiym post';const text=document.getElementById('ttPostText').value.trim()||'A new creation from Seraphiym Studio.';const posts=ttSeed();posts.unshift({id:'p'+Date.now(),creator:a?a.handle:'@man.born.in.the.mud',title,text,tags:'#Seraphiym #BibleStudy',likes:0,views:1,comments:[],saved:false});ttSavePosts(posts);ttInbox('You published: '+title);document.getElementById('ttStatus').textContent='Published to the feed.';ttRender();ttScreen('home')};
+renderAccount();
+
+// ===== Server sync for real cross-phone accounts =====
+function serverBase(){return (localStorage.getItem('seraphiym_account_server')||'https://seraphiym-social.onrender.com').replace(/\/$/,'')}
+async function serverPost(path,data,auth){const base=serverBase();if(!base)return null;const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...(auth&&localStorage.getItem('seraphiym_token')?{Authorization:'Bearer '+localStorage.getItem('seraphiym_token')}:{})},body:JSON.stringify(data)});return r.json()}
+async function loadServerPosts(){const base=serverBase();if(!base)return;try{const r=await fetch(base+'/posts');const d=await r.json();if(d.posts&&d.posts.length){ttSavePosts(d.posts);ttRender()}}catch(e){}}
+const acctCreateLocal=document.getElementById('acctCreateBtn').onclick;
+document.getElementById('acctCreateBtn').onclick=async()=>{if(serverBase()){const name=document.getElementById('acctName').value.trim();const handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;const d=await serverPost('/register',{name,handle,password:pw});if(d&&d.ok){const l=await serverPost('/login',{handle,password:pw});if(l&&l.ok){localStorage.setItem('seraphiym_token',l.token);setSession({name:l.name,handle:l.handle});loadServerPosts();return}}document.getElementById('accountStatus').textContent='Server account failed: '+((d&&d.error)||'check server address');return}return acctCreateLocal()};
+const acctSignInLocal=document.getElementById('acctSignInBtn').onclick;
+document.getElementById('acctSignInBtn').onclick=async()=>{if(serverBase()){const handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;const l=await serverPost('/login',{handle,password:pw});if(l&&l.ok){localStorage.setItem('seraphiym_token',l.token);setSession({name:l.name,handle:l.handle});loadServerPosts();return}document.getElementById('accountStatus').textContent='Server sign-in failed.';return}return acctSignInLocal()};
+const ttPublishLocal=document.getElementById('ttPublish').onclick;
+document.getElementById('ttPublish').onclick=async()=>{await ttPublishLocal();if(serverBase()&&localStorage.getItem('seraphiym_token')){const posts=ttSeed();const p=posts[0];await serverPost('/posts',{title:p.title,text:p.text,tags:p.tags},true);loadServerPosts()}};
+loadServerPosts();
+
+// ===== Public account sharing =====
+const PUBLIC_HOME='https://theironrod5880-creator.github.io/My_Music_seraphiym/';
+function shareToAccount(name){doShare('My Music Seraphiym','Seraphiym is live — songs, testimony, and Bible study in one public feed. '+name,PUBLIC_HOME)}
+document.getElementById('shareFacebookBtn').onclick=()=>{showTab('Browser');if(typeof brOpen==='function')brOpen('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(PUBLIC_HOME));shareOut('Facebook share opened.')};
+document.getElementById('shareTikTokBtn').onclick=()=>shareToAccount('TikTok @man.born.in.the.mud');
+document.getElementById('shareInstagramBtn').onclick=()=>shareToAccount('Instagram');
+document.getElementById('shareYouTubeBtn').onclick=()=>shareToAccount('YouTube');
+document.getElementById('shareMessengerBtn').onclick=()=>shareToAccount('Messenger');
+document.getElementById('openFbPageBtn').onclick=()=>{showTab('Browser');if(typeof brOpen==='function')brOpen('https://www.facebook.com/profile.php?id=61595423010922')};
+document.getElementById('openTikTokBtn').onclick=()=>{showTab('Browser');if(typeof brOpen==='function')brOpen('https://www.tiktok.com/@man.born.in.the.mud')};
+document.getElementById('acctFbBtn').onclick=()=>document.getElementById('openFbPageBtn').click();
+document.getElementById('acctTikTokBtn').onclick=()=>document.getElementById('openTikTokBtn').click();
+document.getElementById('acctShareAllBtn').onclick=()=>shareToAccount('public home page');
+</script>
+
 </body>
 </html>
