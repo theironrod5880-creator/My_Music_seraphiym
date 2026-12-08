@@ -6,7 +6,8 @@
 // Only dependency: pg (only loaded when DATABASE_URL is set).
 // Endpoints: GET /health, POST /register, POST /login, GET /posts (cursor
 // pagination), POST /posts, PATCH /posts/:id, DELETE /posts/:id (owner only),
-// POST /like (toggle), POST /comment, POST /follow, POST /unfollow.
+// POST /like (toggle), POST /comment, POST /follow, POST /unfollow,
+// POST /media (auth, raw body, 20 MB cap), GET /media/:id (range support).
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const PORT = process.env.PORT || 8090;
 const FILE = process.env.DATA_FILE || './social-data.json';
@@ -16,10 +17,11 @@ let pool = null;          // pg Pool when Postgres is up
 let storage = 'json';     // 'postgres' | 'json'
 
 // ---------- JSON-file backend (original behaviour) ----------
-let db = { users: [], posts: [], tokens: {}, likes: [], follows: [] };
-try { const d = JSON.parse(fs.readFileSync(FILE, 'utf8')); db = Object.assign({ likes: [], follows: [] }, d); } catch (e) {}
+let db = { users: [], posts: [], tokens: {}, likes: [], follows: [], media: [] };
+try { const d = JSON.parse(fs.readFileSync(FILE, 'utf8')); db = Object.assign({ likes: [], follows: [], media: [] }, d); } catch (e) {}
 if (!Array.isArray(db.likes)) db.likes = [];
 if (!Array.isArray(db.follows)) db.follows = [];
+if (!Array.isArray(db.media)) db.media = [];
 function save() { try { fs.writeFileSync(FILE, JSON.stringify(db, null, 2)); } catch (e) { console.error('save failed:', e.message); } }
 
 function hash(pw, salt) { return crypto.scryptSync(pw, salt, 32).toString('hex'); }
@@ -85,6 +87,15 @@ CREATE TABLE IF NOT EXISTS comments (
   author TEXT NOT NULL,
   text TEXT NOT NULL,
   parent_id INTEGER REFERENCES comments(id) ON DELETE SET NULL,
+  created TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS media (
+  id TEXT PRIMARY KEY,
+  owner TEXT NOT NULL,
+  name TEXT NOT NULL DEFAULT 'media',
+  content_type TEXT NOT NULL,
+  size INTEGER NOT NULL,
+  data BYTEA NOT NULL,
   created TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_posts_created ON posts (created DESC, id DESC);
@@ -265,6 +276,46 @@ async function listPosts(cursor, limit) {
 }
 
 
+// ---------- media uploads (post photo/video/audio) ----------
+const MEDIA_MAX_BYTES = 20 * 1024 * 1024;
+const MEDIA_TYPES = {
+  'video/mp4': 'mp4', 'video/webm': 'webm',
+  'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/wav': 'wav',
+  'audio/x-wav': 'wav', 'audio/ogg': 'ogg', 'audio/aac': 'aac', 'audio/flac': 'flac', 'audio/webm': 'webm',
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp'
+};
+function mediaExtForType(ct) { return MEDIA_TYPES[ct] || null; }
+function readRawBody(req, maxBytes) {
+  return new Promise((resolve, reject) => {
+    const chunks = []; let total = 0; let over = false;
+    req.on('data', c => { total += c.length; if (total > maxBytes) { over = true; return; } chunks.push(c); });
+    req.on('end', () => over ? reject(Object.assign(new Error('too large'), { code: 'TOO_LARGE' })) : resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+async function saveMedia(owner, name, contentType, buf) {
+  const id = 'm' + Date.now().toString(36) + crypto.randomBytes(6).toString('hex');
+  if (storage === 'postgres') {
+    await pool.query('INSERT INTO media (id, owner, name, content_type, size, data) VALUES ($1,$2,$3,$4,$5,$6)',
+      [id, owner, name, contentType, buf.length, buf]);
+  } else {
+    db.media.push({ id, owner, name, content_type: contentType, size: buf.length, data: buf.toString('base64'), created: new Date().toISOString() });
+    save();
+  }
+  return id;
+}
+async function loadMedia(id) {
+  if (storage === 'postgres') {
+    const r = await pool.query('SELECT id, owner, name, content_type, size, data FROM media WHERE id = $1', [id]);
+    if (!r.rows.length) return null;
+    const row = r.rows[0];
+    return { id: row.id, owner: row.owner, name: row.name, content_type: row.content_type, size: row.size, data: row.data };
+  }
+  const m = db.media.find(x => x.id === id);
+  if (!m) return null;
+  return { id: m.id, owner: m.owner, name: m.name, content_type: m.content_type, size: m.size, data: Buffer.from(m.data, 'base64') };
+}
+
 // ---------- OAuth sign-in (Google / Facebook / TikTok) ----------
 // Driven only by server environment variables. Until a provider's client
 // id/secret are set on the server, its button reports "not set up yet".
@@ -381,6 +432,56 @@ const server = http.createServer(async (req, res) => {
       const payload = encodeURIComponent(JSON.stringify(session));
       res.writeHead(302, { Location: 'seraphiym://auth?oauth=' + payload });
       return res.end();
+    }
+
+    if (url.pathname === '/media' && req.method === 'POST') {
+      const h = await authHandle(req);
+      if (!h) return send(res, 401, { error: 'login required' });
+      if (!rateLimit('media:' + h, 20, 60 * 60 * 1000)) return send(res, 429, { error: 'too many uploads' });
+      const ct = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+      const ext = mediaExtForType(ct);
+      if (!ext) return send(res, 415, { error: 'media type not allowed: ' + (ct || 'unknown') });
+      let buf;
+      try { buf = await readRawBody(req, MEDIA_MAX_BYTES); }
+      catch (e) {
+        if (e && e.code === 'TOO_LARGE') return send(res, 413, { error: 'media over the 20 MB upload limit' });
+        return send(res, 400, { error: 'upload failed' });
+      }
+      if (!buf.length) return send(res, 400, { error: 'empty upload' });
+      let name = 'media.' + ext;
+      try { name = trim(decodeURIComponent(String(req.headers['x-media-name'] || '')), 160) || name; } catch (e) {}
+      const id = await saveMedia(h, name, ct, buf);
+      return send(res, 200, { ok: true, id, url: '/media/' + id + '.' + ext, size: buf.length, content_type: ct });
+    }
+
+    const mediaMatch = url.pathname.match(/^\/media\/([A-Za-z0-9_-]+)(?:\.[A-Za-z0-9]+)?$/);
+    if (mediaMatch && (req.method === 'GET' || req.method === 'HEAD')) {
+      const m = await loadMedia(mediaMatch[1]);
+      if (!m) return send(res, 404, { error: 'media not found' });
+      const data = m.data; const total = data.length;
+      const headers = {
+        'Content-Type': m.content_type,
+        'Accept-Ranges': 'bytes',
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'public, max-age=86400'
+      };
+      const range = String(req.headers.range || '').match(/^bytes=(\d*)-(\d*)$/);
+      if (range && (range[1] !== '' || range[2] !== '')) {
+        let start, end;
+        if (range[1] === '') { const suffix = parseInt(range[2], 10); start = Math.max(0, total - suffix); end = total - 1; }
+        else { start = parseInt(range[1], 10); end = range[2] === '' ? total - 1 : Math.min(parseInt(range[2], 10), total - 1); }
+        if (isNaN(start) || isNaN(end) || start > end || start >= total) {
+          res.writeHead(416, Object.assign({}, headers, { 'Content-Range': 'bytes */' + total }));
+          return res.end();
+        }
+        res.writeHead(206, Object.assign({}, headers, {
+          'Content-Range': 'bytes ' + start + '-' + end + '/' + total,
+          'Content-Length': end - start + 1
+        }));
+        return res.end(req.method === 'HEAD' ? undefined : data.subarray(start, end + 1));
+      }
+      res.writeHead(200, Object.assign({}, headers, { 'Content-Length': total }));
+      return res.end(req.method === 'HEAD' ? undefined : data);
     }
 
     if (url.pathname === '/posts' && req.method === 'GET') {

@@ -51,6 +51,16 @@ CREATE TABLE IF NOT EXISTS comments (
   created TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS media (
+  id TEXT PRIMARY KEY,
+  owner TEXT NOT NULL,
+  name TEXT NOT NULL DEFAULT 'media',
+  content_type TEXT NOT NULL,
+  size INTEGER NOT NULL,
+  data BYTEA NOT NULL,
+  created TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 -- Feed ordering (newest first) and the lookups the endpoints use.
 CREATE INDEX IF NOT EXISTS idx_posts_created ON posts (created DESC, id DESC);
 CREATE INDEX IF NOT EXISTS idx_posts_author ON posts (author);
