@@ -78,7 +78,11 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 .tt-rail span{font-size:12px;font-weight:800;text-shadow:0 1px 4px #000}
 .tt-disc{width:46px;height:46px;border-radius:50%;background:conic-gradient(#111,#555,#111,#777,#111);border:3px solid #222;animation:ttspin 5s linear infinite}@keyframes ttspin{to{transform:rotate(360deg)}}
 .tt-stories{flex:0 0 auto;display:flex;gap:14px;overflow-x:auto;padding:14px}.tt-story{text-align:center;min-width:78px}.tt-story i{display:block;width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a855f7,#f59e0b);border:3px solid #22d3ee;margin:auto}.tt-story b{display:block;margin-top:6px;font-size:13px}
-.tt-bottom{position:relative;flex:0 0 auto;height:calc(70px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box;z-index:10;background:#000;border-top:1px solid #1f183d;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center}
+.tt-bottom{position:relative;flex:0 0 auto;height:calc(70px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box;z-index:10;background:#000;border-top:1px solid #1f183d;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center;overflow:hidden;transform:translateY(0);opacity:1;transition:height .3s ease,padding-bottom .3s ease,transform .3s ease,opacity .3s ease}
+/* Tap feed to vanish home tabs; tap again to bring them back. Feed takes full height. */
+#ttApp.tt-tabs-hidden .tt-bottom{height:0;padding-bottom:0;transform:translateY(100%);opacity:0;pointer-events:none;border-top:0}
+#ttApp.tt-tabs-hidden .tt-card{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+#ttApp.tt-tabs-hidden .tt-rail{bottom:calc(16px + env(safe-area-inset-bottom))}
 .tt-bottom button{background:none;border:0;color:#d8d2f2;font-weight:800;font-size:13px}.tt-bottom button.active{color:#fff}
 .tt-plus{display:inline-block;background:linear-gradient(90deg,#22d3ee,#fff,#fb7185);color:#000;border-radius:12px;padding:4px 16px;font-size:24px}
 .tt-panel{margin:14px;background:#100a24;border:1px solid #2b1d5e;border-radius:18px;padding:14px}
@@ -131,7 +135,7 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
   <section class="tt-screen" id="tt-create"><div class="tt-camera"><button id="ttAddSound">♪ Add sound</button><div class="tt-row"><button data-tt-create="15s">15s</button><button data-tt-create="60s">60s</button><button data-tt-create="10m">10m</button><button data-tt-create="PHOTO">PHOTO</button><button data-tt-create="TEXT">TEXT</button></div><button class="tt-shutter" id="ttShutter" aria-label="Create"></button><b>CAMERA · TRENDS · LIVE</b></div><div class="tt-panel"><h3>Add to Story</h3><div class="tt-row"><button data-studio-tab="Song">Text / Song</button><button data-studio-tab="Video">Drafts / Video</button><button id="ttPickPicture">Media</button><button data-studio-tab="AI Tools">AI Tools</button></div><input class="tt-input" id="ttPostTitle" placeholder="Post title"><textarea class="tt-input" id="ttPostText" placeholder="Write your testimony, song note, or study note"></textarea><input class="tt-input" id="ttPostFile" type="file" accept="image/*,video/*,audio/*"><div id="ttPostPreview"></div><button id="ttPublish">Publish to Seraphiym feed</button><p id="ttStatus"></p></div></section>
   <section class="tt-screen" id="tt-inbox"><div class="tt-panel"><h3>Inbox</h3><p>Activity & new followers <span class="tt-badge" id="ttInboxBadge">0</span></p><div id="ttInboxList"></div></div></section>
   <section class="tt-screen" id="tt-profile"><div class="tt-panel"><h2>Man Born In The Mud</h2><p>@man.born.in.the.mud</p><p><b id="ttFollowingCount">0</b> Following · <b id="ttLikeCount">17</b> Likes</p><p>from the man born in the mud · songs & testimony · Praise Jah Productions</p><div class="tt-row"><button id="ttProfilePosts">Posts</button><button id="ttProfileDrafts">Drafts: <span id="ttDraftCount">0</span></button><button id="ttProfileSaved">Saved</button><button id="ttProfileLiked">Liked</button></div></div><div class="tt-grid" id="ttProfileGrid"></div></section>
-  <nav class="tt-bottom"><button data-tt-screen="home" class="active">⌂<br>Home</button><button data-tt-screen="friends">♟<br>Friends</button><button data-tt-screen="create"><span class="tt-plus">+</span></button><button data-tt-screen="inbox">✉<br>Inbox</button><button data-tt-screen="profile">◉<br>Profile</button></nav>
+  <nav class="tt-bottom" id="ttBottom" aria-hidden="false"><button data-tt-screen="home" class="active">⌂<br>Home</button><button data-tt-screen="friends">♟<br>Friends</button><button data-tt-screen="create"><span class="tt-plus">+</span></button><button data-tt-screen="inbox">✉<br>Inbox</button><button data-tt-screen="profile">◉<br>Profile</button></nav>
 </div>
 <button id="ttOpen" style="position:fixed;right:14px;bottom:14px;z-index:150;background:#f43f5e;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:900">Open Feed</button>
 
@@ -1725,11 +1729,19 @@ function ttRenderProfile(){
 }
 function ttRender(){const posts=ttSeed();document.getElementById('ttFeed').innerHTML=posts.map(ttCard).join('');document.getElementById('ttFriendFeed').innerHTML=posts.filter(p=>p.creator==='@man.born.in.the.mud').map(ttCard).join('');const stories='<div class="tt-story"><i></i><b>Create</b></div>'+[...new Set(posts.map(p=>p.creator))].map(c=>`<div class="tt-story"><i></i><b>${c}</b></div>`).join('');document.getElementById('ttStories').innerHTML=stories;document.getElementById('ttFriendStories').innerHTML=stories;ttRenderProfile();document.getElementById('ttLikeCount').textContent=posts.reduce((a,p)=>a+(p.likes||0),0);const following=ttFollowing();document.getElementById('ttFollowingCount').textContent=following.length;const drafts=ttDrafts();const dc=document.getElementById('ttDraftCount');if(dc)dc.textContent=drafts.length;const inbox=JSON.parse(localStorage.getItem('seraphiym_inbox_v1')||'[]');document.getElementById('ttInboxBadge').textContent=inbox.length;document.getElementById('ttInboxList').innerHTML=inbox.length?inbox.map(x=>`<p>${x}</p>`).join(''):'<p>No new activity yet. Likes, saves, comments, and posts will appear here.</p>'}
 function ttInbox(msg){const inbox=JSON.parse(localStorage.getItem('seraphiym_inbox_v1')||'[]');inbox.unshift(msg);localStorage.setItem('seraphiym_inbox_v1',JSON.stringify(inbox.slice(0,50)))}
-function ttScreen(name){document.querySelectorAll('.tt-screen').forEach(x=>x.classList.toggle('active',x.id==='tt-'+name));document.querySelectorAll('[data-tt-screen]').forEach(b=>b.classList.toggle('active',b.dataset.ttScreen===name));document.getElementById('ttMenu').classList.remove('open')}
-document.getElementById('ttOpen').onclick=()=>{document.body.classList.add('tt-open');ttRender()};
-document.getElementById('ttClose').onclick=()=>document.body.classList.remove('tt-open');
+function ttTabsHidden(){return document.getElementById('ttApp').classList.contains('tt-tabs-hidden')}
+function ttSetTabsHidden(hidden){const app=document.getElementById('ttApp');app.classList.toggle('tt-tabs-hidden',!!hidden);const nav=document.getElementById('ttBottom');if(nav){nav.setAttribute('aria-hidden',hidden?'true':'false');nav.querySelectorAll('button').forEach(b=>{b.tabIndex=hidden?-1:0})}}
+function ttShowTabs(){ttSetTabsHidden(false)}
+function ttToggleTabs(){ttSetTabsHidden(!ttTabsHidden())}
+function ttTapShouldToggle(target){if(!target||!target.closest)return false;if(target.closest('button,a,input,textarea,select,label,video,audio,.tt-rail,.tt-bottom,.tt-top,.tt-menu,.tt-row'))return false;return !!target.closest('#tt-home .tt-feed,#tt-friends .tt-feed')}
+let ttTapStart=null;
+document.getElementById('ttApp').addEventListener('pointerdown',e=>{ttTapStart={x:e.clientX,y:e.clientY,t:Date.now()}},true);
+document.getElementById('ttApp').addEventListener('click',e=>{if(!ttTapShouldToggle(e.target))return;if(ttTapStart&&(Math.abs(e.clientX-ttTapStart.x)>12||Math.abs(e.clientY-ttTapStart.y)>12||Date.now()-ttTapStart.t>700))return;if(window.getSelection&&String(window.getSelection()))return;ttToggleTabs()});
+function ttScreen(name){ttShowTabs();document.querySelectorAll('.tt-screen').forEach(x=>x.classList.toggle('active',x.id==='tt-'+name));document.querySelectorAll('[data-tt-screen]').forEach(b=>b.classList.toggle('active',b.dataset.ttScreen===name));document.getElementById('ttMenu').classList.remove('open')}
+document.getElementById('ttOpen').onclick=()=>{ttShowTabs();document.body.classList.add('tt-open');ttRender()};
+document.getElementById('ttClose').onclick=()=>{ttShowTabs();document.body.classList.remove('tt-open')};
 document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=58';};
-document.getElementById('ttMenuBtn').onclick=()=>document.getElementById('ttMenu').classList.toggle('open');
+document.getElementById('ttMenuBtn').onclick=()=>{ttShowTabs();document.getElementById('ttMenu').classList.toggle('open')};
 document.getElementById('ttSearchBtn').onclick=()=>{
  const q=prompt('Search the feed for:');
  if(q===null)return;
