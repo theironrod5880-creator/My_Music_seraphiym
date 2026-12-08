@@ -97,7 +97,7 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
   <div class="tt-menu" id="ttMenu"><b>Assets</b><button data-studio-tab="Vaults">Balance / Vaults</button><b>Personal tools</b><button data-tt-screen="inbox">Activity center</button><button data-studio-tab="Vaults">Offline videos</button><button data-studio-tab="Browser">Your QR code / Browser</button><b>Creation & business tools</b><button data-studio-tab="Bryar">Seraphiym Studio</button><button data-studio-tab="AI">Settings and privacy</button><button id="ttClose">Open full studio</button></div>
   <section class="tt-screen active" id="tt-home"><div class="tt-stories" id="ttStories"></div><div class="tt-feed" id="ttFeed"></div></section>
   <section class="tt-screen" id="tt-friends"><div class="tt-stories" id="ttFriendStories"></div><div class="tt-feed" id="ttFriendFeed"></div></section>
-  <section class="tt-screen" id="tt-create"><div class="tt-camera"><button id="ttAddSound">♪ Add sound</button><div class="tt-row"><button data-tt-create="15s">15s</button><button data-tt-create="60s">60s</button><button data-tt-create="10m">10m</button><button data-tt-create="PHOTO">PHOTO</button><button data-tt-create="TEXT">TEXT</button></div><button class="tt-shutter" id="ttShutter" aria-label="Create"></button><b>CAMERA · TRENDS · LIVE</b></div><div class="tt-panel"><h3>Add to Story</h3><div class="tt-row"><button data-studio-tab="Song">Text / Song</button><button data-studio-tab="Video">Drafts / Video</button><button id="ttPickPicture">Picture</button><button data-studio-tab="Beat">Beat</button></div><input class="tt-input" id="ttPostTitle" placeholder="Post title"><textarea class="tt-input" id="ttPostText" placeholder="Write your testimony, song note, or study note"></textarea><input class="tt-input" id="ttPostFile" type="file" accept="image/*,video/*" multiple><div id="ttPostPreview"></div><button id="ttPublish">Publish to Seraphiym feed</button><p id="ttStatus"></p></div></section>
+  <section class="tt-screen" id="tt-create"><div class="tt-camera"><button id="ttAddSound">♪ Add sound</button><div class="tt-row"><button data-tt-create="15s">15s</button><button data-tt-create="60s">60s</button><button data-tt-create="10m">10m</button><button data-tt-create="PHOTO">PHOTO</button><button data-tt-create="TEXT">TEXT</button></div><button class="tt-shutter" id="ttShutter" aria-label="Create"></button><b>CAMERA · TRENDS · LIVE</b></div><div class="tt-panel"><h3>Add to Story</h3><div class="tt-row"><button data-studio-tab="Song">Text / Song</button><button data-studio-tab="Video">Drafts / Video</button><button id="ttPickPicture">Media</button><button data-studio-tab="Beat">Beat</button></div><input class="tt-input" id="ttPostTitle" placeholder="Post title"><textarea class="tt-input" id="ttPostText" placeholder="Write your testimony, song note, or study note"></textarea><input class="tt-input" id="ttPostFile" type="file" accept="image/*,video/*,audio/*"><div id="ttPostPreview"></div><button id="ttPublish">Publish to Seraphiym feed</button><p id="ttStatus"></p></div></section>
   <section class="tt-screen" id="tt-inbox"><div class="tt-panel"><h3>Inbox</h3><p>Activity & new followers <span class="tt-badge" id="ttInboxBadge">0</span></p><div id="ttInboxList"></div></div></section>
   <section class="tt-screen" id="tt-profile"><div class="tt-panel"><h2>Man Born In The Mud</h2><p>@man.born.in.the.mud</p><p><b id="ttFollowingCount">0</b> Following · <b id="ttLikeCount">17</b> Likes</p><p>from the man born in the mud · songs & testimony · Praise Jah Productions</p><div class="tt-row"><button id="ttProfilePosts">Posts</button><button id="ttProfileDrafts">Drafts: <span id="ttDraftCount">0</span></button><button id="ttProfileSaved">Saved</button><button id="ttProfileLiked">Liked</button></div></div><div class="tt-grid" id="ttProfileGrid"></div></section>
   <nav class="tt-bottom"><button data-tt-screen="home" class="active">⌂<br>Home</button><button data-tt-screen="friends">♟<br>Friends</button><button data-tt-screen="create"><span class="tt-plus">+</span></button><button data-tt-screen="inbox">✉<br>Inbox</button><button data-tt-screen="profile">◉<br>Profile</button></nav>
@@ -1478,8 +1478,9 @@ function ttMediaUrl(post){return post.media||post.media_url||ttLiveMedia[post.id
 function ttMediaHtml(post){
  const url=ttMediaUrl(post);
  if(!url||typeof url!=='string')return '';
- if(!/^(data:image\/|data:video\/|blob:|https?:\/\/)/.test(url))return '';
- const kind=post.mediaKind||(/^data:video\/|\.(mp4|webm|mov|mkv|3gp)(\?|#|$)/i.test(url)?'video':'image');
+ if(!/^(data:image\/|data:video\/|data:audio\/|blob:|https?:\/\/)/.test(url))return '';
+ const kind=post.mediaKind||(/^data:audio\/|\.(mp3|m4a|wav|ogg|aac|flac)(\?|#|$)/i.test(url)?'audio':(/^data:video\/|\.(mp4|webm|mov|mkv|3gp)(\?|#|$)/i.test(url)?'video':'image'));
+ if(kind==='audio')return `<div class="tt-media"><audio src="${ttEscAttr(url)}" controls preload="metadata" style="width:100%"></audio></div>`;
  if(kind==='video')return `<div class="tt-media"><video src="${ttEscAttr(url)}" controls playsinline preload="metadata"></video></div>`;
  return `<div class="tt-media"><img src="${ttEscAttr(url)}" alt=""></div>`;
 }
@@ -1536,7 +1537,7 @@ document.querySelectorAll('[data-tt-create]').forEach(b=>b.onclick=()=>{
  const kind=b.dataset.ttCreate;
  if(kind==='15s'||kind==='60s'){document.getElementById('songLen').value=kind==='15s'?15:60;document.getElementById('ttStatus').textContent='Song length set to '+kind+'.';}
  else if(kind==='10m'){document.getElementById('songLen').value=120;document.getElementById('ttStatus').textContent='10 minutes is longer than a song render — set to the 120-second max.';}
- else if(kind==='PHOTO'){document.getElementById('ttPostFile').click();document.getElementById('ttStatus').textContent='Choose a photo or video to attach.';}
+ else if(kind==='PHOTO'){document.getElementById('ttPostFile').click();document.getElementById('ttStatus').textContent='Choose a photo, video, or audio file to attach.';}
  else if(kind==='TEXT'){document.getElementById('ttPostText').focus();document.getElementById('ttStatus').textContent='Type your words below, then tap Publish.';}
 });
 document.getElementById('ttProfilePosts').onclick=()=>{ttProfileFilter='all';ttRenderProfile();};
@@ -1559,6 +1560,12 @@ function readPostMedia(file){
    try{resolve({kind:'video',url:URL.createObjectURL(file),sessionOnly:true});}catch(e){resolve(null);}
    return;
   }
+  if(file.type&&file.type.indexOf('audio')===0){
+   // Audio plays from the file while the app is open, like video: kept in
+   // memory only and never sent to the server.
+   try{resolve({kind:'audio',url:URL.createObjectURL(file),sessionOnly:true});}catch(e){resolve(null);}
+   return;
+  }
   if(!file.type||file.type.indexOf('image')!==0)return resolve(null);
   const img=new Image();
   img.onload=()=>{
@@ -1577,16 +1584,36 @@ function readPostMedia(file){
   try{img.src=URL.createObjectURL(file);}catch(e){resolve(null);}
  });
 }
-// Story editor preview: show the chosen photo or video right away, like TikTok,
+// Media recovered by the app after the screen reopened while the file picker
+// was open: the app hands the picked file back here so it still lands in the
+// editor instead of vanishing. Video/audio are live-only, like a normal pick.
+let ttPendingMedia=null;
+window.receivePickedMedia=function(dataUrl,kind,name){
+ if(!dataUrl||typeof dataUrl!=='string')return;
+ const k=(kind==='video'||kind==='audio')?kind:'image';
+ ttPendingMedia={kind:k,url:dataUrl,name:name||'',sessionOnly:(k==='video'||k==='audio')};
+ const pv=document.getElementById('ttPostPreview');
+ if(pv){
+  if(k==='video'){pv.innerHTML='<video src="'+ttEscAttr(dataUrl)+'" controls playsinline preload="metadata" style="width:100%;border-radius:12px"></video>';}
+  else if(k==='audio'){pv.innerHTML='<audio src="'+ttEscAttr(dataUrl)+'" controls preload="metadata" style="width:100%"></audio>';}
+  else{pv.innerHTML='<img src="'+ttEscAttr(dataUrl)+'" style="width:100%;border-radius:12px">';}
+ }
+ const st=document.getElementById('ttStatus');
+ if(st)st.textContent=(k==='video'?'Video attached: ':k==='audio'?'Audio attached: ':'Photo attached: ')+(name||'')+' — tap Publish to post it.';
+ ttScreen('create');
+};
+// Story editor preview: show the chosen photo, video, or audio right away, like TikTok,
 // so a picked file is visibly loaded before Publish is tapped.
 async function ttPreviewPostMedia(){
  const pv=document.getElementById('ttPostPreview');if(!pv)return;
  const fileEl=document.getElementById('ttPostFile');
  const f=fileEl&&fileEl.files&&fileEl.files[0];
  if(!f){pv.innerHTML='';return;}
+ ttPendingMedia=null;
  const media=await readPostMedia(f);
- if(!media){pv.innerHTML='';document.getElementById('ttStatus').textContent='That file is not a picture or video — choose a photo or video file.';return;}
+ if(!media){pv.innerHTML='';document.getElementById('ttStatus').textContent='That file is not a picture, video, or audio file — choose a photo, video, or audio file.';return;}
  if(media.kind==='video'){pv.innerHTML='<video src="'+ttEscAttr(media.url)+'" controls playsinline preload="metadata" style="width:100%;border-radius:12px"></video>';}
+ else if(media.kind==='audio'){pv.innerHTML='<audio src="'+ttEscAttr(media.url)+'" controls preload="metadata" style="width:100%"></audio>';}
  else{pv.innerHTML='<img src="'+ttEscAttr(media.url)+'" style="width:100%;border-radius:12px">';}
 }
 // Edit and delete posts — local first, then the server when signed in.
@@ -1599,11 +1626,11 @@ function ttEditPost(id){
  document.getElementById('ttPublish').textContent='Save changes';
  document.getElementById('ttStatus').textContent='Editing "'+(p.title||'post')+'" — change it and tap Save changes.'+(p.media?' The photo stays unless you choose a new file.':'');
  const pv=document.getElementById('ttPostPreview');
- if(pv){const mh=ttMediaHtml(p);pv.innerHTML=mh||(p.mediaKind==='video'?'<p>Video plays in the feed. It does not stay after the app restarts — the words do.</p>':'');}
+ if(pv){const mh=ttMediaHtml(p);pv.innerHTML=mh||(p.mediaKind==='video'?'<p>Video plays in the feed. It does not stay after the app restarts — the words do.</p>':p.mediaKind==='audio'?'<p>Audio plays in the feed. It does not stay after the app restarts — the words do.</p>':'');}
  ttScreen('create');
  return true;
 }
-function ttCancelEdit(){ttEditingId=null;document.getElementById('ttPublish').textContent='Publish to Seraphiym feed';const pv=document.getElementById('ttPostPreview');if(pv)pv.innerHTML='';}
+function ttCancelEdit(){ttEditingId=null;ttPendingMedia=null;document.getElementById('ttPublish').textContent='Publish to Seraphiym feed';const pv=document.getElementById('ttPostPreview');if(pv)pv.innerHTML='';}
 async function ttDeletePost(id,alreadyConfirmed){
  const posts=ttSeed();const p=posts.find(x=>x.id===id);if(!p)return false;
  if(!alreadyConfirmed&&typeof confirm==='function'&&!confirm('Delete this post?'))return false;
@@ -1624,21 +1651,21 @@ async function publishPost(){
   const files=fileEl?fileEl.files:null;
   let media=null,mediaNote='';
   if(files&&files.length){
-   if(files.length>1)mediaNote=' First file used.';
    try{media=await readPostMedia(files[0]);}catch(e){media=null;}
-   if(!media)mediaNote+=' That file could not be read as a picture or video.';
-  }
+   if(!media)mediaNote+=' That file could not be read as a picture, video, or audio file.';
+  }else if(ttPendingMedia){media=ttPendingMedia;}
   if(ttEditingId){
    const posts=ttSeed();const p=posts.find(x=>x.id===ttEditingId);
    if(!p){ttCancelEdit();statusEl.textContent='That post is gone — nothing to save.';return false;}
    p.title=title;p.text=text;
    if(media){
-    if(media.sessionOnly){ttLiveMedia[p.id]=media.url;p.mediaKind='video';delete p.media;}
+    if(media.sessionOnly){ttLiveMedia[p.id]=media.url;p.mediaKind=media.kind;delete p.media;}
     else{p.media=media.url;p.mediaKind='image';}
    }
    ttSavePosts(posts);ttRender();ttScreen('home');
    document.getElementById('ttPostTitle').value='';document.getElementById('ttPostText').value='';
    if(fileEl)fileEl.value='';
+   ttPendingMedia=null;
    ttCancelEdit();
    statusEl.textContent='Changes saved to the feed.';
    if(p.serverId&&typeof sendEditToServer==='function'){
@@ -1650,7 +1677,7 @@ async function publishPost(){
   const a=(typeof currentAccount==='function')?currentAccount():null;
   const post={id:'p'+Date.now(),creator:a?a.handle:'@man.born.in.the.mud',title,text,tags:'#Seraphiym #BibleStudy',likes:0,views:1,comments:[],saved:false,created:new Date().toISOString()};
   if(media){
-   if(media.sessionOnly){ttLiveMedia[post.id]=media.url;post.mediaKind='video';}
+   if(media.sessionOnly){ttLiveMedia[post.id]=media.url;post.mediaKind=media.kind;}
    else{post.media=media.url;post.mediaKind='image';}
   }
   const posts=ttSeed();posts.unshift(post);ttSavePosts(posts);
@@ -1658,9 +1685,10 @@ async function publishPost(){
   ttRender();ttScreen('home');
   document.getElementById('ttPostTitle').value='';document.getElementById('ttPostText').value='';
   if(fileEl)fileEl.value='';
+  ttPendingMedia=null;
   const pv=document.getElementById('ttPostPreview');if(pv)pv.innerHTML='';
   let status='Published to the feed.';
-  if(media&&media.sessionOnly)status+=' Your video plays now; it will not stay after the app restarts — the words will.';
+  if(media&&media.sessionOnly)status+=' Your '+media.kind+' plays now; it will not stay after the app restarts — the words will.';
   status+=mediaNote;
   statusEl.textContent=status;
   // The server send runs in the background: the post is already saved and showing.
@@ -1670,7 +1698,7 @@ async function publishPost(){
    sendPostToServer(post).then(r=>{
     if(r){
      statusEl.textContent='Published to the feed and the server.';
-     if(media&&media.sessionOnly)ttInbox('Your picture or video stays on this phone — the server copy is words only for now.');
+     if(media&&media.sessionOnly)ttInbox('Your picture, video, or audio stays on this phone — the server copy is words only for now.');
     }else{
      statusEl.textContent=status+' The server did not answer — your post is saved on this phone and will go up next time the app opens.';
      ttInbox('Server did not answer. Your post is saved on this phone.');
@@ -1686,12 +1714,12 @@ async function publishPost(){
 document.getElementById('ttPostFile').onchange=e=>{
  const f=e.target.files&&e.target.files[0];
  if(!f)return;
- document.getElementById('ttStatus').textContent=(f.type&&f.type.indexOf('video')===0?'Video chosen: ':'Photo chosen: ')+f.name+' — tap Publish to post it.';
+ document.getElementById('ttStatus').textContent=(f.type&&f.type.indexOf('video')===0?'Video chosen: ':f.type&&f.type.indexOf('audio')===0?'Audio chosen: ':'Photo chosen: ')+f.name+' — tap Publish to post it.';
  ttPreviewPostMedia();
 };
 // Picture in the story editor attaches a photo or video to the story (like TikTok),
 // instead of leaving the editor for the Picture tab.
-document.getElementById('ttPickPicture').onclick=()=>{document.getElementById('ttPostFile').click();document.getElementById('ttStatus').textContent='Choose a photo or video to attach.';};
+document.getElementById('ttPickPicture').onclick=()=>{document.getElementById('ttPostFile').click();document.getElementById('ttStatus').textContent='Choose a photo, video, or audio file to attach.';};
 document.getElementById('ttPublish').onclick=()=>publishPost();
 document.getElementById('ttApp').addEventListener('click',e=>{const edit=e.target.closest('[data-tt-edit]'),del=e.target.closest('[data-tt-del]');if(edit){ttEditPost(edit.dataset.ttEdit);return;}if(del){ttDeletePost(del.dataset.ttDel);return;}const like=e.target.closest('[data-tt-like]'),save=e.target.closest('[data-tt-save]'),share=e.target.closest('[data-tt-share]'),comment=e.target.closest('[data-tt-comment]'),follow=e.target.closest('[data-tt-follow]');const posts=ttSeed();let changed=false;if(like){const p=posts.find(x=>x.id===like.dataset.ttLike);if(!p)return;p.likes=(p.likes||0)+1;const liked=ttLikedIds();if(!liked.includes(p.id)){liked.push(p.id);localStorage.setItem('seraphiym_liked_v1',JSON.stringify(liked));}ttInbox('Liked: '+p.title);changed=true;if(p.serverId&&typeof serverEngage==='function'){serverEngage('POST','/like',{id:p.serverId}).then(r=>{if(r&&r.ok&&typeof r.likes==='number'){const ps=ttLoadPosts();const m=ps.find(x=>x.id===p.id);if(m){m.likes=r.likes;ttSavePosts(ps);ttRender();}}});}}if(save){const p=posts.find(x=>x.id===save.dataset.ttSave);if(!p)return;p.saved=true;ttInbox('Saved: '+p.title);changed=true}if(comment){const p=posts.find(x=>x.id===comment.dataset.ttComment);if(!p)return;const c=prompt('Add a comment');if(c){p.comments=p.comments||[];p.comments.push(c);ttInbox('Comment on: '+p.title);changed=true;if(p.serverId&&typeof serverEngage==='function')serverEngage('POST','/comment',{id:p.serverId,text:c});}}if(follow){const h=follow.dataset.ttFollow;const f=ttFollowing();if(!f.includes(h)){f.push(h);localStorage.setItem('seraphiym_following_v1',JSON.stringify(f));}ttInbox('Following '+h);changed=true;if(typeof serverEngage==='function'){const a=(typeof currentAccount==='function')?currentAccount():null;if(!a||h!==a.handle)serverEngage('POST','/follow',{handle:h});}}if(share){const p=posts.find(x=>x.id===share.dataset.ttShare);if(!p)return;const txt=p.title+' — '+p.text+' from the man born in the mud';if(navigator.clipboard)navigator.clipboard.writeText(txt);ttInbox('Share copied: '+p.title);changed=true}if(changed){ttSavePosts(posts);ttRender()}});
 ttRender();document.body.classList.add('tt-open');ttScreen('home');
