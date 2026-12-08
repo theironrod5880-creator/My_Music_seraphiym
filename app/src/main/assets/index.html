@@ -63,32 +63,43 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 .tt-top b{font-size:18px}.tt-top button{background:none;border:0;color:#cfc8e8;font-weight:800;font-size:16px;padding:4px}
 .tt-top button.active{color:#fff;border-bottom:3px solid #fff}
 .tt-search{margin-left:auto;font-size:22px!important;color:#fff!important}
-.tt-screen{display:none;flex:1;overflow:auto;padding-bottom:78px}.tt-screen.active{display:block}
-.tt-feed{height:calc(100vh - 150px);overflow-y:auto;scroll-snap-type:y mandatory}
-.tt-card{min-height:calc(100vh - 150px);scroll-snap-align:start;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:18px;background:radial-gradient(circle at 70% 20%,#6b4dff,#160b35 55%,#05030d);border-bottom:1px solid #24184d}
+.tt-screen{display:none;flex:1;min-height:0;overflow:auto;padding-bottom:8px;box-sizing:border-box}.tt-screen.active{display:flex;flex-direction:column}
+.tt-feed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory}
+.tt-card{min-height:100%;box-sizing:border-box;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:18px 18px 24px;background:radial-gradient(circle at 70% 20%,#6b4dff,#160b35 55%,#05030d);border-bottom:1px solid #24184d}
 .tt-media{width:100%;margin-bottom:12px}
-.tt-media img,.tt-media video{width:100%;max-height:52vh;object-fit:cover;border-radius:12px;display:block;background:#000}
+.tt-media img,.tt-media video{width:100%;max-height:42vh;object-fit:cover;border-radius:12px;display:block;background:#000}
 .tt-media video{object-fit:contain}
 .tt-card:nth-child(2){background:radial-gradient(circle at 30% 20%,#b7791f,#2a1605 55%,#05030d)}
 .tt-card:nth-child(3){background:radial-gradient(circle at 60% 25%,#0e7490,#082f3a 55%,#05030d)}
 .tt-card:nth-child(4){background:radial-gradient(circle at 40% 20%,#9d174d,#2b0718 55%,#05030d)}
-.tt-caption{max-width:78%;text-shadow:0 2px 8px #000}.tt-caption h3{margin:0 0 6px;font-size:22px}.tt-caption p{margin:4px 0;line-height:1.35}
-.tt-rail{position:absolute;right:12px;bottom:90px;display:flex;flex-direction:column;gap:14px;align-items:center}
-.tt-rail button{width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;font-weight:900}
+.tt-caption{max-width:calc(100% - 76px);text-shadow:0 2px 8px #000}.tt-caption h3{margin:0 0 6px;font-size:22px}.tt-caption p{margin:4px 0;line-height:1.35}
+.tt-rail{position:absolute;right:12px;bottom:16px;display:flex;flex-direction:column;gap:10px;align-items:center;z-index:2}
+.tt-rail button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;font-weight:900}
 .tt-rail span{font-size:12px;font-weight:800;text-shadow:0 1px 4px #000}
 .tt-disc{width:46px;height:46px;border-radius:50%;background:conic-gradient(#111,#555,#111,#777,#111);border:3px solid #222;animation:ttspin 5s linear infinite}@keyframes ttspin{to{transform:rotate(360deg)}}
-.tt-stories{display:flex;gap:14px;overflow-x:auto;padding:14px}.tt-story{text-align:center;min-width:78px}.tt-story i{display:block;width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a855f7,#f59e0b);border:3px solid #22d3ee;margin:auto}.tt-story b{display:block;margin-top:6px;font-size:13px}
-.tt-bottom{position:absolute;left:0;right:0;bottom:0;height:70px;background:#000;border-top:1px solid #1f183d;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center}
+.tt-stories{flex:0 0 auto;display:flex;gap:14px;overflow-x:auto;padding:14px}.tt-story{text-align:center;min-width:78px}.tt-story i{display:block;width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a855f7,#f59e0b);border:3px solid #22d3ee;margin:auto}.tt-story b{display:block;margin-top:6px;font-size:13px}
+.tt-bottom{position:relative;flex:0 0 auto;height:calc(70px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box;z-index:10;background:#000;border-top:1px solid #1f183d;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center}
 .tt-bottom button{background:none;border:0;color:#d8d2f2;font-weight:800;font-size:13px}.tt-bottom button.active{color:#fff}
 .tt-plus{display:inline-block;background:linear-gradient(90deg,#22d3ee,#fff,#fb7185);color:#000;border-radius:12px;padding:4px 16px;font-size:24px}
 .tt-panel{margin:14px;background:#100a24;border:1px solid #2b1d5e;border-radius:18px;padding:14px}
 .tt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.tt-grid div{min-height:120px;background:linear-gradient(160deg,#312e81,#111827);padding:8px;font-size:13px}
-.tt-row{display:flex;gap:10px;flex-wrap:wrap}.tt-row button,.tt-panel button{background:#24184d;color:#fff;border:1px solid #4c3a9e;border-radius:12px;padding:10px 12px;font-weight:800}
+.tt-row{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:2;margin-top:10px}.tt-row button,.tt-panel button{background:#24184d;color:#fff;border:1px solid #4c3a9e;border-radius:12px;padding:10px 12px;font-weight:800}
 .tt-badge{background:#f43f5e;border-radius:999px;padding:1px 7px;font-size:12px}
 .tt-menu{position:absolute;top:54px;right:10px;width:min(340px,92vw);background:#171717;border-radius:16px;padding:14px;display:none;z-index:5}.tt-menu.open{display:block}.tt-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:12px 4px;font-size:16px}
 .tt-camera{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:radial-gradient(circle at 50% 25%,#fef3c7,#78350f 45%,#111827);border-radius:22px;margin:14px;padding:18px}
 .tt-shutter{width:82px;height:82px;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.25)}
 .oauth-btn{background:#24184d;color:#ffffff;border:1px solid #7c63d8;border-radius:14px;padding:14px;font-weight:800;font-size:16px}
+
+/* Nothing written hidden: all feed text wraps and stays reachable above the tab bar. */
+#ttApp *{box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word}
+.tt-top{flex-wrap:wrap}
+.tt-caption,.tt-comments,.tt-panel,.tt-grid div,.tt-story b,.tt-bottom button,.tt-row button{white-space:normal;overflow:visible;text-overflow:clip}
+.tt-caption h3,.tt-caption p,.tt-comments p{overflow-wrap:anywhere;word-break:break-word}
+.tt-card{overflow:visible}
+.tt-feed{scroll-padding-bottom:24px}
+.tt-story{min-width:78px;max-width:120px}
+.tt-story b{line-height:1.25}
+.tt-bottom button{line-height:1.2;padding:4px 2px}
 .tt-input{width:100%;box-sizing:border-box;background:#05030d;color:#fff;border:1px solid #4c3a9e;border-radius:12px;padding:11px;margin:6px 0}
 </style>
 </head>
@@ -1675,7 +1686,7 @@ function ttMediaHtml(post){
  if(!/^(data:image\/|data:video\/|data:audio\/|blob:|https?:\/\/)/.test(url))return '';
  const kind=post.mediaKind||(/^data:audio\/|\.(mp3|m4a|wav|ogg|aac|flac)(\?|#|$)/i.test(url)?'audio':(/^data:video\/|\.(mp4|webm|mov|mkv|3gp)(\?|#|$)/i.test(url)?'video':'image'));
  if(kind==='audio')return `<div class="tt-media"><audio src="${ttEscAttr(url)}" controls preload="metadata" style="width:100%"></audio></div>`;
- if(kind==='video')return `<div class="tt-media"><video src="${ttEscAttr(url)}" controls playsinline webkit-playsinline preload="metadata" style="width:100%;max-height:70vh;background:#000"></video></div>`;
+ if(kind==='video')return `<div class="tt-media"><video src="${ttEscAttr(url)}" controls playsinline webkit-playsinline preload="metadata" style="width:100%;max-height:42vh;background:#000"></video></div>`;
  return `<div class="tt-media"><img src="${ttEscAttr(url)}" alt=""></div>`;
 }
 function ttCard(post){return `<article class="tt-card">${ttMediaHtml(post)}<div class="tt-caption"><h3>${post.creator}</h3><p><b>${post.title}</b></p><p>${post.text}</p><p>${post.tags||''}</p><p>Bryar checked · love · wisdom · justice · power · ${post.views||0} views</p>${ttCommentsHtml(post)}</div>${ttOwnPost(post)?`<div class="tt-row"><button data-tt-edit="${post.id}">✎ Edit</button><button data-tt-del="${post.id}">🗑 Delete</button></div>`:''}<div class="tt-rail"><button data-tt-follow="${post.creator}">+</button><span>Follow</span><button data-tt-like="${post.id}">♥</button><span>${post.likes||0}</span><button data-tt-comment="${post.id}">💬</button><span>${(post.comments||[]).length}</span><button data-tt-save="${post.id}">▣</button><span>Save</span><button data-tt-share="${post.id}">↗</button><span>Share</span><div class="tt-disc"></div></div></article>`}
