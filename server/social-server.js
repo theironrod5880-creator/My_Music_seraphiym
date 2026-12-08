@@ -5,8 +5,8 @@
 // logs the error and falls back to JSON storage instead of crashing.
 // Only dependency: pg (only loaded when DATABASE_URL is set).
 // Endpoints: GET /health, POST /register, POST /login, GET /posts (cursor
-// pagination), POST /posts, POST /like (toggle), POST /comment,
-// POST /follow, POST /unfollow.
+// pagination), POST /posts, PATCH /posts/:id, DELETE /posts/:id (owner only),
+// POST /like (toggle), POST /comment, POST /follow, POST /unfollow.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const PORT = process.env.PORT || 8090;
 const FILE = process.env.DATA_FILE || './social-data.json';
@@ -24,7 +24,7 @@ function save() { try { fs.writeFileSync(FILE, JSON.stringify(db, null, 2)); } c
 
 function hash(pw, salt) { return crypto.scryptSync(pw, salt, 32).toString('hex'); }
 function send(res, code, obj) {
-  res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type,Authorization', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' });
+  res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type,Authorization', 'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS' });
   res.end(JSON.stringify(obj));
 }
 function readBody(req) { return new Promise(r => { let d = ''; req.on('data', c => d += c); req.on('end', () => { try { r(JSON.parse(d || '{}')); } catch (e) { r({}); } }); }); }
@@ -177,6 +177,46 @@ async function shapePost(row) {
   };
 }
 
+
+async function findPostById(id) {
+  if (storage === 'postgres') {
+    const r = await pool.query('SELECT id, author, title, text, tags, media_url, views, created FROM posts WHERE id = $1', [id]);
+    const row = r.rows[0];
+    return row ? { id: row.id, author: row.author, title: row.title, text: row.text, tags: row.tags, media_url: row.media_url, views: row.views, created: row.created } : null;
+  }
+  const p = db.posts.find(x => x.id === id);
+  return p ? { id: p.id, author: p.creator, title: p.title, text: p.text, tags: p.tags, media_url: p.media_url, views: p.views, created: p.created } : null;
+}
+async function updatePost(id, fields) {
+  if (storage === 'postgres') {
+    const sets = [], params = [];
+    let n = 1;
+    for (const k of ['title', 'text', 'tags', 'media_url']) {
+      if (fields[k] !== undefined) { sets.push(k + '=$' + n); params.push(fields[k]); n++; }
+    }
+    if (!sets.length) return false;
+    params.push(id);
+    await pool.query('UPDATE posts SET ' + sets.join(', ') + ' WHERE id = $' + n, params);
+    return true;
+  }
+  const p = db.posts.find(x => x.id === id);
+  if (!p) return false;
+  Object.assign(p, fields);
+  save();
+  return true;
+}
+async function deletePost(id) {
+  if (storage === 'postgres') {
+    await pool.query('DELETE FROM posts WHERE id = $1', [id]);
+    return true;
+  }
+  const i = db.posts.findIndex(x => x.id === id);
+  if (i < 0) return false;
+  db.posts.splice(i, 1);
+  db.likes = db.likes.filter(l => l.post !== id);
+  save();
+  return true;
+}
 async function listPosts(cursor, limit) {
   if (storage === 'postgres') {
     let rows, params = [limit + 1];
@@ -365,6 +405,36 @@ const server = http.createServer(async (req, res) => {
         save();
       }
       return send(res, 200, { ok: true, following: follow, handle: target });
+    }
+
+
+    const postIdMatch = url.pathname.match(/^\/posts\/([^\/]+)$/);
+    if (postIdMatch && (req.method === 'PATCH' || req.method === 'DELETE')) {
+      const h = await authHandle(req);
+      if (!h) return send(res, 401, { error: 'login required' });
+      if (!rateLimit('act:' + h, 30, 60 * 1000)) return send(res, 429, { error: 'too many requests' });
+      const id = decodeURIComponent(postIdMatch[1]);
+      const existing = await findPostById(id);
+      if (!existing) return send(res, 404, { error: 'post not found' });
+      if (existing.author !== h) return send(res, 403, { error: 'not your post' });
+      if (req.method === 'DELETE') {
+        await deletePost(id);
+        return send(res, 200, { ok: true, deleted: id });
+      }
+      const b = await readBody(req);
+      const fields = {};
+      if (b.title !== undefined) fields.title = trim(b.title, 120) || 'New post';
+      if (b.text !== undefined) {
+        const t = trim(b.text, 2000);
+        if (!t) return send(res, 400, { error: 'post text required' });
+        fields.text = t;
+      }
+      if (b.tags !== undefined) fields.tags = trim(b.tags, 200) || '#Seraphiym';
+      if (b.media_url !== undefined) fields.media_url = trim(b.media_url, 500) || null;
+      if (!Object.keys(fields).length) return send(res, 400, { error: 'nothing to change' });
+      await updatePost(id, fields);
+      const updated = await findPostById(id);
+      return send(res, 200, { ok: true, post: await shapePost(updated) });
     }
 
     return send(res, 404, { error: 'not found' });

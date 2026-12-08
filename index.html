@@ -97,9 +97,9 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
   <div class="tt-menu" id="ttMenu"><b>Assets</b><button data-studio-tab="Vaults">Balance / Vaults</button><b>Personal tools</b><button data-tt-screen="inbox">Activity center</button><button data-studio-tab="Vaults">Offline videos</button><button data-studio-tab="Browser">Your QR code / Browser</button><b>Creation & business tools</b><button data-studio-tab="Bryar">Seraphiym Studio</button><button data-studio-tab="AI">Settings and privacy</button><button id="ttClose">Open full studio</button></div>
   <section class="tt-screen active" id="tt-home"><div class="tt-stories" id="ttStories"></div><div class="tt-feed" id="ttFeed"></div></section>
   <section class="tt-screen" id="tt-friends"><div class="tt-stories" id="ttFriendStories"></div><div class="tt-feed" id="ttFriendFeed"></div></section>
-  <section class="tt-screen" id="tt-create"><div class="tt-camera"><button id="ttAddSound">♪ Add sound</button><div class="tt-row"><button>15s</button><button>60s</button><button>10m</button><button>PHOTO</button><button>TEXT</button></div><button class="tt-shutter" id="ttShutter" aria-label="Create"></button><b>CAMERA · TRENDS · LIVE</b></div><div class="tt-panel"><h3>Add to Story</h3><div class="tt-row"><button data-studio-tab="Song">Text / Song</button><button data-studio-tab="Video">Drafts / Video</button><button data-studio-tab="Picture">Picture</button><button data-studio-tab="Beat">Beat</button></div><input class="tt-input" id="ttPostTitle" placeholder="Post title"><textarea class="tt-input" id="ttPostText" placeholder="Write your testimony, song note, or study note"></textarea><input class="tt-input" id="ttPostFile" type="file" accept="image/*,video/*" multiple><button id="ttPublish">Publish to Seraphiym feed</button><p id="ttStatus"></p></div></section>
+  <section class="tt-screen" id="tt-create"><div class="tt-camera"><button id="ttAddSound">♪ Add sound</button><div class="tt-row"><button data-tt-create="15s">15s</button><button data-tt-create="60s">60s</button><button data-tt-create="10m">10m</button><button data-tt-create="PHOTO">PHOTO</button><button data-tt-create="TEXT">TEXT</button></div><button class="tt-shutter" id="ttShutter" aria-label="Create"></button><b>CAMERA · TRENDS · LIVE</b></div><div class="tt-panel"><h3>Add to Story</h3><div class="tt-row"><button data-studio-tab="Song">Text / Song</button><button data-studio-tab="Video">Drafts / Video</button><button data-studio-tab="Picture">Picture</button><button data-studio-tab="Beat">Beat</button></div><input class="tt-input" id="ttPostTitle" placeholder="Post title"><textarea class="tt-input" id="ttPostText" placeholder="Write your testimony, song note, or study note"></textarea><input class="tt-input" id="ttPostFile" type="file" accept="image/*,video/*" multiple><button id="ttPublish">Publish to Seraphiym feed</button><p id="ttStatus"></p></div></section>
   <section class="tt-screen" id="tt-inbox"><div class="tt-panel"><h3>Inbox</h3><p>Activity & new followers <span class="tt-badge" id="ttInboxBadge">0</span></p><div id="ttInboxList"></div></div></section>
-  <section class="tt-screen" id="tt-profile"><div class="tt-panel"><h2>Man Born In The Mud</h2><p>@man.born.in.the.mud</p><p><b id="ttFollowingCount">216</b> Following · <b id="ttFollowerCount">162</b> Followers · <b id="ttLikeCount">17</b> Likes</p><p>from the man born in the mud · songs & testimony · Praise Jah Productions</p><div class="tt-row"><button>Posts</button><button>Drafts: <span id="ttDraftCount">1</span></button><button>Saved</button><button>Liked</button></div></div><div class="tt-grid" id="ttProfileGrid"></div></section>
+  <section class="tt-screen" id="tt-profile"><div class="tt-panel"><h2>Man Born In The Mud</h2><p>@man.born.in.the.mud</p><p><b id="ttFollowingCount">0</b> Following · <b id="ttLikeCount">17</b> Likes</p><p>from the man born in the mud · songs & testimony · Praise Jah Productions</p><div class="tt-row"><button id="ttProfilePosts">Posts</button><button id="ttProfileDrafts">Drafts: <span id="ttDraftCount">0</span></button><button id="ttProfileSaved">Saved</button><button id="ttProfileLiked">Liked</button></div></div><div class="tt-grid" id="ttProfileGrid"></div></section>
   <nav class="tt-bottom"><button data-tt-screen="home" class="active">⌂<br>Home</button><button data-tt-screen="friends">♟<br>Friends</button><button data-tt-screen="create"><span class="tt-plus">+</span></button><button data-tt-screen="inbox">✉<br>Inbox</button><button data-tt-screen="profile">◉<br>Profile</button></nav>
 </div>
 <button id="ttOpen" style="position:fixed;right:14px;bottom:14px;z-index:150;background:#f43f5e;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:900">Open Feed</button>
@@ -197,7 +197,7 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 
 <section class="panel">
 <h2>Document Tools</h2>
-<p class="small">For photos of documents. Load the photo in the Picture Editor above, then work here: read the words, copy them, cut an area out, remove words, replace words, and save templates.</p>
+<p class="small">No OCR engine is bundled, so the words come from the box below — type or paste them from your photo, then read them aloud, copy, cut, remove, or replace them, paste them onto the picture, and save templates.</p>
 <div class="row">
 <button id="docRead">Read the words</button>
 <button class="secondary" id="docCopy">Copy words</button>
@@ -273,6 +273,9 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <p class="small" id="songFileStatus">No file chosen yet.</p></div>
 <label>Song length (seconds) <input id="songLen" type="number" min="8" max="120" value="30"></label>
 <p class="small" id="songStatus">No song rendered yet.</p>
+<h3>My songs</h3>
+<div id="songList"></div>
+<p class="small">Each saved song keeps its title, style, and lyrics with it.</p>
 </section>
 <section class="panel">
 <h2>Voiceover</h2>
@@ -329,7 +332,7 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <button class="secondary" id="aiPlanBtn">Make an edit plan</button>
 </div>
 <label>AI key (optional) <input id="aiKey" type="password" placeholder="Paste your Gemini or OpenAI key"></label>
-<label>Model <input id="aiModel" type="text" value="gemini-3.8-flash"></label>
+<label>Model <input id="aiModel" type="text" value="gemini-2.5-flash"></label>
 <div class="row"><button id="aiAskBtn">Ask the AI</button></div>
 <pre class="out" id="aiOut">Your AI help will appear here.</pre>
 </section>
@@ -519,9 +522,10 @@ document.getElementById('stopVideoBtn').onclick=()=>{stopFlag=true;};
 document.getElementById('musicFile').onchange=e=>{const f=e.target.files[0];if(f){musicURL=URL.createObjectURL(f);musicEl.src=musicURL;vstatus('Music added: '+f.name);}};
 document.getElementById('musicVol').oninput=()=>{if(musicGain)musicGain.gain.value=document.getElementById('musicVol').value/100;};
 document.getElementById('voiceVol').oninput=()=>{if(voiceGain)voiceGain.gain.value=document.getElementById('voiceVol').value/100;};
-function saveBlob(blob,name){
- if(window.AndroidSaver){const r=new FileReader();r.onload=()=>{AndroidSaver.saveBase64(name,r.result.split(',')[1]);vstatus('Saved to your Downloads: '+name);};r.readAsDataURL(blob);return;}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();vstatus('Downloaded: '+name);
+function saveBlob(blob,name,statusFn){
+ const say=(typeof statusFn==='function')?statusFn:vstatus;
+ if(window.AndroidSaver){const r=new FileReader();r.onload=()=>{AndroidSaver.saveBase64(name,r.result.split(',')[1]);say('Saved to your Downloads: '+name);};r.readAsDataURL(blob);return;}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();say('Downloaded: '+name);
 }
 // ===== Voiceover =====
 let rec=null,recChunks=[];
@@ -577,7 +581,7 @@ function bryarAct(cmd){
  const restAfter=function(p){return cmd.slice(cmd.toLowerCase().indexOf(p)+p.length).trim();};
  try{
   // help — the full list, grouped by tool
-  if(c.includes('what can you do')||c==='help'||c.includes('show commands')||c.includes('list commands')){return 'Here is everything I can run, in plain words.\nBeat: play the beat, stop the beat, tempo 120, beat faster, beat slower, preset southern / porch / gospel, clear the beat, turn the bass / kick / snare / hat / banjo / piano up or down, mute the bass, unmute the bass.\nSong: write lyrics, set the title to ..., set the lyrics to ..., create song, build style, choose a song file, choose a lyrics file, browse files, use file title, search songs for ..., search lyrics for ..., play my song, make a script, make song lines, make an edit plan, ask the AI ...\nVideo: play my video, export my video, stop the video, add clips, wide video, tall video, set the video title to ..., video brighter, video darker, use my beat in the video, music volume 60.\nPicture: load a picture, brighter, darker, crop square / tall / wide, black and white, turn the picture, flip the picture, warmer, cooler, more color, less color, more contrast, less contrast, put words on the picture ..., save picture.\nVoice: speak ..., record my voice, stop recording, hear my recording, voice volume 90.\nVaults and tasks: file ..., open vaults, safe harbor, task ..., show my tasks, note ..., notes.\nAEGIS: scan, show the ledger, show storage.\nBrowser: browse ..., open browser, go back, go forward, reload the page.\nShare: share this app, copy the app link, share my profile, share the latest post, share now, share on Facebook / TikTok / Instagram / YouTube / Messenger, open the 5880 page, open TikTok.\nAccounts: who am I signed in as, am I signed in, sign out, open accounts, save the server address.\nFeed: open the feed, open the studio, show my profile, show my inbox, show my friends, publish my post, like the first post, save the first post.\nTabs: open Beat, Song, Video, Picture, Documents, Voice, Vaults, AEGIS, Browser, AI, Share, Account.';}
+  if(c.includes('what can you do')||c==='help'||c.includes('show commands')||c.includes('list commands')){return 'Here is everything I can run, in plain words.\nBeat: play the beat, stop the beat, tempo 120, beat faster, beat slower, preset southern / porch / gospel, clear the beat, turn the bass / kick / snare / hat / banjo / piano up or down, mute the bass, unmute the bass.\nSong: write lyrics, set the title to ..., set the lyrics to ..., create song, build style, choose a song file, choose a lyrics file, browse files, use file title, search songs for ..., search lyrics for ..., play my song, make a script, make song lines, make an edit plan, ask the AI ...\nVideo: play my video, export my video, stop the video, add clips, wide video, tall video, set the video title to ..., video brighter, video darker, use my beat in the video, music volume 60.\nPicture: load a picture, brighter, darker, crop square / tall / wide, black and white, turn the picture, flip the picture, warmer, cooler, more color, less color, more contrast, less contrast, put words on the picture ..., save picture.\nVoice: speak ..., record my voice, stop recording, hear my recording, voice volume 90.\nVaults and tasks: file ..., open vaults, safe harbor, task ..., show my tasks, note ..., notes.\nAEGIS: scan, show the ledger, show storage.\nBrowser: browse ..., open browser, go back, go forward, reload the page.\nShare: share this app, copy the app link, share my profile, share the latest post, share now, share on Facebook / TikTok / Instagram / YouTube / Messenger, open the 5880 page, open TikTok.\nAccounts: who am I signed in as, am I signed in, sign out, open accounts, save the server address.\nFeed: open the feed, open the studio, show my profile, show my inbox, show my friends, publish my post, like the first post, save the first post, edit my latest post, delete my latest post.\nTabs: open Beat, Song, Video, Picture, Documents, Voice, Vaults, AEGIS, Browser, AI, Share, Account.';}
   // tasks and notes
   if(c.startsWith('show my tasks')){bryarGo('Bryar');drawBryarTasks();return bryarTasks.length?('Your tasks: '+bryarTasks.map((t,i)=>(i+1)+'. '+(t.done?'done — ':'')+t.text).join(' | ')):'No tasks yet. Say: task finish the song.';}
   if(c.startsWith('task ')){bryarTasks.push({text:cmd.slice(5).trim(),done:false});localStorage.setItem('bryar_tasks',JSON.stringify(bryarTasks));drawBryarTasks();return 'Task added.';}
@@ -590,6 +594,8 @@ function bryarAct(cmd){
   if(c.includes('show my friends')){document.body.classList.add('tt-open');ttRender();ttScreen('friends');return 'Friends is open.';}
   if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')){document.body.classList.remove('tt-open');showTab('Bryar');return 'The studio is open.';}
   if(c.includes('publish my post')||c.includes('publish this post')||c.includes('publish the post')){bryarClick('ttPublish');return 'Published to the feed.';}
+  if(c.includes('edit my latest post')||c.includes('edit the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';ttEditPost(p.id);return 'Editing your latest post: '+p.title+'.';}
+  if(c.includes('delete my latest post')||c.includes('delete the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';if(typeof confirm==='function'&&!confirm('Delete "'+p.title+'"?'))return 'Left it alone.';ttDeletePost(p.id,true);return 'Deleted your latest post: '+p.title+'.';}
   if(c.includes('like the first post')){const p=bryarLike(0);return p?('Liked the first post: '+p.title+'.'):'No posts yet.';}
   if(c.includes('save the first post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';p.saved=true;ttSavePosts(posts);ttRender();ttInbox('Saved: '+p.title);return 'Saved the first post: '+p.title+'.';}
   // accounts
@@ -730,12 +736,35 @@ document.getElementById('styleBtn').onclick=()=>{
  document.getElementById('bpm').value=tempo;document.getElementById('bpmVal').textContent=tempo;
  songStatus('Style set from your locked sound. Tempo '+tempo+' BPM.');
 };
+// Songs are stored on this device with their title, style, and lyrics —
+// the audio render records the beat, and the words ride with the entry.
+let mySongs=[];
+try{mySongs=JSON.parse(localStorage.getItem('seraphiym_songs_v1')||'[]');}catch(e){mySongs=[];}
+function drawSongList(){
+ const el=document.getElementById('songList');if(!el)return;el.innerHTML='';
+ if(!mySongs.length){el.innerHTML='<p class="small">No songs saved yet.</p>';return;}
+ mySongs.forEach(s=>{
+  const d=document.createElement('div');d.className='clip';
+  d.innerHTML=`<b>${s.title||'Untitled song'}</b> · ${s.created||''}<br><span class="small">Style: ${(s.style||'').slice(0,120)}</span><br><span class="small">Lyrics: ${(s.lyrics||'').slice(0,120)}</span><br>`;
+  const b=document.createElement('button');b.className='secondary';b.textContent='Copy song sheet';
+  b.onclick=()=>{const sheet='Title: '+(s.title||'')+'\nStyle: '+(s.style||'')+'\nLyrics:\n'+(s.lyrics||'');if(navigator.clipboard)navigator.clipboard.writeText(sheet);songStatus('Song sheet copied: '+(s.title||'Untitled song')+'.');};
+  d.appendChild(b);el.appendChild(d);
+ });
+}
+drawSongList();
 document.getElementById('renderSongBtn').onclick=()=>{
  ensureStreamAudio();
+ const title=document.getElementById('songTitle').value.trim()||'Untitled song';
+ const style=document.getElementById('songStyle').value.trim();
+ const lyrics=document.getElementById('songLyrics').value.trim();
  const secs=Math.min(120,Math.max(8,+document.getElementById('songLen').value||30));
+ mySongs.unshift({title,style,lyrics,len:secs,created:new Date().toISOString()});
+ mySongs=mySongs.slice(0,20);
+ try{localStorage.setItem('seraphiym_songs_v1',JSON.stringify(mySongs));}catch(e){}
+ drawSongList();
  const rec=new MediaRecorder(streamDest.stream);const chunks=[];
  rec.ondataavailable=e=>chunks.push(e.data);
- rec.onstop=()=>{saveBlob(new Blob(chunks,{type:'audio/webm'}),(document.getElementById('songTitle').value.trim()||'seraphiym-song')+'.webm');songStatus('Song created and saved.');if(playing)togglePlay();};
+ rec.onstop=()=>{saveBlob(new Blob(chunks,{type:'audio/webm'}),title+'.webm');songStatus('Song saved: "'+title+'" — style and lyrics stored with it. Audio file downloaded.');if(playing)togglePlay();};
  if(!playing)togglePlay();
  rec.start(500);songStatus('Creating your song… '+secs+' seconds.');
  setTimeout(()=>rec.stop(),secs*1000);
@@ -784,13 +813,89 @@ let drawing=null;
 picCanvas.addEventListener('pointerdown',e=>{drawing={color:document.getElementById('pDrawColor').value,size:8,points:[]};drawStack.push(drawing);});
 picCanvas.addEventListener('pointermove',e=>{if(!drawing)return;const r=picCanvas.getBoundingClientRect();drawing.points.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});renderPic();});
 picCanvas.addEventListener('pointerup',()=>drawing=null);
-document.getElementById('pSave').onclick=()=>{if(!picImg){picStatus('Load a picture first.');return;}renderPic();picCanvas.toBlob(b=>saveBlob(b,'seraphiym-picture.png'),'image/png');picStatus('Picture saved.');};
+document.getElementById('pSave').onclick=()=>{if(!picImg){picStatus('Load a picture first.');return;}renderPic();picCanvas.toBlob(b=>saveBlob(b,'seraphiym-picture.png',picStatus),'image/png');};
+// ===== Document Tools — words come from the box (no OCR engine is bundled) =====
+function docStatus(t){document.getElementById('docStatus').textContent=t;}
+function docWords(){return document.getElementById('docText').value;}
+function docSel(){const el=document.getElementById('docText');return {start:el.selectionStart||0,end:el.selectionEnd||0};}
+function docCopyText(t){
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);return true;}
+ const el=document.getElementById('docText');el.focus();el.select();
+ try{document.execCommand('copy');return true;}catch(e){return false;}
+}
+document.getElementById('docRead').onclick=()=>{
+ const t=docWords().trim();
+ if(!t){docStatus('No words yet — type or paste the words from your photo into the box first.');return;}
+ speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));
+ docStatus('Reading the words aloud.');
+};
+document.getElementById('docCopy').onclick=()=>{
+ const t=docWords();if(!t.trim()){docStatus('Nothing to copy yet.');return;}
+ docCopyText(t);docStatus('Words copied.');
+};
+document.getElementById('docSelect').onclick=()=>{
+ const el=document.getElementById('docText');el.focus();el.select();
+ docStatus(el.value?'Words selected — copy, cut, or replace them.':'Nothing to select yet.');
+};
+document.getElementById('docCut').onclick=()=>{
+ const t=docWords();if(!t.trim()){docStatus('Nothing to cut yet.');return;}
+ docCopyText(t);document.getElementById('docText').value='';
+ docStatus('Words cut — copied, then cleared from the box.');
+};
+document.getElementById('docRemove').onclick=()=>{
+ const el=document.getElementById('docText');const s=docSel();
+ if(s.end<=s.start){docStatus('Select the words to remove first, then tap Remove.');return;}
+ el.value=el.value.slice(0,s.start)+el.value.slice(s.end);
+ docStatus('Selected words removed.');
+};
+document.getElementById('docReplaceBtn').onclick=()=>{
+ const el=document.getElementById('docText');const s=docSel();const rep=document.getElementById('docReplace').value;
+ if(s.end<=s.start){docStatus('Select the words to replace first, then tap Replace.');return;}
+ el.value=el.value.slice(0,s.start)+rep+el.value.slice(s.end);
+ docStatus('Selected words replaced.');
+};
+document.getElementById('docPasteBtn').onclick=()=>{
+ const t=docWords().trim();
+ if(!t){docStatus('No words yet — type or paste them into the box first.');return;}
+ if(!picImg){docStatus('Load a picture in the Picture Editor first, then paste the words onto it.');return;}
+ const line=t.split('\n')[0].slice(0,120);
+ document.getElementById('pText').value=line;renderPic();showTab('Picture');
+ docStatus('Words placed on the picture.');
+};
+// Templates — saved on this device, loaded back into the words box.
+function loadTemplates(){try{return JSON.parse(localStorage.getItem('seraphiym_templates_v1')||'[]');}catch(e){return[];}}
+function drawTemplates(){
+ const el=document.getElementById('tplList');el.innerHTML='';
+ const list=loadTemplates();
+ if(!list.length){el.innerHTML='<p class="small">No templates saved yet.</p>';return;}
+ list.forEach((t,i)=>{
+  const d=document.createElement('div');d.className='clip';
+  d.innerHTML=`<b>${t.name}</b> `;
+  const load=document.createElement('button');load.className='secondary';load.textContent='Load';
+  load.onclick=()=>{document.getElementById('docText').value=t.text;docStatus('Template loaded: '+t.name);};
+  const del=document.createElement('button');del.className='secondary';del.textContent='Delete';
+  del.onclick=()=>{const l2=loadTemplates();l2.splice(i,1);localStorage.setItem('seraphiym_templates_v1',JSON.stringify(l2));drawTemplates();docStatus('Template deleted: '+t.name);};
+  d.appendChild(load);d.appendChild(del);el.appendChild(d);
+ });
+}
+drawTemplates();
+document.getElementById('tplSave').onclick=()=>{
+ const name=document.getElementById('tplName').value.trim();
+ const text=docWords().trim();
+ if(!name){docStatus('Name the template first.');return;}
+ if(!text){docStatus('No words to save in this template yet.');return;}
+ const list=loadTemplates();const i=list.findIndex(t=>t.name===name);
+ if(i>=0)list[i].text=text;else list.unshift({name,text});
+ localStorage.setItem('seraphiym_templates_v1',JSON.stringify(list.slice(0,20)));
+ drawTemplates();docStatus('Template saved: '+name);
+};
+
 
 // ===== App shell: stationary preview, tabs, layers =====
 const previewWrap=document.getElementById('previewWrap');
 previewWrap.appendChild(stage);previewWrap.appendChild(picCanvas);
 document.getElementById('pinPic')?.remove();document.getElementById('pinStage')?.remove();
-const tabDefs=[['Bryar','Bryar'],['Beat','Beat Maker'],['Song','Song Studio'],['Video','Video Studio'],['Picture','Picture Editor'],['Documents','Document Tools'],['Voice','Voiceover'],['Vaults','Archival Vaults'],['AEGIS','AEGIS'],['Browser','Internet Browser'],['AI','AI Help'],['Share','Share'],['Account','Accounts']];
+const tabDefs=[['Bryar','Bryar — your host'],['Beat','Beat Maker'],['Song','Song Studio'],['Video','Video Studio'],['Picture','Picture Editor'],['Documents','Document Tools'],['Voice','Voiceover'],['Vaults','Archival Vaults'],['AEGIS','AEGIS'],['Browser','Internet Browser'],['AI','AI Help'],['Share','Share'],['Account','Accounts']];
 const sections=[...document.querySelectorAll('main section.panel')];
 function sectionFor(head){return sections.find(sec=>{const h=sec.querySelector('h2');return h&&h.textContent.trim()===head;});}
 const tabBar=document.getElementById('tabBar');
@@ -943,13 +1048,67 @@ function ttMediaHtml(post){
  if(kind==='video')return `<div class="tt-media"><video src="${ttEscAttr(url)}" controls playsinline preload="metadata"></video></div>`;
  return `<div class="tt-media"><img src="${ttEscAttr(url)}" alt=""></div>`;
 }
-function ttCard(post){return `<article class="tt-card">${ttMediaHtml(post)}<div class="tt-caption"><h3>${post.creator}</h3><p><b>${post.title}</b></p><p>${post.text}</p><p>${post.tags||''}</p><p>Bryar checked · love · wisdom · justice · power · ${post.views||0} views</p></div><div class="tt-rail"><button data-tt-follow="${post.creator}">+</button><span>Follow</span><button data-tt-like="${post.id}">♥</button><span>${post.likes||0}</span><button data-tt-comment="${post.id}">💬</button><span>${(post.comments||[]).length}</span><button data-tt-save="${post.id}">▣</button><span>Save</span><button data-tt-share="${post.id}">↗</button><span>Share</span><div class="tt-disc"></div></div></article>`}
-function ttRender(){const posts=ttSeed();document.getElementById('ttFeed').innerHTML=posts.map(ttCard).join('');document.getElementById('ttFriendFeed').innerHTML=posts.filter(p=>p.creator==='@man.born.in.the.mud').map(ttCard).join('');const stories='<div class="tt-story"><i></i><b>Create</b></div>'+[...new Set(posts.map(p=>p.creator))].map(c=>`<div class="tt-story"><i></i><b>${c}</b></div>`).join('');document.getElementById('ttStories').innerHTML=stories;document.getElementById('ttFriendStories').innerHTML=stories;document.getElementById('ttProfileGrid').innerHTML=posts.map(p=>{const mu=ttMediaUrl(p);const thumb=mu?((p.mediaKind==='video'||/\.(mp4|webm|mov|mkv|3gp)(\?|#|$)/i.test(mu))?'<div style="height:90px;display:flex;align-items:center;justify-content:center;background:#000;border-radius:6px;font-size:28px">▶</div>':`<img src="${ttEscAttr(mu)}" style="width:100%;height:90px;object-fit:cover;border-radius:6px">`):'';return `<div>${thumb}<b>${p.title}</b><br>▶ ${p.views||0} · ♥ ${p.likes||0}</div>`;}).join('');document.getElementById('ttLikeCount').textContent=posts.reduce((a,p)=>a+(p.likes||0),0);const inbox=JSON.parse(localStorage.getItem('seraphiym_inbox_v1')||'[]');document.getElementById('ttInboxBadge').textContent=inbox.length;document.getElementById('ttInboxList').innerHTML=inbox.length?inbox.map(x=>`<p>${x}</p>`).join(''):'<p>No new activity yet. Likes, saves, comments, and posts will appear here.</p>'}
+function ttCard(post){return `<article class="tt-card">${ttMediaHtml(post)}<div class="tt-caption"><h3>${post.creator}</h3><p><b>${post.title}</b></p><p>${post.text}</p><p>${post.tags||''}</p><p>Bryar checked · love · wisdom · justice · power · ${post.views||0} views</p></div>${ttOwnPost(post)?`<div class="tt-row"><button data-tt-edit="${post.id}">✎ Edit</button><button data-tt-del="${post.id}">🗑 Delete</button></div>`:''}<div class="tt-rail"><button data-tt-follow="${post.creator}">+</button><span>Follow</span><button data-tt-like="${post.id}">♥</button><span>${post.likes||0}</span><button data-tt-comment="${post.id}">💬</button><span>${(post.comments||[]).length}</span><button data-tt-save="${post.id}">▣</button><span>Save</span><button data-tt-share="${post.id}">↗</button><span>Share</span><div class="tt-disc"></div></div></article>`}
+function ttFollowing(){try{return JSON.parse(localStorage.getItem('seraphiym_following_v1')||'[]');}catch(e){return[];}}
+function ttLikedIds(){try{return JSON.parse(localStorage.getItem('seraphiym_liked_v1')||'[]');}catch(e){return[];}}
+function ttDrafts(){
+ const t=(document.getElementById('ttPostTitle').value||'').trim();
+ const x=(document.getElementById('ttPostText').value||'').trim();
+ if(!t&&!x)return [];
+ const a=(typeof currentAccount==='function')?currentAccount():null;
+ return [{id:'draft',creator:a?a.handle:'@man.born.in.the.mud',title:t||'Untitled draft',text:x||'(no words yet)',tags:'',likes:0,views:0,comments:[],saved:false,draft:true}];
+}
+function ttOwnPost(post){const a=(typeof currentAccount==='function')?currentAccount():null;if(!a)return true;return post.creator===a.handle;}
+let ttProfileFilter='all';
+function ttProfileCell(p){
+ const mu=ttMediaUrl(p);
+ const thumb=mu?((p.mediaKind==='video'||/\.(mp4|webm|mov|mkv|3gp)(\?|#|$)/i.test(mu))?'<div style="height:90px;display:flex;align-items:center;justify-content:center;background:#000;border-radius:6px;font-size:28px">▶</div>':`<img src="${ttEscAttr(mu)}" style="width:100%;height:90px;object-fit:cover;border-radius:6px">`):'';
+ const own=ttOwnPost(p)&&!p.draft;
+ const btns=own?`<br><button data-tt-edit="${p.id}">✎ Edit</button> <button data-tt-del="${p.id}">🗑 Delete</button>`:'';
+ return `<div>${thumb}<b>${p.title}</b><br>▶ ${p.views||0} · ♥ ${p.likes||0}${btns}</div>`;
+}
+function ttRenderProfile(){
+ const draftEl=document.getElementById('ttDraftCount');
+ if(draftEl)draftEl.textContent=String(ttDrafts().length);
+ const posts=ttSeed();
+ let list=posts;
+ if(ttProfileFilter==='saved')list=posts.filter(p=>p.saved);
+ else if(ttProfileFilter==='liked'){const liked=ttLikedIds();list=posts.filter(p=>liked.includes(p.id));}
+ else if(ttProfileFilter==='drafts')list=ttDrafts();
+ const grid=document.getElementById('ttProfileGrid');
+ if(!list.length){
+  grid.innerHTML='<div><b>Nothing here yet.</b><br>'+(ttProfileFilter==='saved'?'Tap ▣ on a post to save it.':ttProfileFilter==='liked'?'Tap ♥ on a post to like it.':'Type a title and words on the Create screen — they stay here as a draft until you publish.')+'</div>';
+  return;
+ }
+ grid.innerHTML=list.map(ttProfileCell).join('');
+}
+function ttRender(){const posts=ttSeed();document.getElementById('ttFeed').innerHTML=posts.map(ttCard).join('');document.getElementById('ttFriendFeed').innerHTML=posts.filter(p=>p.creator==='@man.born.in.the.mud').map(ttCard).join('');const stories='<div class="tt-story"><i></i><b>Create</b></div>'+[...new Set(posts.map(p=>p.creator))].map(c=>`<div class="tt-story"><i></i><b>${c}</b></div>`).join('');document.getElementById('ttStories').innerHTML=stories;document.getElementById('ttFriendStories').innerHTML=stories;ttRenderProfile();document.getElementById('ttLikeCount').textContent=posts.reduce((a,p)=>a+(p.likes||0),0);const following=ttFollowing();document.getElementById('ttFollowingCount').textContent=following.length;const drafts=ttDrafts();const dc=document.getElementById('ttDraftCount');if(dc)dc.textContent=drafts.length;const inbox=JSON.parse(localStorage.getItem('seraphiym_inbox_v1')||'[]');document.getElementById('ttInboxBadge').textContent=inbox.length;document.getElementById('ttInboxList').innerHTML=inbox.length?inbox.map(x=>`<p>${x}</p>`).join(''):'<p>No new activity yet. Likes, saves, comments, and posts will appear here.</p>'}
 function ttInbox(msg){const inbox=JSON.parse(localStorage.getItem('seraphiym_inbox_v1')||'[]');inbox.unshift(msg);localStorage.setItem('seraphiym_inbox_v1',JSON.stringify(inbox.slice(0,50)))}
 function ttScreen(name){document.querySelectorAll('.tt-screen').forEach(x=>x.classList.toggle('active',x.id==='tt-'+name));document.querySelectorAll('[data-tt-screen]').forEach(b=>b.classList.toggle('active',b.dataset.ttScreen===name));document.getElementById('ttMenu').classList.remove('open')}
 document.getElementById('ttOpen').onclick=()=>{document.body.classList.add('tt-open');ttRender()};
 document.getElementById('ttClose').onclick=()=>document.body.classList.remove('tt-open');
 document.getElementById('ttMenuBtn').onclick=()=>document.getElementById('ttMenu').classList.toggle('open');
+document.getElementById('ttSearchBtn').onclick=()=>{
+ const q=prompt('Search the feed for:');
+ if(q===null)return;
+ const needle=q.trim().toLowerCase();
+ const posts=ttSeed();
+ if(!needle){ttRender();return;}
+ const hits=posts.filter(p=>((p.title||'')+' '+(p.text||'')+' '+(p.tags||'')+' '+(p.creator||'')).toLowerCase().includes(needle));
+ document.getElementById('ttFeed').innerHTML=hits.length?hits.map(ttCard).join(''):`<article class="tt-card"><div class="tt-caption"><h3>No posts match "${q}"</h3><p>Tap the search button again and leave it empty to see every post.</p></div></article>`;
+};
+document.querySelectorAll('[data-tt-create]').forEach(b=>b.onclick=()=>{
+ const kind=b.dataset.ttCreate;
+ if(kind==='15s'||kind==='60s'){document.getElementById('songLen').value=kind==='15s'?15:60;document.getElementById('ttStatus').textContent='Song length set to '+kind+'.';}
+ else if(kind==='10m'){document.getElementById('songLen').value=120;document.getElementById('ttStatus').textContent='10 minutes is longer than a song render — set to the 120-second max.';}
+ else if(kind==='PHOTO'){document.getElementById('ttPostFile').click();document.getElementById('ttStatus').textContent='Choose a photo or video to attach.';}
+ else if(kind==='TEXT'){document.getElementById('ttPostText').focus();document.getElementById('ttStatus').textContent='Type your words below, then tap Publish.';}
+});
+document.getElementById('ttProfilePosts').onclick=()=>{ttProfileFilter='all';ttRenderProfile();};
+document.getElementById('ttProfileSaved').onclick=()=>{ttProfileFilter='saved';ttRenderProfile();};
+document.getElementById('ttProfileLiked').onclick=()=>{ttProfileFilter='liked';ttRenderProfile();};
+document.getElementById('ttProfileDrafts').onclick=()=>{ttProfileFilter='drafts';ttRenderProfile();};
+
 document.querySelectorAll('[data-tt-screen]').forEach(b=>b.onclick=()=>ttScreen(b.dataset.ttScreen));
 document.querySelectorAll('[data-studio-tab]').forEach(b=>b.onclick=()=>{document.body.classList.remove('tt-open');showTab(b.dataset.studioTab)});
 document.querySelectorAll('[data-tt-mode]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tt-mode]').forEach(x=>x.classList.toggle('active',x===b));ttScreen(b.dataset.ttMode==='friends'?'friends':'home')});
@@ -983,6 +1142,30 @@ function readPostMedia(file){
   try{img.src=URL.createObjectURL(file);}catch(e){resolve(null);}
  });
 }
+// Edit and delete posts — local first, then the server when signed in.
+let ttEditingId=null;
+function ttEditPost(id){
+ const posts=ttSeed();const p=posts.find(x=>x.id===id);if(!p)return false;
+ ttEditingId=id;
+ document.getElementById('ttPostTitle').value=p.title||'';
+ document.getElementById('ttPostText').value=p.text||'';
+ document.getElementById('ttPublish').textContent='Save changes';
+ document.getElementById('ttStatus').textContent='Editing "'+(p.title||'post')+'" — change it and tap Save changes.'+(p.media?' The photo stays unless you choose a new file.':'');
+ ttScreen('create');
+ return true;
+}
+function ttCancelEdit(){ttEditingId=null;document.getElementById('ttPublish').textContent='Publish to Seraphiym feed';}
+async function ttDeletePost(id,alreadyConfirmed){
+ const posts=ttSeed();const p=posts.find(x=>x.id===id);if(!p)return false;
+ if(!alreadyConfirmed&&typeof confirm==='function'&&!confirm('Delete this post?'))return false;
+ ttSavePosts(posts.filter(x=>x.id!==id));ttRender();
+ ttInbox('Deleted: '+p.title);
+ if(p.serverId&&typeof sendDeleteToServer==='function'){
+  const ok=await sendDeleteToServer(p);
+  if(!ok)ttInbox('Deleted on this phone. The server copy will go when the server answers.');
+ }
+ return true;
+}
 async function publishPost(){
  const statusEl=document.getElementById('ttStatus');
  try{
@@ -995,6 +1178,25 @@ async function publishPost(){
    if(files.length>1)mediaNote=' First file used.';
    try{media=await readPostMedia(files[0]);}catch(e){media=null;}
    if(!media)mediaNote+=' That file could not be read as a picture or video.';
+  }
+  if(ttEditingId){
+   const posts=ttSeed();const p=posts.find(x=>x.id===ttEditingId);
+   if(!p){ttCancelEdit();statusEl.textContent='That post is gone — nothing to save.';return false;}
+   p.title=title;p.text=text;
+   if(media){
+    if(media.sessionOnly){ttLiveMedia[p.id]=media.url;p.mediaKind='video';delete p.media;}
+    else{p.media=media.url;p.mediaKind='image';}
+   }
+   ttSavePosts(posts);ttRender();ttScreen('home');
+   document.getElementById('ttPostTitle').value='';document.getElementById('ttPostText').value='';
+   if(fileEl)fileEl.value='';
+   ttCancelEdit();
+   statusEl.textContent='Changes saved to the feed.';
+   if(p.serverId&&typeof sendEditToServer==='function'){
+    statusEl.textContent='Changes saved. Sending to the server…';
+    sendEditToServer(p).then(ok=>{statusEl.textContent=ok?'Changes saved to the feed and the server.':'Changes saved on this phone. The server copy will update when the server answers.';});
+   }
+   return true;
   }
   const a=(typeof currentAccount==='function')?currentAccount():null;
   const post={id:'p'+Date.now(),creator:a?a.handle:'@man.born.in.the.mud',title,text,tags:'#Seraphiym #BibleStudy',likes:0,views:1,comments:[],saved:false,created:new Date().toISOString()};
@@ -1015,8 +1217,8 @@ async function publishPost(){
   const token=localStorage.getItem('seraphiym_token');
   if(token&&typeof serverBase==='function'&&typeof sendPostToServer==='function'&&serverBase()){
    statusEl.textContent=status+' Sending to the server…';
-   sendPostToServer(post).then(ok=>{
-    if(ok){
+   sendPostToServer(post).then(r=>{
+    if(r){
      statusEl.textContent='Published to the feed and the server.';
      if(media&&media.sessionOnly)ttInbox('Your picture or video stays on this phone — the server copy is words only for now.');
     }else{
@@ -1037,7 +1239,7 @@ document.getElementById('ttPostFile').onchange=e=>{
  document.getElementById('ttStatus').textContent=(f.type&&f.type.indexOf('video')===0?'Video chosen: ':'Photo chosen: ')+f.name+' — tap Publish to post it.';
 };
 document.getElementById('ttPublish').onclick=()=>publishPost();
-document.getElementById('ttApp').addEventListener('click',e=>{const like=e.target.closest('[data-tt-like]'),save=e.target.closest('[data-tt-save]'),share=e.target.closest('[data-tt-share]'),comment=e.target.closest('[data-tt-comment]'),follow=e.target.closest('[data-tt-follow]');const posts=ttSeed();let changed=false;if(like){const p=posts.find(x=>x.id===like.dataset.ttLike);p.likes=(p.likes||0)+1;ttInbox('Liked: '+p.title);changed=true}if(save){const p=posts.find(x=>x.id===save.dataset.ttSave);p.saved=true;ttInbox('Saved: '+p.title);changed=true}if(comment){const p=posts.find(x=>x.id===comment.dataset.ttComment);const c=prompt('Add a comment');if(c){p.comments=p.comments||[];p.comments.push(c);ttInbox('Comment on: '+p.title);changed=true}}if(follow){ttInbox('Following '+follow.dataset.ttFollow);changed=true}if(share){const p=posts.find(x=>x.id===share.dataset.ttShare);const txt=p.title+' — '+p.text+' from the man born in the mud';if(navigator.clipboard)navigator.clipboard.writeText(txt);ttInbox('Share copied: '+p.title);changed=true}if(changed){ttSavePosts(posts);ttRender()}});
+document.getElementById('ttApp').addEventListener('click',e=>{const edit=e.target.closest('[data-tt-edit]'),del=e.target.closest('[data-tt-del]');if(edit){ttEditPost(edit.dataset.ttEdit);return;}if(del){ttDeletePost(del.dataset.ttDel);return;}const like=e.target.closest('[data-tt-like]'),save=e.target.closest('[data-tt-save]'),share=e.target.closest('[data-tt-share]'),comment=e.target.closest('[data-tt-comment]'),follow=e.target.closest('[data-tt-follow]');const posts=ttSeed();let changed=false;if(like){const p=posts.find(x=>x.id===like.dataset.ttLike);if(!p)return;p.likes=(p.likes||0)+1;const liked=ttLikedIds();if(!liked.includes(p.id)){liked.push(p.id);localStorage.setItem('seraphiym_liked_v1',JSON.stringify(liked));}ttInbox('Liked: '+p.title);changed=true;if(p.serverId&&typeof serverEngage==='function'){serverEngage('POST','/like',{id:p.serverId}).then(r=>{if(r&&r.ok&&typeof r.likes==='number'){const ps=ttLoadPosts();const m=ps.find(x=>x.id===p.id);if(m){m.likes=r.likes;ttSavePosts(ps);ttRender();}}});}}if(save){const p=posts.find(x=>x.id===save.dataset.ttSave);if(!p)return;p.saved=true;ttInbox('Saved: '+p.title);changed=true}if(comment){const p=posts.find(x=>x.id===comment.dataset.ttComment);if(!p)return;const c=prompt('Add a comment');if(c){p.comments=p.comments||[];p.comments.push(c);ttInbox('Comment on: '+p.title);changed=true;if(p.serverId&&typeof serverEngage==='function')serverEngage('POST','/comment',{id:p.serverId,text:c});}}if(follow){const h=follow.dataset.ttFollow;const f=ttFollowing();if(!f.includes(h)){f.push(h);localStorage.setItem('seraphiym_following_v1',JSON.stringify(f));}ttInbox('Following '+h);changed=true;if(typeof serverEngage==='function'){const a=(typeof currentAccount==='function')?currentAccount():null;if(!a||h!==a.handle)serverEngage('POST','/follow',{handle:h});}}if(share){const p=posts.find(x=>x.id===share.dataset.ttShare);if(!p)return;const txt=p.title+' — '+p.text+' from the man born in the mud';if(navigator.clipboard)navigator.clipboard.writeText(txt);ttInbox('Share copied: '+p.title);changed=true}if(changed){ttSavePosts(posts);ttRender()}});
 ttRender();document.body.classList.add('tt-open');ttScreen('home');
 </script>
 <script>
@@ -1057,7 +1259,7 @@ function loadAccounts(){try{return JSON.parse(localStorage.getItem('seraphiym_ac
 function saveAccounts(a){localStorage.setItem('seraphiym_accounts_v1',JSON.stringify(a))}
 function currentAccount(){try{return JSON.parse(localStorage.getItem('seraphiym_session_v1')||'null')}catch(e){return null}}
 function setSession(a){if(a)localStorage.setItem('seraphiym_session_v1',JSON.stringify(a));else localStorage.removeItem('seraphiym_session_v1');renderAccount()}
-function renderAccount(){const a=currentAccount();document.getElementById('accountStatus').textContent=a?('Signed in as '+a.name+' ('+a.handle+'). Posts will use this handle.'):'Not signed in. Create an account or sign in.';const srv=localStorage.getItem('seraphiym_account_server')||'https://seraphiym-social.onrender.com';document.getElementById('acctServer').value=srv}
+function renderAccount(){const a=currentAccount();document.getElementById('accountStatus').textContent=a?('Signed in as '+a.name+' ('+a.handle+'). Posts will use this handle.'):'Not signed in. Create an account or sign in.';const srv0=localStorage.getItem('seraphiym_account_server');document.getElementById('acctServer').value=srv0===null?'https://seraphiym-social.onrender.com':srv0}
 document.getElementById('acctCreateBtn').onclick=async()=>{const name=document.getElementById('acctName').value.trim();let handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;if(!name||!handle||pw.length<4){document.getElementById('accountStatus').textContent='Enter a name, handle, and a password of at least 4 characters.';return}if(!handle.startsWith('@'))handle='@'+handle;const accts=loadAccounts();if(accts.some(a=>a.handle===handle)){document.getElementById('accountStatus').textContent='That handle already exists on this device. Sign in instead.';return}const acct={name,handle,hash:await hashPass(pw),created:new Date().toISOString()};accts.push(acct);saveAccounts(accts);setSession({name,handle});ttInbox('Account created: '+handle);ttRender()};
 document.getElementById('acctSignInBtn').onclick=async()=>{let handle=document.getElementById('acctHandle').value.trim();if(handle&&!handle.startsWith('@'))handle='@'+handle;const pw=document.getElementById('acctPass').value;const acct=loadAccounts().find(a=>a.handle===handle);if(!acct||acct.hash!==await hashPass(pw)){document.getElementById('accountStatus').textContent='Sign-in failed. Check the handle and password.';return}setSession({name:acct.name,handle:acct.handle})};
 document.getElementById('acctSignOutBtn').onclick=()=>setSession(null);
@@ -1068,7 +1270,7 @@ document.getElementById('acctDeleteBtn').onclick=()=>{const a=currentAccount();i
 renderAccount();
 
 // ===== Server sync for real cross-phone accounts =====
-function serverBase(){return (localStorage.getItem('seraphiym_account_server')||'https://seraphiym-social.onrender.com').replace(/\/$/,'')}
+function serverBase(){const v=localStorage.getItem('seraphiym_account_server');return (v===null?'https://seraphiym-social.onrender.com':v).replace(/\/$/,'');}
 async function serverPost(path,data,auth,signal){const base=serverBase();if(!base)return null;const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...(auth&&localStorage.getItem('seraphiym_token')?{Authorization:'Bearer '+localStorage.getItem('seraphiym_token')}:{})},body:JSON.stringify(data),...(signal?{signal}:{})});return r.json()}
 async function loadServerPosts(){
  const base=serverBase();if(!base)return;
@@ -1079,7 +1281,19 @@ async function loadServerPosts(){
    // signed out, or while the server was asleep) must survive a server reply.
    const local=ttLoadPosts();const byId={};
    local.forEach(p=>{byId[p.id]=p;});
-   d.posts.forEach(sp=>{byId[sp.id]=Object.assign({},byId[sp.id]||{},sp);});
+   d.posts.forEach(sp=>{
+    // A post already sent to the server keeps its server id on the phone copy:
+    // merge the server copy into it and keep one card, not two.
+    const localKey=Object.keys(byId).find(k=>byId[k]&&byId[k].serverId===sp.id);
+    if(localKey){
+     const merged=Object.assign({},byId[localKey],sp);
+     if(byId[localKey].media)merged.media=byId[localKey].media;
+     if(byId[localKey].mediaKind)merged.mediaKind=byId[localKey].mediaKind;
+     merged.id=sp.id;delete byId[localKey];byId[sp.id]=merged;
+    }else{
+     byId[sp.id]=Object.assign({},byId[sp.id]||{},sp);
+    }
+   });
    const merged=Object.keys(byId).map(k=>byId[k]);
    merged.sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')));
    ttSavePosts(merged);ttRender();
@@ -1087,28 +1301,96 @@ async function loadServerPosts(){
  }catch(e){}
 }
 const acctCreateLocal=document.getElementById('acctCreateBtn').onclick;
-document.getElementById('acctCreateBtn').onclick=async()=>{if(serverBase()){const name=document.getElementById('acctName').value.trim();const handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;const d=await serverPost('/register',{name,handle,password:pw});if(d&&d.ok){const l=await serverPost('/login',{handle,password:pw});if(l&&l.ok){localStorage.setItem('seraphiym_token',l.token);setSession({name:l.name,handle:l.handle});loadServerPosts();return}}document.getElementById('accountStatus').textContent='Server account failed: '+((d&&d.error)||'check server address');return}return acctCreateLocal()};
+document.getElementById('acctCreateBtn').onclick=async()=>{
+ const statusEl=document.getElementById('accountStatus');
+ if(serverBase()){
+  const name=document.getElementById('acctName').value.trim();const handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;
+  let d=null;
+  try{d=await serverPostTimed('/register',{name,handle,password:pw},false,60000);}catch(e){d=null;}
+  if(d&&d.ok){
+   let l=null;
+   try{l=await serverPostTimed('/login',{handle,password:pw},false,60000);}catch(e){l=null;}
+   if(l&&l.ok){localStorage.setItem('seraphiym_token',l.token);setSession({name:l.name,handle:l.handle});loadServerPosts();return;}
+   statusEl.textContent='Account created on the server, but sign-in did not answer. Tap Sign in to try again.';return;
+  }
+  if(d&&d.error){statusEl.textContent='Server account failed: '+d.error;return;}
+  // Server did not answer at all — fall through to the device account.
+  await acctCreateLocal();
+  const a=currentAccount();
+  if(a)statusEl.textContent='Server did not answer — account created on this device only as '+a.handle+'. It will not cross to other phones until the server answers.';
+  return;
+ }
+ return acctCreateLocal();
+};
 const acctSignInLocal=document.getElementById('acctSignInBtn').onclick;
-document.getElementById('acctSignInBtn').onclick=async()=>{if(serverBase()){const handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;const l=await serverPost('/login',{handle,password:pw});if(l&&l.ok){localStorage.setItem('seraphiym_token',l.token);setSession({name:l.name,handle:l.handle});loadServerPosts();return}document.getElementById('accountStatus').textContent='Server sign-in failed.';return}return acctSignInLocal()};
+document.getElementById('acctSignInBtn').onclick=async()=>{
+ const statusEl=document.getElementById('accountStatus');
+ if(serverBase()){
+  const handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;
+  let l=null;
+  try{l=await serverPostTimed('/login',{handle,password:pw},false,60000);}catch(e){l=null;}
+  if(l&&l.ok){localStorage.setItem('seraphiym_token',l.token);setSession({name:l.name,handle:l.handle});loadServerPosts();return;}
+  if(l&&l.error){
+   // The server answered but does not know this account (it may have been made
+   // on this device while the server was asleep) — try the device account.
+   await acctSignInLocal();
+   const a=currentAccount();
+   if(a){statusEl.textContent='Server did not know this account — signed in on this device only as '+a.handle+'.';return;}
+   statusEl.textContent='Server sign-in failed: '+l.error;return;
+  }
+  // Server did not answer at all — fall through to the device account.
+  await acctSignInLocal();
+  const a=currentAccount();
+  if(a)statusEl.textContent='Server did not answer — signed in on this device only as '+a.handle+'.';
+  return;
+ }
+ return acctSignInLocal();
+};
 // Server send for a published post: one timed try, one retry, never throws.
 // A picture or video that only lives on this phone is never sent — the server
 // takes a web address (media_url) only, so the server copy is words only for now.
-function serverPostTimed(path,data,auth,timeoutMs){
+function serverCall(method,path,data,auth,timeoutMs){
  return new Promise(resolve=>{
   let done=false;
   let ctrl=null;
   try{ctrl=(typeof AbortController!=='undefined')?new AbortController():null;}catch(e){}
   const timer=setTimeout(()=>{if(!done){done=true;try{if(ctrl)ctrl.abort();}catch(e){}resolve(null);}},timeoutMs||60000);
-  serverPost(path,data,auth,ctrl?ctrl.signal:undefined).then(r=>{if(!done){done=true;clearTimeout(timer);resolve(r);}}).catch(()=>{if(!done){done=true;clearTimeout(timer);resolve(null);}});
+  const base=serverBase();if(!base){clearTimeout(timer);resolve(null);return;}
+  fetch(base+path,{method:method,headers:{'Content-Type':'application/json',...(auth&&localStorage.getItem('seraphiym_token')?{Authorization:'Bearer '+localStorage.getItem('seraphiym_token')}:{})},...(data?{body:JSON.stringify(data)}:{}),...(ctrl?{signal:ctrl.signal}:{})}).then(r=>r.json()).then(r=>{if(!done){done=true;clearTimeout(timer);resolve(r);}}).catch(()=>{if(!done){done=true;clearTimeout(timer);resolve(null);}});
  });
+}
+function serverPostTimed(path,data,auth,timeoutMs){return serverCall('POST',path,data,auth,timeoutMs);}
+// Background server call for likes, comments, follows, edits, deletes.
+// Never throws; resolves to the parsed reply, or null when signed out or the server is down.
+function serverEngage(method,path,data){
+ const token=localStorage.getItem('seraphiym_token');
+ if(!token||!serverBase())return Promise.resolve(null);
+ return serverCall(method,path,data,true,30000);
+}
+async function sendEditToServer(post){
+ if(!post||!post.serverId)return false;
+ const payload={title:post.title,text:post.text,tags:post.tags};
+ if(post.media&&typeof post.media==='string'&&/^https?:\/\//.test(post.media))payload.media_url=post.media;
+ const r=await serverEngage('PATCH','/posts/'+post.serverId,payload);
+ return !!(r&&r.ok);
+}
+async function sendDeleteToServer(post){
+ if(!post||!post.serverId)return false;
+ const r=await serverEngage('DELETE','/posts/'+post.serverId,null);
+ return !!(r&&r.ok);
 }
 async function sendPostToServer(post){
  const payload={title:post.title,text:post.text,tags:post.tags};
  if(post.media&&typeof post.media==='string'&&/^https?:\/\//.test(post.media))payload.media_url=post.media;
  let r=await serverPostTimed('/posts',payload,true,60000);
  if(!r){await new Promise(res=>setTimeout(res,10000));r=await serverPostTimed('/posts',payload,true,60000);}
- if(r&&r.ok){loadServerPosts();return true;}
- return false;
+ if(r&&r.ok){
+  // Remember which server post this is, so the next server sync merges the
+  // server copy into this one instead of showing it twice.
+  if(r.post&&r.post.id){const posts=ttLoadPosts();const mine=posts.find(x=>x.id===post.id);if(mine){mine.serverId=r.post.id;mine.server=true;ttSavePosts(posts);}}
+  loadServerPosts();return r;
+ }
+ return null;
 }
 loadServerPosts();
 
