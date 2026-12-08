@@ -92,9 +92,28 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 </style>
 </head>
 <body>
+<div id="loginGate" style="position:fixed;inset:0;z-index:1000;background:#070313;color:#fff;display:none;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">
+ <div style="width:min(430px,100%);background:#12082b;border:1px solid #4c3a9e;border-radius:22px;padding:24px;box-sizing:border-box">
+  <h1 style="margin:0 0 6px">My Music Seraphiym</h1>
+  <p style="color:#d8d2f2">Sign in to open the app. Your posts and comments on this phone stay saved.</p>
+  <label>Display name (new account)<input class="tt-input" id="gateName" type="text" placeholder="Man Born In The Mud"></label>
+  <label>Handle<input class="tt-input" id="gateHandle" type="text" placeholder="@man.born.in.the.mud" autocomplete="username"></label>
+  <label>Password<input class="tt-input" id="gatePass" type="password" placeholder="Password" autocomplete="current-password"></label>
+  <div class="tt-row" style="margin-top:10px"><button id="gateLoginBtn">Log in</button><button id="gateRegisterBtn">Create account</button></div>
+  <p id="gateStatus" style="min-height:22px;color:#fda4af"></p>
+  <hr style="border-color:#33206e">
+  <div style="display:grid;gap:9px">
+   <button class="tt-panel" data-oauth="google" style="margin:0">Continue with Google</button>
+   <button class="tt-panel" data-oauth="facebook" style="margin:0">Continue with Facebook</button>
+   <button class="tt-panel" data-oauth="tiktok" style="margin:0">Continue with TikTok</button>
+   <button class="tt-panel" id="gateSunoBtn" style="margin:0">Continue with Suno</button>
+  </div>
+  <p style="color:#a99bd8;font-size:13px">Google, Facebook, and TikTok sign-in turn on after their provider apps are set up on the server. Suno has no public sign-in for other apps.</p>
+ </div>
+</div>
 <div id="ttApp" aria-label="Seraphiym public feed">
   <div class="tt-top"><b>LIVE</b><button data-tt-mode="following">Following</button><button data-tt-mode="foryou" class="active">For You</button><button data-tt-mode="friends">Friends</button><button class="tt-search" id="ttSearchBtn">⌕</button><button id="ttMenuBtn">☰</button></div>
-  <div class="tt-menu" id="ttMenu"><b>Assets</b><button data-studio-tab="Vaults">Balance / Vaults</button><b>Personal tools</b><button data-tt-screen="inbox">Activity center</button><button data-studio-tab="Vaults">Offline videos</button><button data-studio-tab="Browser">Your QR code / Browser</button><b>Creation & business tools</b><button data-studio-tab="Bryar">Seraphiym Studio</button><button data-studio-tab="AI">Settings and privacy</button><button id="ttClose">Open full studio</button></div>
+  <div class="tt-menu" id="ttMenu"><b>Assets</b><button data-studio-tab="Vaults">Balance / Vaults</button><b>Personal tools</b><button data-tt-screen="inbox">Activity center</button><button data-studio-tab="Vaults">Offline videos</button><button data-studio-tab="Browser">Your QR code / Browser</button><b>Creation & business tools</b><button id="openFullStudioBtn">Seraphiym Studio 7.0</button><button data-studio-tab="AI">Settings and privacy</button><button id="ttClose">Open full studio</button></div>
   <section class="tt-screen active" id="tt-home"><div class="tt-stories" id="ttStories"></div><div class="tt-feed" id="ttFeed"></div></section>
   <section class="tt-screen" id="tt-friends"><div class="tt-stories" id="ttFriendStories"></div><div class="tt-feed" id="ttFriendFeed"></div></section>
   <section class="tt-screen" id="tt-create"><div class="tt-camera"><button id="ttAddSound">♪ Add sound</button><div class="tt-row"><button data-tt-create="15s">15s</button><button data-tt-create="60s">60s</button><button data-tt-create="10m">10m</button><button data-tt-create="PHOTO">PHOTO</button><button data-tt-create="TEXT">TEXT</button></div><button class="tt-shutter" id="ttShutter" aria-label="Create"></button><b>CAMERA · TRENDS · LIVE</b></div><div class="tt-panel"><h3>Add to Story</h3><div class="tt-row"><button data-studio-tab="Song">Text / Song</button><button data-studio-tab="Video">Drafts / Video</button><button id="ttPickPicture">Media</button><button data-studio-tab="Beat">Beat</button></div><input class="tt-input" id="ttPostTitle" placeholder="Post title"><textarea class="tt-input" id="ttPostText" placeholder="Write your testimony, song note, or study note"></textarea><input class="tt-input" id="ttPostFile" type="file" accept="image/*,video/*,audio/*"><div id="ttPostPreview"></div><button id="ttPublish">Publish to Seraphiym feed</button><p id="ttStatus"></p></div></section>
@@ -1026,7 +1045,7 @@ function bryarAct(cmd){
   if(c.includes('show my profile')){document.body.classList.add('tt-open');ttRender();ttScreen('profile');return 'Your profile is open.';}
   if(c.includes('show my inbox')){document.body.classList.add('tt-open');ttRender();ttScreen('inbox');return 'Your inbox is open.';}
   if(c.includes('show my friends')){document.body.classList.add('tt-open');ttRender();ttScreen('friends');return 'Friends is open.';}
-  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')){document.body.classList.remove('tt-open');showTab('Bryar');return 'The studio is open.';}
+  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')||c.includes('open seraphiym studio')){window.location.href='studio.html?v=54';return 'Seraphiym Studio is open.';}
   if(c.includes('publish my post')||c.includes('publish this post')||c.includes('publish the post')){bryarClick('ttPublish');return 'Published to the feed.';}
   if(c.includes('edit my latest post')||c.includes('edit the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';ttEditPost(p.id);return 'Editing your latest post: '+p.title+'.';}
   if(c.includes('delete my latest post')||c.includes('delete the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';if(typeof confirm==='function'&&!confirm('Delete "'+p.title+'"?'))return 'Left it alone.';ttDeletePost(p.id,true);return 'Deleted your latest post: '+p.title+'.';}
@@ -1457,18 +1476,83 @@ document.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>brOpen(b.dataset
 const ttPostsKey='seraphiym_public_posts_v1';
 function ttLoadPosts(){try{return JSON.parse(localStorage.getItem(ttPostsKey)||'[]')}catch(e){return[]}}
 function ttSavePosts(p){
- // A video's blob: address only works while the app is open, so never store one.
- // Images are stored as small data URLs and do persist.
+ // Picked media bytes live in IndexedDB (see mediaStore below); localStorage
+ // keeps only post words/metadata so photo/video/audio survive app restart.
  try{
-  const clean=p.map(x=>{if(x&&typeof x.media==='string'&&x.media.indexOf('blob:')===0){const c=Object.assign({},x);delete c.media;return c;}return x;});
+  const clean=p.map(x=>{
+   if(!x)return x;const c=Object.assign({},x);
+   if(typeof c.media==='string'&&(c.media.indexOf('blob:')===0||c.mediaStored))delete c.media;
+   return c;
+  });
   localStorage.setItem(ttPostsKey,JSON.stringify(clean));
  }catch(e){
   try{
-   // Storage full: keep the newest post whole, drop pictures from older posts, retry once.
-   const slim=p.map((x,i)=>{if(i===0)return x;if(x&&x.media){const c=Object.assign({},x);delete c.media;return c;}return x;});
+   const slim=p.map(x=>{if(x&&x.media){const c=Object.assign({},x);delete c.media;return c;}return x;});
    localStorage.setItem(ttPostsKey,JSON.stringify(slim));
   }catch(e2){}
  }
+}
+// IndexedDB store for picked post media (photo/video/audio blobs).
+const mediaDbName='seraphiym_media_v1';
+function mediaDb(){return new Promise((resolve,reject)=>{
+ if(!window.indexedDB)return reject(new Error('IndexedDB unavailable'));
+ const req=indexedDB.open(mediaDbName,1);
+ req.onupgradeneeded=()=>{req.result.createObjectStore('media');};
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+});}
+async function mediaPut(key,blob,kind,name){
+ const db=await mediaDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('media','readwrite');
+  tx.objectStore('media').put({blob,kind,name:name||'',type:blob.type||'',created:Date.now()},key);
+  tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error);
+ });
+}
+async function mediaGet(key){
+ const db=await mediaDb();
+ return new Promise((resolve,reject)=>{
+  const req=db.transaction('media','readonly').objectStore('media').get(key);
+  req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);
+ });
+}
+async function mediaDelete(key){
+ try{const db=await mediaDb();await new Promise((resolve,reject)=>{const tx=db.transaction('media','readwrite');tx.objectStore('media').delete(key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}catch(e){}
+}
+async function storePostMedia(post,media){
+ if(!post||!media)return false;
+ let blob=media.file||null;
+ if(!blob&&media.url&&media.url.indexOf('data:')===0){try{blob=await (await fetch(media.url)).blob();}catch(e){}}
+ if(!blob)return false;
+ const key=post.localMediaId||post.id;
+ await mediaPut(key,blob,media.kind,media.name||'');
+ post.localMediaId=key;post.mediaStored=true;post.mediaKind=media.kind;delete post.media;
+ ttLiveMedia[post.id]=URL.createObjectURL(blob);
+ return true;
+}
+let mediaHydrating=false;
+async function hydratePostMedia(){
+ if(mediaHydrating)return;mediaHydrating=true;
+ try{
+  const posts=ttLoadPosts();let changed=false;
+  for(const p of posts){
+   const key=p.localMediaId||p.id;
+   if(p.mediaStored&&!ttLiveMedia[p.id]){
+    try{const rec=await mediaGet(key);if(rec&&rec.blob){ttLiveMedia[p.id]=URL.createObjectURL(rec.blob);p.mediaKind=rec.kind||p.mediaKind;changed=true;}}catch(e){}
+   }else if(p.media&&typeof p.media==='string'&&p.media.indexOf('data:')===0&&!p.mediaStored){
+    // Migrate older data-URL media into IndexedDB so it stays.
+    try{if(await storePostMedia(p,{kind:p.mediaKind||'image',url:p.media}))changed=true;}catch(e){}
+   }
+  }
+  if(changed){ttSavePosts(posts);ttRender();}
+ }finally{mediaHydrating=false;}
+}
+function ttEscHtml(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function ttCommentText(c){return typeof c==='string'?c:(c&&c.text?c.text:'');}
+function ttCommentBy(c){return c&&typeof c==='object'&&c.by?c.by:'';}
+function ttCommentsHtml(post){
+ const list=(post.comments||[]).filter(c=>ttCommentText(c));
+ if(!list.length)return '';
+ return '<div class="tt-comments" style="margin-top:8px;display:grid;gap:6px">'+list.map(c=>'<p style="margin:0"><b>'+ttEscHtml(ttCommentBy(c)||'Comment')+'</b> '+ttEscHtml(ttCommentText(c))+'</p>').join('')+'</div>';
 }
 // Live video addresses, kept in memory only (a blob: address dies when the app restarts).
 const ttLiveMedia={};
@@ -1484,7 +1568,7 @@ function ttMediaHtml(post){
  if(kind==='video')return `<div class="tt-media"><video src="${ttEscAttr(url)}" controls playsinline preload="metadata"></video></div>`;
  return `<div class="tt-media"><img src="${ttEscAttr(url)}" alt=""></div>`;
 }
-function ttCard(post){return `<article class="tt-card">${ttMediaHtml(post)}<div class="tt-caption"><h3>${post.creator}</h3><p><b>${post.title}</b></p><p>${post.text}</p><p>${post.tags||''}</p><p>Bryar checked · love · wisdom · justice · power · ${post.views||0} views</p></div>${ttOwnPost(post)?`<div class="tt-row"><button data-tt-edit="${post.id}">✎ Edit</button><button data-tt-del="${post.id}">🗑 Delete</button></div>`:''}<div class="tt-rail"><button data-tt-follow="${post.creator}">+</button><span>Follow</span><button data-tt-like="${post.id}">♥</button><span>${post.likes||0}</span><button data-tt-comment="${post.id}">💬</button><span>${(post.comments||[]).length}</span><button data-tt-save="${post.id}">▣</button><span>Save</span><button data-tt-share="${post.id}">↗</button><span>Share</span><div class="tt-disc"></div></div></article>`}
+function ttCard(post){return `<article class="tt-card">${ttMediaHtml(post)}<div class="tt-caption"><h3>${post.creator}</h3><p><b>${post.title}</b></p><p>${post.text}</p><p>${post.tags||''}</p><p>Bryar checked · love · wisdom · justice · power · ${post.views||0} views</p>${ttCommentsHtml(post)}</div>${ttOwnPost(post)?`<div class="tt-row"><button data-tt-edit="${post.id}">✎ Edit</button><button data-tt-del="${post.id}">🗑 Delete</button></div>`:''}<div class="tt-rail"><button data-tt-follow="${post.creator}">+</button><span>Follow</span><button data-tt-like="${post.id}">♥</button><span>${post.likes||0}</span><button data-tt-comment="${post.id}">💬</button><span>${(post.comments||[]).length}</span><button data-tt-save="${post.id}">▣</button><span>Save</span><button data-tt-share="${post.id}">↗</button><span>Share</span><div class="tt-disc"></div></div></article>`}
 function ttFollowing(){try{return JSON.parse(localStorage.getItem('seraphiym_following_v1')||'[]');}catch(e){return[];}}
 function ttLikedIds(){try{return JSON.parse(localStorage.getItem('seraphiym_liked_v1')||'[]');}catch(e){return[];}}
 function ttDrafts(){
@@ -1523,6 +1607,7 @@ function ttInbox(msg){const inbox=JSON.parse(localStorage.getItem('seraphiym_inb
 function ttScreen(name){document.querySelectorAll('.tt-screen').forEach(x=>x.classList.toggle('active',x.id==='tt-'+name));document.querySelectorAll('[data-tt-screen]').forEach(b=>b.classList.toggle('active',b.dataset.ttScreen===name));document.getElementById('ttMenu').classList.remove('open')}
 document.getElementById('ttOpen').onclick=()=>{document.body.classList.add('tt-open');ttRender()};
 document.getElementById('ttClose').onclick=()=>document.body.classList.remove('tt-open');
+document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=54';};
 document.getElementById('ttMenuBtn').onclick=()=>document.getElementById('ttMenu').classList.toggle('open');
 document.getElementById('ttSearchBtn').onclick=()=>{
  const q=prompt('Search the feed for:');
@@ -1557,13 +1642,13 @@ function readPostMedia(file){
   if(file.type&&file.type.indexOf('video')===0){
    // Video plays from the file while the app is open. It cannot be stored on the
    // phone from this page, so it is kept in memory only and never sent to the server.
-   try{resolve({kind:'video',url:URL.createObjectURL(file),sessionOnly:true});}catch(e){resolve(null);}
+   try{resolve({kind:'video',url:URL.createObjectURL(file),file,name:file.name});}catch(e){resolve(null);}
    return;
   }
   if(file.type&&file.type.indexOf('audio')===0){
    // Audio plays from the file while the app is open, like video: kept in
    // memory only and never sent to the server.
-   try{resolve({kind:'audio',url:URL.createObjectURL(file),sessionOnly:true});}catch(e){resolve(null);}
+   try{resolve({kind:'audio',url:URL.createObjectURL(file),file,name:file.name});}catch(e){resolve(null);}
    return;
   }
   if(!file.type||file.type.indexOf('image')!==0)return resolve(null);
@@ -1591,7 +1676,7 @@ let ttPendingMedia=null;
 window.receivePickedMedia=function(dataUrl,kind,name){
  if(!dataUrl||typeof dataUrl!=='string')return;
  const k=(kind==='video'||kind==='audio')?kind:'image';
- ttPendingMedia={kind:k,url:dataUrl,name:name||'',sessionOnly:(k==='video'||k==='audio')};
+ ttPendingMedia={kind:k,url:dataUrl,name:name||''};
  const pv=document.getElementById('ttPostPreview');
  if(pv){
   if(k==='video'){pv.innerHTML='<video src="'+ttEscAttr(dataUrl)+'" controls playsinline preload="metadata" style="width:100%;border-radius:12px"></video>';}
@@ -1626,7 +1711,7 @@ function ttEditPost(id){
  document.getElementById('ttPublish').textContent='Save changes';
  document.getElementById('ttStatus').textContent='Editing "'+(p.title||'post')+'" — change it and tap Save changes.'+(p.media?' The photo stays unless you choose a new file.':'');
  const pv=document.getElementById('ttPostPreview');
- if(pv){const mh=ttMediaHtml(p);pv.innerHTML=mh||(p.mediaKind==='video'?'<p>Video plays in the feed. It does not stay after the app restarts — the words do.</p>':p.mediaKind==='audio'?'<p>Audio plays in the feed. It does not stay after the app restarts — the words do.</p>':'');}
+ if(pv){const mh=ttMediaHtml(p);pv.innerHTML=mh||(p.mediaKind?'<p>Saved media stays with this post on this phone.</p>':'');}
  ttScreen('create');
  return true;
 }
@@ -1634,7 +1719,7 @@ function ttCancelEdit(){ttEditingId=null;ttPendingMedia=null;document.getElement
 async function ttDeletePost(id,alreadyConfirmed){
  const posts=ttSeed();const p=posts.find(x=>x.id===id);if(!p)return false;
  if(!alreadyConfirmed&&typeof confirm==='function'&&!confirm('Delete this post?'))return false;
- ttSavePosts(posts.filter(x=>x.id!==id));ttRender();
+ ttSavePosts(posts.filter(x=>x.id!==id));if(p.localMediaId||p.mediaStored)mediaDelete(p.localMediaId||p.id);delete ttLiveMedia[id];ttRender();
  ttInbox('Deleted: '+p.title);
  if(p.serverId&&typeof sendDeleteToServer==='function'){
   const ok=await sendDeleteToServer(p);
@@ -1658,10 +1743,7 @@ async function publishPost(){
    const posts=ttSeed();const p=posts.find(x=>x.id===ttEditingId);
    if(!p){ttCancelEdit();statusEl.textContent='That post is gone — nothing to save.';return false;}
    p.title=title;p.text=text;
-   if(media){
-    if(media.sessionOnly){ttLiveMedia[p.id]=media.url;p.mediaKind=media.kind;delete p.media;}
-    else{p.media=media.url;p.mediaKind='image';}
-   }
+   if(media){try{await storePostMedia(p,media);}catch(e){p.media=media.url;p.mediaKind=media.kind;}}
    ttSavePosts(posts);ttRender();ttScreen('home');
    document.getElementById('ttPostTitle').value='';document.getElementById('ttPostText').value='';
    if(fileEl)fileEl.value='';
@@ -1676,10 +1758,7 @@ async function publishPost(){
   }
   const a=(typeof currentAccount==='function')?currentAccount():null;
   const post={id:'p'+Date.now(),creator:a?a.handle:'@man.born.in.the.mud',title,text,tags:'#Seraphiym #BibleStudy',likes:0,views:1,comments:[],saved:false,created:new Date().toISOString()};
-  if(media){
-   if(media.sessionOnly){ttLiveMedia[post.id]=media.url;post.mediaKind=media.kind;}
-   else{post.media=media.url;post.mediaKind='image';}
-  }
+  if(media){try{await storePostMedia(post,media);}catch(e){post.media=media.url;post.mediaKind=media.kind;}}
   const posts=ttSeed();posts.unshift(post);ttSavePosts(posts);
   ttInbox('You published: '+title);
   ttRender();ttScreen('home');
@@ -1688,7 +1767,7 @@ async function publishPost(){
   ttPendingMedia=null;
   const pv=document.getElementById('ttPostPreview');if(pv)pv.innerHTML='';
   let status='Published to the feed.';
-  if(media&&media.sessionOnly)status+=' Your '+media.kind+' plays now; it will not stay after the app restarts — the words will.';
+  if(media)status+=' Your '+media.kind+' is saved with the post on this phone and will stay after the app restarts.';
   status+=mediaNote;
   statusEl.textContent=status;
   // The server send runs in the background: the post is already saved and showing.
@@ -1698,7 +1777,7 @@ async function publishPost(){
    sendPostToServer(post).then(r=>{
     if(r){
      statusEl.textContent='Published to the feed and the server.';
-     if(media&&media.sessionOnly)ttInbox('Your picture, video, or audio stays on this phone — the server copy is words only for now.');
+     if(media)ttInbox('Your picture, video, or audio stays on this phone — the server copy is words only for now.');
     }else{
      statusEl.textContent=status+' The server did not answer — your post is saved on this phone and will go up next time the app opens.';
      ttInbox('Server did not answer. Your post is saved on this phone.');
@@ -1721,8 +1800,8 @@ document.getElementById('ttPostFile').onchange=e=>{
 // instead of leaving the editor for the Picture tab.
 document.getElementById('ttPickPicture').onclick=()=>{document.getElementById('ttPostFile').click();document.getElementById('ttStatus').textContent='Choose a photo, video, or audio file to attach.';};
 document.getElementById('ttPublish').onclick=()=>publishPost();
-document.getElementById('ttApp').addEventListener('click',e=>{const edit=e.target.closest('[data-tt-edit]'),del=e.target.closest('[data-tt-del]');if(edit){ttEditPost(edit.dataset.ttEdit);return;}if(del){ttDeletePost(del.dataset.ttDel);return;}const like=e.target.closest('[data-tt-like]'),save=e.target.closest('[data-tt-save]'),share=e.target.closest('[data-tt-share]'),comment=e.target.closest('[data-tt-comment]'),follow=e.target.closest('[data-tt-follow]');const posts=ttSeed();let changed=false;if(like){const p=posts.find(x=>x.id===like.dataset.ttLike);if(!p)return;p.likes=(p.likes||0)+1;const liked=ttLikedIds();if(!liked.includes(p.id)){liked.push(p.id);localStorage.setItem('seraphiym_liked_v1',JSON.stringify(liked));}ttInbox('Liked: '+p.title);changed=true;if(p.serverId&&typeof serverEngage==='function'){serverEngage('POST','/like',{id:p.serverId}).then(r=>{if(r&&r.ok&&typeof r.likes==='number'){const ps=ttLoadPosts();const m=ps.find(x=>x.id===p.id);if(m){m.likes=r.likes;ttSavePosts(ps);ttRender();}}});}}if(save){const p=posts.find(x=>x.id===save.dataset.ttSave);if(!p)return;p.saved=true;ttInbox('Saved: '+p.title);changed=true}if(comment){const p=posts.find(x=>x.id===comment.dataset.ttComment);if(!p)return;const c=prompt('Add a comment');if(c){p.comments=p.comments||[];p.comments.push(c);ttInbox('Comment on: '+p.title);changed=true;if(p.serverId&&typeof serverEngage==='function')serverEngage('POST','/comment',{id:p.serverId,text:c});}}if(follow){const h=follow.dataset.ttFollow;const f=ttFollowing();if(!f.includes(h)){f.push(h);localStorage.setItem('seraphiym_following_v1',JSON.stringify(f));}ttInbox('Following '+h);changed=true;if(typeof serverEngage==='function'){const a=(typeof currentAccount==='function')?currentAccount():null;if(!a||h!==a.handle)serverEngage('POST','/follow',{handle:h});}}if(share){const p=posts.find(x=>x.id===share.dataset.ttShare);if(!p)return;const txt=p.title+' — '+p.text+' from the man born in the mud';if(navigator.clipboard)navigator.clipboard.writeText(txt);ttInbox('Share copied: '+p.title);changed=true}if(changed){ttSavePosts(posts);ttRender()}});
-ttRender();document.body.classList.add('tt-open');ttScreen('home');
+document.getElementById('ttApp').addEventListener('click',e=>{const edit=e.target.closest('[data-tt-edit]'),del=e.target.closest('[data-tt-del]');if(edit){ttEditPost(edit.dataset.ttEdit);return;}if(del){ttDeletePost(del.dataset.ttDel);return;}const like=e.target.closest('[data-tt-like]'),save=e.target.closest('[data-tt-save]'),share=e.target.closest('[data-tt-share]'),comment=e.target.closest('[data-tt-comment]'),follow=e.target.closest('[data-tt-follow]');const posts=ttSeed();let changed=false;if(like){const p=posts.find(x=>x.id===like.dataset.ttLike);if(!p)return;p.likes=(p.likes||0)+1;const liked=ttLikedIds();if(!liked.includes(p.id)){liked.push(p.id);localStorage.setItem('seraphiym_liked_v1',JSON.stringify(liked));}ttInbox('Liked: '+p.title);changed=true;if(p.serverId&&typeof serverEngage==='function'){serverEngage('POST','/like',{id:p.serverId}).then(r=>{if(r&&r.ok&&typeof r.likes==='number'){const ps=ttLoadPosts();const m=ps.find(x=>x.id===p.id);if(m){m.likes=r.likes;ttSavePosts(ps);ttRender();}}});}}if(save){const p=posts.find(x=>x.id===save.dataset.ttSave);if(!p)return;p.saved=true;ttInbox('Saved: '+p.title);changed=true}if(comment){const p=posts.find(x=>x.id===comment.dataset.ttComment);if(!p)return;const c=prompt('Add a comment');if(c&&c.trim()){const a=(typeof currentAccount==='function')?currentAccount():null;const entry={by:a?a.handle:'@man.born.in.the.mud',text:c.trim(),pending:!!p.serverId};p.comments=p.comments||[];p.comments.push(entry);ttInbox('Comment on: '+p.title);changed=true;if(p.serverId&&typeof serverEngage==='function'){const pid=p.id,sid=p.serverId;serverEngage('POST','/comment',{id:sid,text:entry.text}).then(r=>{if(r&&r.ok){const ps=ttLoadPosts();const m=ps.find(x=>x.id===pid||x.serverId===sid);if(m){const e=(m.comments||[]).find(x=>x&&typeof x==='object'&&x.text===entry.text&&x.pending);if(e)delete e.pending;ttSavePosts(ps);ttRender();}}});}}}if(follow){const h=follow.dataset.ttFollow;const f=ttFollowing();if(!f.includes(h)){f.push(h);localStorage.setItem('seraphiym_following_v1',JSON.stringify(f));}ttInbox('Following '+h);changed=true;if(typeof serverEngage==='function'){const a=(typeof currentAccount==='function')?currentAccount():null;if(!a||h!==a.handle)serverEngage('POST','/follow',{handle:h});}}if(share){const p=posts.find(x=>x.id===share.dataset.ttShare);if(!p)return;const txt=p.title+' — '+p.text+' from the man born in the mud';if(navigator.clipboard)navigator.clipboard.writeText(txt);ttInbox('Share copied: '+p.title);changed=true}if(changed){ttSavePosts(posts);ttRender()}});
+ttRender();document.body.classList.add('tt-open');ttScreen('home');hydratePostMedia();
 </script>
 <script>
 // ===== Share tab + accounts (moved from <head>: a <script src> tag ignores inline code, so this block never ran) =====
@@ -1741,10 +1820,10 @@ function loadAccounts(){try{return JSON.parse(localStorage.getItem('seraphiym_ac
 function saveAccounts(a){localStorage.setItem('seraphiym_accounts_v1',JSON.stringify(a))}
 function currentAccount(){try{return JSON.parse(localStorage.getItem('seraphiym_session_v1')||'null')}catch(e){return null}}
 function setSession(a){if(a)localStorage.setItem('seraphiym_session_v1',JSON.stringify(a));else localStorage.removeItem('seraphiym_session_v1');renderAccount()}
-function renderAccount(){const a=currentAccount();document.getElementById('accountStatus').textContent=a?('Signed in as '+a.name+' ('+a.handle+'). Posts will use this handle.'):'Not signed in. Create an account or sign in.';const srv0=localStorage.getItem('seraphiym_account_server');document.getElementById('acctServer').value=srv0===null?'https://seraphiym-social.onrender.com':srv0}
+function renderAccount(){const a=currentAccount();if(typeof showLoginGate==='function')showLoginGate();document.getElementById('accountStatus').textContent=a?('Signed in as '+a.name+' ('+a.handle+'). Posts will use this handle.'):'Not signed in. Create an account or sign in.';const srv0=localStorage.getItem('seraphiym_account_server');document.getElementById('acctServer').value=srv0===null?'https://seraphiym-social.onrender.com':srv0}
 document.getElementById('acctCreateBtn').onclick=async()=>{const name=document.getElementById('acctName').value.trim();let handle=document.getElementById('acctHandle').value.trim();const pw=document.getElementById('acctPass').value;if(!name||!handle||pw.length<4){document.getElementById('accountStatus').textContent='Enter a name, handle, and a password of at least 4 characters.';return}if(!handle.startsWith('@'))handle='@'+handle;const accts=loadAccounts();if(accts.some(a=>a.handle===handle)){document.getElementById('accountStatus').textContent='That handle already exists on this device. Sign in instead.';return}const acct={name,handle,hash:await hashPass(pw),created:new Date().toISOString()};accts.push(acct);saveAccounts(accts);setSession({name,handle});ttInbox('Account created: '+handle);ttRender()};
 document.getElementById('acctSignInBtn').onclick=async()=>{let handle=document.getElementById('acctHandle').value.trim();if(handle&&!handle.startsWith('@'))handle='@'+handle;const pw=document.getElementById('acctPass').value;const acct=loadAccounts().find(a=>a.handle===handle);if(!acct||acct.hash!==await hashPass(pw)){document.getElementById('accountStatus').textContent='Sign-in failed. Check the handle and password.';return}setSession({name:acct.name,handle:acct.handle})};
-document.getElementById('acctSignOutBtn').onclick=()=>setSession(null);
+document.getElementById('acctSignOutBtn').onclick=()=>{localStorage.removeItem('seraphiym_token');setSession(null);if(typeof showLoginGate==='function')showLoginGate();};
 document.getElementById('acctSaveServerBtn').onclick=()=>{const u=document.getElementById('acctServer').value.trim();if(u&&!u.startsWith('https://')){document.getElementById('accountStatus').textContent='Use an HTTPS server address.';return}localStorage.setItem('seraphiym_account_server',u);document.getElementById('accountStatus').textContent=u?'Server address saved. Cross-phone accounts connect when the server is deployed.':'Server address cleared.'};
 document.getElementById('acctDeleteBtn').onclick=()=>{const a=currentAccount();if(!a)return;saveAccounts(loadAccounts().filter(x=>x.handle!==a.handle));setSession(null);document.getElementById('accountStatus').textContent='Device account deleted.'};
 // Publish lives in one place now (publishPost in the main script). The button
@@ -1767,18 +1846,26 @@ async function loadServerPosts(){
     // A post already sent to the server keeps its server id on the phone copy:
     // merge the server copy into it and keep one card, not two.
     const localKey=Object.keys(byId).find(k=>byId[k]&&byId[k].serverId===sp.id);
-    if(localKey){
-     const merged=Object.assign({},byId[localKey],sp);
-     if(byId[localKey].media)merged.media=byId[localKey].media;
-     if(byId[localKey].mediaKind)merged.mediaKind=byId[localKey].mediaKind;
-     merged.id=sp.id;delete byId[localKey];byId[sp.id]=merged;
-    }else{
-     byId[sp.id]=Object.assign({},byId[sp.id]||{},sp);
+    const localPost=localKey?byId[localKey]:(byId[sp.id]||null);
+    const merged=Object.assign({},localPost||{},sp);
+    if(localPost){
+     if(localPost.media)merged.media=localPost.media;
+     if(localPost.mediaKind)merged.mediaKind=localPost.mediaKind;
+     if(localPost.mediaStored)merged.mediaStored=true;
+     if(localPost.localMediaId)merged.localMediaId=localPost.localMediaId;
+     const seen=new Set();merged.comments=[];
+     [...(sp.comments||[]),...(localPost.comments||[])].forEach(c=>{
+      const key=(typeof c==='string'?'':(c.by||''))+'|'+(typeof c==='string'?c:(c.text||''))+'|'+(c&&c.parent_id||'');
+      if(!seen.has(key)){seen.add(key);merged.comments.push(c);}
+     });
     }
+    merged.serverId=sp.id;
+    if(localKey&&localKey!==sp.id)delete byId[localKey];
+    byId[sp.id]=merged;
    });
    const merged=Object.keys(byId).map(k=>byId[k]);
    merged.sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')));
-   ttSavePosts(merged);ttRender();
+   ttSavePosts(merged);ttRender();hydratePostMedia();retryPendingComments();
   }
  }catch(e){}
 }
@@ -1861,6 +1948,20 @@ async function sendDeleteToServer(post){
  const r=await serverEngage('DELETE','/posts/'+post.serverId,null);
  return !!(r&&r.ok);
 }
+async function retryPendingComments(){
+ if(!localStorage.getItem('seraphiym_token')||!serverBase())return;
+ const posts=ttLoadPosts();let changed=false;
+ for(const p of posts){
+  if(!p.serverId)continue;
+  for(const c of (p.comments||[])){
+   if(c&&typeof c==='object'&&c.pending&&c.text){
+    const r=await serverEngage('POST','/comment',{id:p.serverId,text:c.text});
+    if(r&&r.ok){delete c.pending;changed=true;}
+   }
+  }
+ }
+ if(changed){ttSavePosts(posts);ttRender();}
+}
 async function sendPostToServer(post){
  const payload={title:post.title,text:post.text,tags:post.tags};
  if(post.media&&typeof post.media==='string'&&/^https?:\/\//.test(post.media))payload.media_url=post.media;
@@ -1869,11 +1970,69 @@ async function sendPostToServer(post){
  if(r&&r.ok){
   // Remember which server post this is, so the next server sync merges the
   // server copy into this one instead of showing it twice.
-  if(r.post&&r.post.id){const posts=ttLoadPosts();const mine=posts.find(x=>x.id===post.id);if(mine){mine.serverId=r.post.id;mine.server=true;ttSavePosts(posts);}}
+  if(r.post&&r.post.id){const posts=ttLoadPosts();const mine=posts.find(x=>x.id===post.id);if(mine){mine.serverId=r.post.id;mine.server=true;(mine.comments||[]).forEach(c=>{if(c&&typeof c==='object'&&c.text)c.pending=true;});ttSavePosts(posts);}}
   loadServerPosts();return r;
  }
  return null;
 }
+
+// ===== Login gate: no app access until signed in on the server =====
+function gateSignedIn(){return !!(localStorage.getItem('seraphiym_token')&&currentAccount());}
+function showLoginGate(){
+ const g=document.getElementById('loginGate');if(!g)return;
+ g.style.display=gateSignedIn()?'none':'flex';
+}
+window.receiveOAuthSession=function(token,handle,name){
+ if(!token||!handle)return;
+ localStorage.setItem('seraphiym_token',token);
+ setSession({name:name||handle,handle});
+ showLoginGate();loadServerPosts();
+};
+(function(){
+ try{
+  const m=location.hash.match(/oauth=([^&]+)/);
+  if(m){const d=JSON.parse(decodeURIComponent(m[1]));history.replaceState(null,'',location.pathname+location.search);window.receiveOAuthSession(d.token,d.handle,d.name);}
+ }catch(e){}
+})();
+async function gateAuth(register){
+ const status=document.getElementById('gateStatus');
+ const name=document.getElementById('gateName').value.trim();
+ let handle=document.getElementById('gateHandle').value.trim();
+ const password=document.getElementById('gatePass').value;
+ if(handle&&!handle.startsWith('@'))handle='@'+handle;
+ if(!handle||password.length<4||(register&&!name)){status.textContent=register?'Enter a display name, handle, and a password of at least 4 characters.':'Enter your handle and password.';return;}
+ status.textContent=register?'Creating your account…':'Signing in…';
+ try{
+  if(register){
+   const r=await serverPostTimed('/register',{name,handle,password},false,60000);
+   if(!r){status.textContent='The server did not answer. Try again in a minute.';return;}
+   if(!r.ok){status.textContent='Account not created: '+(r.error||'try another handle.');return;}
+  }
+  const l=await serverPostTimed('/login',{handle,password},false,60000);
+  if(!l){status.textContent='The server did not answer. Try again in a minute.';return;}
+  if(!l.ok||!l.token){status.textContent='Wrong handle or password. Sign-in refused.';return;}
+  localStorage.setItem('seraphiym_token',l.token);
+  setSession({name:l.name,handle:l.handle});
+  status.textContent='';
+  showLoginGate();loadServerPosts();ttRender();hydratePostMedia();
+ }catch(e){status.textContent='Sign-in failed. Try again.';}
+}
+document.getElementById('gateLoginBtn').onclick=()=>gateAuth(false);
+document.getElementById('gateRegisterBtn').onclick=()=>gateAuth(true);
+document.querySelectorAll('[data-oauth]').forEach(b=>b.onclick=async()=>{
+ const provider=b.dataset.oauth;const status=document.getElementById('gateStatus');
+ const label=provider==='google'?'Google':provider==='facebook'?'Facebook':'TikTok';
+ try{
+  const r=await fetch(serverBase()+'/auth/providers');const d=await r.json();
+  if(!d[provider]){status.textContent=label+' sign-in is not set up yet on the server.';return;}
+  window.location.href=serverBase()+'/auth/'+provider+'/start';
+ }catch(e){status.textContent='The server did not answer. Try again in a minute.';}
+});
+document.getElementById('gateSunoBtn').onclick=()=>{
+ document.getElementById('gateStatus').textContent='Suno has no public sign-in for other apps, so it cannot log you in here. Use your Seraphiym password.';
+};
+showLoginGate();
+
 loadServerPosts();
 
 // ===== Public account sharing =====
