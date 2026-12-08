@@ -113,10 +113,10 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 </div>
 <div id="ttApp" aria-label="Seraphiym public feed">
   <div class="tt-top"><b>LIVE</b><button data-tt-mode="following">Following</button><button data-tt-mode="foryou" class="active">For You</button><button data-tt-mode="friends">Friends</button><button class="tt-search" id="ttSearchBtn">⌕</button><button id="ttMenuBtn">☰</button></div>
-  <div class="tt-menu" id="ttMenu"><b>Assets</b><button data-studio-tab="Vaults">Balance / Vaults</button><b>Personal tools</b><button data-tt-screen="inbox">Activity center</button><button data-studio-tab="Vaults">Offline videos</button><button data-studio-tab="Browser">Your QR code / Browser</button><b>Creation & business tools</b><button id="openFullStudioBtn">Seraphiym Studio 7.0</button><button data-studio-tab="AI">Settings and privacy</button><button id="ttClose">Open full studio</button></div>
+  <div class="tt-menu" id="ttMenu"><b>Assets</b><button data-studio-tab="Vaults">Balance / Vaults</button><b>Personal tools</b><button data-tt-screen="inbox">Activity center</button><button data-studio-tab="Vaults">Offline videos</button><button data-studio-tab="Browser">Your QR code / Browser</button><b>Creation & business tools</b><button id="openFullStudioBtn">Seraphiym Studio 7.0</button><button data-studio-tab="AI Tools">Settings and privacy</button><button id="ttClose">Open full studio</button></div>
   <section class="tt-screen active" id="tt-home"><div class="tt-stories" id="ttStories"></div><div class="tt-feed" id="ttFeed"></div></section>
   <section class="tt-screen" id="tt-friends"><div class="tt-stories" id="ttFriendStories"></div><div class="tt-feed" id="ttFriendFeed"></div></section>
-  <section class="tt-screen" id="tt-create"><div class="tt-camera"><button id="ttAddSound">♪ Add sound</button><div class="tt-row"><button data-tt-create="15s">15s</button><button data-tt-create="60s">60s</button><button data-tt-create="10m">10m</button><button data-tt-create="PHOTO">PHOTO</button><button data-tt-create="TEXT">TEXT</button></div><button class="tt-shutter" id="ttShutter" aria-label="Create"></button><b>CAMERA · TRENDS · LIVE</b></div><div class="tt-panel"><h3>Add to Story</h3><div class="tt-row"><button data-studio-tab="Song">Text / Song</button><button data-studio-tab="Video">Drafts / Video</button><button id="ttPickPicture">Media</button><button data-studio-tab="Instrumental">Instrumental</button></div><input class="tt-input" id="ttPostTitle" placeholder="Post title"><textarea class="tt-input" id="ttPostText" placeholder="Write your testimony, song note, or study note"></textarea><input class="tt-input" id="ttPostFile" type="file" accept="image/*,video/*,audio/*"><div id="ttPostPreview"></div><button id="ttPublish">Publish to Seraphiym feed</button><p id="ttStatus"></p></div></section>
+  <section class="tt-screen" id="tt-create"><div class="tt-camera"><button id="ttAddSound">♪ Add sound</button><div class="tt-row"><button data-tt-create="15s">15s</button><button data-tt-create="60s">60s</button><button data-tt-create="10m">10m</button><button data-tt-create="PHOTO">PHOTO</button><button data-tt-create="TEXT">TEXT</button></div><button class="tt-shutter" id="ttShutter" aria-label="Create"></button><b>CAMERA · TRENDS · LIVE</b></div><div class="tt-panel"><h3>Add to Story</h3><div class="tt-row"><button data-studio-tab="Song">Text / Song</button><button data-studio-tab="Video">Drafts / Video</button><button id="ttPickPicture">Media</button><button data-studio-tab="AI Tools">AI Tools</button></div><input class="tt-input" id="ttPostTitle" placeholder="Post title"><textarea class="tt-input" id="ttPostText" placeholder="Write your testimony, song note, or study note"></textarea><input class="tt-input" id="ttPostFile" type="file" accept="image/*,video/*,audio/*"><div id="ttPostPreview"></div><button id="ttPublish">Publish to Seraphiym feed</button><p id="ttStatus"></p></div></section>
   <section class="tt-screen" id="tt-inbox"><div class="tt-panel"><h3>Inbox</h3><p>Activity & new followers <span class="tt-badge" id="ttInboxBadge">0</span></p><div id="ttInboxList"></div></div></section>
   <section class="tt-screen" id="tt-profile"><div class="tt-panel"><h2>Man Born In The Mud</h2><p>@man.born.in.the.mud</p><p><b id="ttFollowingCount">0</b> Following · <b id="ttLikeCount">17</b> Likes</p><p>from the man born in the mud · songs & testimony · Praise Jah Productions</p><div class="tt-row"><button id="ttProfilePosts">Posts</button><button id="ttProfileDrafts">Drafts: <span id="ttDraftCount">0</span></button><button id="ttProfileSaved">Saved</button><button id="ttProfileLiked">Liked</button></div></div><div class="tt-grid" id="ttProfileGrid"></div></section>
   <nav class="tt-bottom"><button data-tt-screen="home" class="active">⌂<br>Home</button><button data-tt-screen="friends">♟<br>Friends</button><button data-tt-screen="create"><span class="tt-plus">+</span></button><button data-tt-screen="inbox">✉<br>Inbox</button><button data-tt-screen="profile">◉<br>Profile</button></nav>
@@ -145,48 +145,6 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <h3>Bryar's task list</h3>
 <div id="bryarTasks"></div>
 <div class="row"><input id="bryarTaskInput" type="text" placeholder="New task for Bryar"><button class="secondary" id="bryarTaskAdd">Add task</button></div>
-</section>
-<section class="panel">
-<h2>Instrumental Studio</h2>
-<p class="small">Suno-style instrumental creation: describe the sound, pick mood, instruments, tempo, key, and sections, then Create. This creates an arrangement on this phone with WebAudio instruments — it is not Suno AI itself. Copy the Suno sheet to generate the real Suno version.</p>
-<label>Title <input id="instTitle" type="text" placeholder="Instrumental title"></label>
-<label>Style prompt <textarea id="instStyle" rows="4">Southern Gothic hip-hop instrumental, slow dragging groove, dusty stripped-down underground production, banjo lead and harmonica over gritty minor-key slide guitar, heavy kick and deep bass, soft chorus harmony pads; solemn and triumphant gospel mood, sparse verses opening into a broad chorus and a fading outro. Instrumental only, no vocals.</textarea></label>
-<div class="row">
-<label>Style <select id="instStyleSelect"><option value="southern">Southern Groove</option><option value="porch">Porch Stomp</option><option value="gospel">Gospel Lift</option><option value="hiphop">Hip-hop groove</option></select></label>
-<label>Mood <select id="instMood"><option value="">As written</option><option value="sad">Sad</option><option value="joyful">Joyful</option><option value="solemn">Solemn</option><option value="triumphant">Triumphant</option><option value="calm">Calm</option><option value="driving">Driving</option></select></label>
-<label>Key <select id="instKey"><option value="0">A minor</option><option value="2">B minor</option><option value="3">C minor</option><option value="5">D minor</option><option value="7">E minor</option><option value="8">F minor</option><option value="10">G minor</option></select></label>
-</div>
-<div class="row" id="instInstruments">
-<label><input type="checkbox" data-inst="Kick" checked> Kick</label>
-<label><input type="checkbox" data-inst="Snare" checked> Snare</label>
-<label><input type="checkbox" data-inst="Hat" checked> Hat</label>
-<label><input type="checkbox" data-inst="Bass" checked> Bass</label>
-<label><input type="checkbox" data-inst="Banjo" checked> Banjo</label>
-<label><input type="checkbox" data-inst="Piano" checked> Piano</label>
-</div>
-<div class="row">
-<label>Tempo <span id="bpmVal">92</span> BPM <input id="bpm" type="range" min="60" max="160" value="92"></label>
-<label>Master <input id="master" type="range" min="0" max="100" value="80"></label>
-<label>Length <select id="instLength"><option value="short">Short</option><option value="standard" selected>Standard</option><option value="long">Long</option></select></label>
-</div>
-<div class="row" id="instSections">
-<label><input type="checkbox" data-section="Intro" checked> Intro</label>
-<label><input type="checkbox" data-section="Verse" checked> Verse</label>
-<label><input type="checkbox" data-section="Chorus" checked> Chorus</label>
-<label><input type="checkbox" data-section="Outro" checked> Outro</label>
-</div>
-<div class="row">
-<button id="instCreateBtn">Create instrumental</button>
-<button class="secondary" id="instPlayBtn">▶ Play instrumental</button>
-<button class="secondary" id="instStopBtn">Stop</button>
-</div>
-<div class="row">
-<button class="secondary" id="instSaveBtn">Save to My Songs</button>
-<button class="secondary" id="instExportBtn">⬇ Export WAV</button>
-<button class="secondary" id="instSunoBtn">Copy Suno sheet</button>
-</div>
-<p class="small" id="instStatus">No instrumental created yet. Tap Create instrumental.</p>
-<select id="preset" style="display:none"><option value="southern">Southern</option><option value="porch">Porch</option><option value="gospel">Gospel</option><option value="empty">Empty</option></select>
 </section>
 
 <section class="panel">
@@ -264,7 +222,9 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <label><input id="useInstrumental" type="checkbox"> Add my instrumental under the video</label>
 <label><input id="useMusicFile" type="checkbox"> Add music file under the video</label>
 <label><input id="useVoiceover" type="checkbox"> Add voiceover under the video</label>
+<label><input id="useVideoSound" type="checkbox" checked> Video sound on</label>
 </div>
+<p class="small">Play video plays only the video file's own sound unless you check an add-under box above. If a beat is already baked into a video file's own audio track it cannot be separated out — turn Video sound off to mute it.</p>
 <p class="small" id="videoStatus">No clips yet.</p>
 </section>
 
@@ -347,7 +307,7 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <p class="small">Some sites refuse to open inside other apps. If a page stays blank, that site is blocking the in-app window.</p>
 </section>
 <section class="panel">
-<h2>AI Help</h2>
+<h2>AI Tools</h2>
 <p class="small">Built-in helper works with no key. For a real AI, paste your own key below — it stays on this device only.</p>
 <label>Topic <input id="aiTopic" type="text" placeholder="What is your video or song about?"></label>
 <div class="row">
@@ -358,7 +318,48 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <label>AI key (optional) <input id="aiKey" type="password" placeholder="Paste your Gemini or OpenAI key"></label>
 <label>Model <input id="aiModel" type="text" value="gemini-2.5-flash"></label>
 <div class="row"><button id="aiAskBtn">Ask the AI</button></div>
-<pre class="out" id="aiOut">Your AI help will appear here.</pre>
+<pre class="out" id="aiOut">Your AI Tools results will appear here.</pre>
+
+<h3>Instrumental creation</h3>
+<p class="small">Suno-style instrumental creation: describe the sound, pick mood, instruments, tempo, key, and sections, then Create. This creates an arrangement on this phone with WebAudio instruments — it is not Suno AI itself. Copy the Suno sheet to generate the real Suno version.</p>
+<label>Title <input id="instTitle" type="text" placeholder="Instrumental title"></label>
+<label>Style prompt <textarea id="instStyle" rows="4">Southern Gothic hip-hop instrumental, slow dragging groove, dusty stripped-down underground production, banjo lead and harmonica over gritty minor-key slide guitar, heavy kick and deep bass, soft chorus harmony pads; solemn and triumphant gospel mood, sparse verses opening into a broad chorus and a fading outro. Instrumental only, no vocals.</textarea></label>
+<div class="row">
+<label>Style <select id="instStyleSelect"><option value="southern">Southern Groove</option><option value="porch">Porch Stomp</option><option value="gospel">Gospel Lift</option><option value="hiphop">Hip-hop groove</option></select></label>
+<label>Mood <select id="instMood"><option value="">As written</option><option value="sad">Sad</option><option value="joyful">Joyful</option><option value="solemn">Solemn</option><option value="triumphant">Triumphant</option><option value="calm">Calm</option><option value="driving">Driving</option></select></label>
+<label>Key <select id="instKey"><option value="0">A minor</option><option value="2">B minor</option><option value="3">C minor</option><option value="5">D minor</option><option value="7">E minor</option><option value="8">F minor</option><option value="10">G minor</option></select></label>
+</div>
+<div class="row" id="instInstruments">
+<label><input type="checkbox" data-inst="Kick" checked> Kick</label>
+<label><input type="checkbox" data-inst="Snare" checked> Snare</label>
+<label><input type="checkbox" data-inst="Hat" checked> Hat</label>
+<label><input type="checkbox" data-inst="Bass" checked> Bass</label>
+<label><input type="checkbox" data-inst="Banjo" checked> Banjo</label>
+<label><input type="checkbox" data-inst="Piano" checked> Piano</label>
+</div>
+<div class="row">
+<label>Tempo <span id="bpmVal">92</span> BPM <input id="bpm" type="range" min="60" max="160" value="92"></label>
+<label>Master <input id="master" type="range" min="0" max="100" value="80"></label>
+<label>Length <select id="instLength"><option value="short">Short</option><option value="standard" selected>Standard</option><option value="long">Long</option></select></label>
+</div>
+<div class="row" id="instSections">
+<label><input type="checkbox" data-section="Intro" checked> Intro</label>
+<label><input type="checkbox" data-section="Verse" checked> Verse</label>
+<label><input type="checkbox" data-section="Chorus" checked> Chorus</label>
+<label><input type="checkbox" data-section="Outro" checked> Outro</label>
+</div>
+<div class="row">
+<button id="instCreateBtn">Create instrumental</button>
+<button class="secondary" id="instPlayBtn">▶ Play instrumental</button>
+<button class="secondary" id="instStopBtn">Stop</button>
+</div>
+<div class="row">
+<button class="secondary" id="instSaveBtn">Save to My Songs</button>
+<button class="secondary" id="instExportBtn">⬇ Export WAV</button>
+<button class="secondary" id="instSunoBtn">Copy Suno sheet</button>
+</div>
+<p class="small" id="instStatus">No instrumental created yet. Tap Create instrumental.</p>
+<select id="preset" style="display:none"><option value="southern">Southern</option><option value="porch">Porch</option><option value="gospel">Gospel</option><option value="empty">Empty</option></select>
 </section>
 
 <section class="panel"><h2>Share</h2><p class="small">Share Seraphiym posts, your profile, or the app link. On Android this opens the real share sheet.</p><label>Share title <input id="shareTitle" type="text" value="My Music Seraphiym"></label><label>Share text <textarea id="shareText">Songs, testimony, and Bible study from the man born in the mud.</textarea></label><label>Share link <input id="shareUrl" type="url" value="https://theironrod5880-creator.github.io/My_Music_seraphiym/"></label><div class="row"><button id="shareNowBtn">Share now</button><button class="secondary" id="shareCopyBtn">Copy link</button><button class="secondary" id="shareProfileBtn">Share my profile</button><button class="secondary" id="shareLatestBtn">Share latest post</button></div>
@@ -376,6 +377,7 @@ let pattern={};
 let volumes={Kick:.9,Snare:.8,Hat:.55,Bass:.85,Banjo:.8,Piano:.75};
 let muted={};
 let ctx=null,masterGain=null,trackGains={},playing=false,currentStep=0,nextTime=0,timer=null,instKeyShift=0;
+let instMasterMutedForVideo=false;
 const chords=[
  {root:110.00,notes:[220,261.63,329.63],name:"Am"},
  {root:87.31,notes:[174.61,220,261.63],name:"F"},
@@ -395,7 +397,7 @@ function loadPreset(name){
 function ensureAudio(){
  if(ctx)return;
  ctx=new (window.AudioContext||window.webkitAudioContext)();
- masterGain=ctx.createGain();masterGain.gain.value=document.getElementById('master').value/100;masterGain.connect(ctx.destination);
+ masterGain=ctx.createGain();masterGain.gain.value=instMasterMutedForVideo?0:document.getElementById('master').value/100;if(!instMasterMutedForVideo)masterGain.connect(ctx.destination);
  tracks.forEach(t=>{const g=ctx.createGain();g.gain.value=volumes[t];g.connect(masterGain);trackGains[t]=g;});
 }
 function noiseBuffer(){const b=ctx.createBuffer(1,ctx.sampleRate*1,ctx.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;}
@@ -429,9 +431,27 @@ function scheduler(){
  }
 }
 function highlight(step){}
+function setInstrumentalMasterAudible(audible){
+ instMasterMutedForVideo=!audible;
+ if(!masterGain)return;
+ try{masterGain.disconnect();}catch(e){}
+ if(audible){masterGain.gain.value=document.getElementById('master').value/100;masterGain.connect(ctx.destination);if(typeof streamDest!=='undefined'&&streamDest)masterGain.connect(streamDest);}
+ else masterGain.gain.value=0;
+}
+function hardStopInstrumentalForVideo(){
+ // Hard guarantee: no demo/instrumental beat can sound during Play video
+ // unless the instrumental opt-in box was explicitly checked.
+ if(timer){clearInterval(timer);timer=null;}
+ playing=false;currentStep=0;
+ if(typeof bryarSongQueue!=='undefined')bryarSongQueue=[];
+ if(typeof bryarSongActive!=='undefined')bryarSongActive=false;
+ const pb=document.getElementById('instPlayBtn');if(pb)pb.textContent='▶ Play instrumental';
+ setInstrumentalMasterAudible(false);
+}
 function togglePlay(){
  ensureAudio();ctx.resume();
  if(playing){playing=false;clearInterval(timer);const pb=document.getElementById('instPlayBtn');if(pb)pb.textContent='▶ Play instrumental';highlight(-1);return;}
+ setInstrumentalMasterAudible(true);
  playing=true;currentStep=0;nextTime=ctx.currentTime+.06;timer=setInterval(scheduler,25);const pb=document.getElementById('instPlayBtn');if(pb)pb.textContent='⏸ Pause instrumental';
 }
 function drawGrid(){}
@@ -442,8 +462,8 @@ function noteButtons(elId,notes,fn){
 }
 document.getElementById('preset').onchange=e=>loadPreset(e.target.value);
 document.getElementById('bpm').oninput=e=>document.getElementById('bpmVal').textContent=e.target.value;
-document.getElementById('master').oninput=e=>{if(masterGain)masterGain.gain.value=e.target.value/100;};
-loadPreset('southern');
+document.getElementById('master').oninput=e=>{if(masterGain&&!instMasterMutedForVideo)masterGain.gain.value=e.target.value/100;};
+loadPreset('empty');document.getElementById('preset').value='empty';
 
 
 // ===== Instrumental Studio (Suno-style creation, on-device) =====
@@ -586,12 +606,12 @@ function drawFrame(src){
 function playClip(c){return new Promise(res=>{
  if(stopFlag)return res();
  if(c.kind==='photo'){const img=new Image();img.onload=()=>{const t0=performance.now();const dur=(c.end>0?c.end:4)*1000;const tick=()=>{if(stopFlag)return res();drawFrame(img);if(performance.now()-t0<dur)requestAnimationFrame(tick);else res();};tick();};img.src=c.url;return;}
- const v=document.createElement('video');currentVideoEl=v;v.src=c.url;v.muted=false;v.playsInline=true;ensureStreamAudio();try{const vs=ctx.createMediaElementSource(v);const vg=ctx.createGain();vg.gain.value=1;vs.connect(vg);vg.connect(ctx.destination);if(streamDest)vg.connect(streamDest);}catch(e){}v.onloadedmetadata=()=>{v.currentTime=c.start||0;const end=c.end>0?c.end:v.duration;v.play();const tick=()=>{if(stopFlag){v.pause();return res();}drawFrame(v);if(v.currentTime<end&&!v.ended)requestAnimationFrame(tick);else{v.pause();res();}};tick();};
+ const v=document.createElement('video');currentVideoEl=v;v.src=c.url;const videoSoundOn=document.getElementById('useVideoSound').checked;v.muted=!videoSoundOn;v.playsInline=true;ensureStreamAudio();try{const vs=ctx.createMediaElementSource(v);const vg=ctx.createGain();vg.gain.value=videoSoundOn?1:0;vs.connect(vg);vg.connect(ctx.destination);if(streamDest)vg.connect(streamDest);}catch(e){}v.onloadedmetadata=()=>{v.currentTime=c.start||0;const end=c.end>0?c.end:v.duration;v.play();const tick=()=>{if(stopFlag){v.pause();return res();}drawFrame(v);if(v.currentTime<end&&!v.ended)requestAnimationFrame(tick);else{v.pause();res();}};tick();};
  v.onerror=()=>res();
 });}
 function ensureStreamAudio(){
  ensureAudio();ctx.resume();
- if(!streamDest){streamDest=ctx.createMediaStreamDestination();masterGain.connect(streamDest);}
+ if(!streamDest){streamDest=ctx.createMediaStreamDestination();if(!instMasterMutedForVideo)masterGain.connect(streamDest);}
  if(musicURL&&!musicSrc){musicSrc=ctx.createMediaElementSource(musicEl);musicGain=ctx.createGain();musicSrc.connect(musicGain);musicGain.connect(ctx.destination);musicGain.connect(streamDest);}
  if(voiceURL&&!voiceSrc){voiceSrc=ctx.createMediaElementSource(voiceEl);voiceGain=ctx.createGain();voiceSrc.connect(voiceGain);voiceGain.connect(ctx.destination);voiceGain.connect(streamDest);}
  if(musicGain)musicGain.gain.value=document.getElementById('musicVol').value/100;
@@ -600,17 +620,21 @@ function ensureStreamAudio(){
 async function runVideo(exporting){
  if(!clips.length){vstatus('Add at least one clip or photo first.');return;}
  if(playingVideo)return;playingVideo=true;stopFlag=false;
+ const wantInst=document.getElementById('useInstrumental').checked;
+ const wantMusic=document.getElementById('useMusicFile').checked;
+ const wantVoice=document.getElementById('useVoiceover').checked;
+ if(!wantInst)hardStopInstrumentalForVideo();else setInstrumentalMasterAudible(true);
+ if(!wantMusic)musicEl.pause();
+ if(!wantVoice)voiceEl.pause();
  ensureStreamAudio();
+ if(musicGain)musicGain.gain.value=wantMusic?document.getElementById('musicVol').value/100:0;
+ if(voiceGain)voiceGain.gain.value=wantVoice?document.getElementById('voiceVol').value/100:0;
  let recorder=null,chunks=[];
  if(exporting){
   const stream=new MediaStream([...stage.captureStream(30).getVideoTracks(),...streamDest.stream.getAudioTracks()]);
   recorder=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm'});
   recorder.ondataavailable=e=>chunks.push(e.data);recorder.start(500);vstatus('Exporting… keep this screen open.');
  } else vstatus('Playing…');
- const wantInst=document.getElementById('useInstrumental').checked;
- const wantMusic=document.getElementById('useMusicFile').checked;
- const wantVoice=document.getElementById('useVoiceover').checked;
- if(!wantInst&&playing)stopInstrumental();
  if(wantMusic&&musicURL){musicEl.currentTime=0;musicEl.play();}
  if(wantVoice&&voiceURL){voiceEl.currentTime=0;voiceEl.play();}
  if(wantInst)startInstrumental();
@@ -623,7 +647,7 @@ async function runVideo(exporting){
 }
 document.getElementById('playVideoBtn').onclick=()=>runVideo(false);
 document.getElementById('exportBtn').onclick=()=>runVideo(true);
-document.getElementById('stopVideoBtn').onclick=()=>{stopFlag=true;if(currentVideoEl)currentVideoEl.pause();musicEl.pause();voiceEl.pause();if(playing)stopInstrumental();vstatus('Stopped.');};
+document.getElementById('stopVideoBtn').onclick=()=>{stopFlag=true;if(currentVideoEl)currentVideoEl.pause();musicEl.pause();voiceEl.pause();hardStopInstrumentalForVideo();vstatus('Stopped.');};
 document.getElementById('musicFile').onchange=e=>{const f=e.target.files[0];if(f){musicURL=URL.createObjectURL(f);musicEl.src=musicURL;vstatus('Music added: '+f.name);}};
 document.getElementById('musicVol').oninput=()=>{if(musicGain)musicGain.gain.value=document.getElementById('musicVol').value/100;};
 document.getElementById('voiceVol').oninput=()=>{if(voiceGain)voiceGain.gain.value=document.getElementById('voiceVol').value/100;};
@@ -645,7 +669,7 @@ document.getElementById('recBtn').onclick=async()=>{
 };
 document.getElementById('playVoiceBtn').onclick=()=>{if(voiceURL){ensureStreamAudio();voiceEl.currentTime=0;voiceEl.play();}};
 document.getElementById('ttsBtn').onclick=()=>{const t=document.getElementById('ttsText').value.trim();if(t){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}};
-// ===== AI Help =====
+// ===== AI Tools =====
 const aiOut=document.getElementById('aiOut');
 function topic(){return document.getElementById('aiTopic').value.trim()||'my story';}
 document.getElementById('aiScriptBtn').onclick=()=>{aiOut.textContent=`VIDEO SCRIPT — ${topic()}\n\nOpening (0:00): "This is ${topic()}."\nScene 1: Show the strongest picture first. Say what it is and why it matters.\nScene 2: Tell the hard part plainly — what happened, in order.\nScene 3: Show the turning point. One clear sentence.\nClosing: End with the lesson and one line people will remember.\n\nTip: record the voiceover, add your music low under it, export.`;};
@@ -971,22 +995,22 @@ function bryarAct(cmd){
  const restAfter=function(p){return cmd.slice(cmd.toLowerCase().indexOf(p)+p.length).trim();};
  try{
   // help — the full list, grouped by tool
-  if(c.includes('what can you do')||c==='help'||c.includes('show commands')||c.includes('list commands')){return 'Here is everything I can run, in plain words.\nInstrumental: create an instrumental, create a southern / porch / gospel / hip-hop instrumental, play instrumental, stop instrumental, save instrumental, copy Suno sheet, tempo 120, turn the bass / banjo / piano up or down.\nMusic: make it sad / joyful / solemn / triumphant / calm / driving, tempo 80, slow down, speed up, add banjo / piano / bass / drums, take out the banjo, play a melody, build the full song, make a song about ..., save this song, stop the music.\nVocals: sing my song, sing the lyrics, sing it higher / lower / slower / faster, verify my voice, sing it in my voice, record my vocals over this instrumental, play the vocals with the instrumental, stop the vocals, make the Suno sheet for real sung vocals.\nSong: write lyrics, set the title to ..., set the lyrics to ..., create song, build style, choose a song file, choose a lyrics file, browse files, use file title, search songs for ..., search lyrics for ..., play my song, make a script, make song lines, make an edit plan, ask the AI ...\nVideo: play my video, export my video, stop the video, add clips, wide video, tall video, set the video title to ..., video brighter, video darker, add my instrumental under the video, music volume 60.\nPicture: load a picture, brighter, darker, crop square / tall / wide, black and white, turn the picture, flip the picture, warmer, cooler, more color, less color, more contrast, less contrast, put words on the picture ..., save picture.\nVoice: speak ..., record my voice, stop recording, hear my recording, voice volume 90.\nVaults and tasks: file ..., open vaults, safe harbor, task ..., show my tasks, note ..., notes.\nAEGIS: scan, show the ledger, show storage.\nBrowser: browse ..., open browser, go back, go forward, reload the page.\nShare: share this app, copy the app link, share my profile, share the latest post, share now, share on Facebook / TikTok / Instagram / YouTube / Messenger, open the 5880 page, open TikTok.\nAccounts: who am I signed in as, am I signed in, sign out, open accounts, save the server address.\nFeed: open the feed, open the studio, show my profile, show my inbox, show my friends, publish my post, like the first post, save the first post, edit my latest post, delete my latest post.\nTabs: open Instrumental, Song, Video, Picture, Documents, Voice, Vaults, AEGIS, Browser, AI, Share, Account.';}
-  if(c.includes('create an instrumental')||c.includes('create instrumental')||c.includes('make an instrumental')||c.includes('make instrumental')){bryarGo('Instrumental');const b=createInstrumental();startInstrumental();return 'Created and playing your instrumental — '+bryarMusicDescribe(b)+'. On-device, not Suno AI; say: copy Suno sheet for Suno.';}
-  if(c.includes('play instrumental')||c.includes('play the instrumental')){bryarGo('Instrumental');startInstrumental();return 'Playing your instrumental.';}
+  if(c.includes('what can you do')||c==='help'||c.includes('show commands')||c.includes('list commands')){return 'Here is everything I can run, in plain words.\nInstrumental: create an instrumental, create a southern / porch / gospel / hip-hop instrumental, play instrumental, stop instrumental, save instrumental, copy Suno sheet, tempo 120, turn the bass / banjo / piano up or down.\nMusic: make it sad / joyful / solemn / triumphant / calm / driving, tempo 80, slow down, speed up, add banjo / piano / bass / drums, take out the banjo, play a melody, build the full song, make a song about ..., save this song, stop the music.\nVocals: sing my song, sing the lyrics, sing it higher / lower / slower / faster, verify my voice, sing it in my voice, record my vocals over this instrumental, play the vocals with the instrumental, stop the vocals, make the Suno sheet for real sung vocals.\nSong: write lyrics, set the title to ..., set the lyrics to ..., create song, build style, choose a song file, choose a lyrics file, browse files, use file title, search songs for ..., search lyrics for ..., play my song, make a script, make song lines, make an edit plan, ask the AI ...\nVideo: play my video, export my video, stop the video, add clips, wide video, tall video, set the video title to ..., video brighter, video darker, add my instrumental under the video, music volume 60.\nPicture: load a picture, brighter, darker, crop square / tall / wide, black and white, turn the picture, flip the picture, warmer, cooler, more color, less color, more contrast, less contrast, put words on the picture ..., save picture.\nVoice: speak ..., record my voice, stop recording, hear my recording, voice volume 90.\nVaults and tasks: file ..., open vaults, safe harbor, task ..., show my tasks, note ..., notes.\nAEGIS: scan, show the ledger, show storage.\nBrowser: browse ..., open browser, go back, go forward, reload the page.\nShare: share this app, copy the app link, share my profile, share the latest post, share now, share on Facebook / TikTok / Instagram / YouTube / Messenger, open the 5880 page, open TikTok.\nAccounts: who am I signed in as, am I signed in, sign out, open accounts, save the server address.\nFeed: open the feed, open the studio, show my profile, show my inbox, show my friends, publish my post, like the first post, save the first post, edit my latest post, delete my latest post.\nTabs: open AI Tools, Song, Video, Picture, Documents, Voice, Vaults, AEGIS, Browser, Share, Account.';}
+  if(c.includes('create an instrumental')||c.includes('create instrumental')||c.includes('make an instrumental')||c.includes('make instrumental')){bryarGo('AI Tools');const b=createInstrumental();startInstrumental();return 'Created and playing your instrumental — '+bryarMusicDescribe(b)+'. On-device, not Suno AI; say: copy Suno sheet for Suno.';}
+  if(c.includes('play instrumental')||c.includes('play the instrumental')){bryarGo('AI Tools');startInstrumental();return 'Playing your instrumental.';}
   if(c.includes('stop instrumental')||c.includes('stop the instrumental')){stopInstrumental();return 'Instrumental stopped.';}
   if(c.includes('save instrumental')||c.includes('save the instrumental')){saveInstrumental();return 'Instrumental saved to My Songs.';}
   if(c.includes('copy suno sheet')){const sh=instrumentalSheet();if(navigator.clipboard)navigator.clipboard.writeText(sh);return 'Suno sheet copied — paste it into Suno for the real Suno generation.';}
   // music builder — plain words build real music
   if(c.includes('stop the music')||c.includes('stop music')){bryarSongQueue=[];bryarSongActive=false;bryarMelody=[];bryarStopVocals(true);if(playing)togglePlay();return 'Music stopped.';}
-  if(c.includes('clear the beat')||c.includes('clear beat')||c.includes('clear instrumental')){stopInstrumental();bryarGo('Instrumental');loadPreset('empty');return 'Instrumental cleared.';}
+  if(c.includes('clear the beat')||c.includes('clear beat')||c.includes('clear instrumental')){stopInstrumental();bryarGo('AI Tools');loadPreset('empty');return 'Instrumental cleared.';}
   const aboutSong=c.match(/make a song about (.+)/);
   if(aboutSong){
     const topic=aboutSong[1].trim();
     const built=bryarBuildFullSong(cmd, false);
     const title=topic.charAt(0).toUpperCase()+topic.slice(1);
     bryarSet('songTitle',title);
-    bryarGo('Instrumental');if(!playing)togglePlay();
+    bryarGo('AI Tools');if(!playing)togglePlay();
     const unk=bryarMusicUnknown(cmd);
     return 'Building "'+title+'" — '+bryarMusicDescribe(built)+', intro, verse, chorus, outro, playing now. '+(unk.length?('I do not know these sounds yet: '+unk.join(', ')+'. '):'')+'Your lyrics ride with it when you save it. Built on this phone — not a Suno render. Copy the Suno sheet for Suno.';
   }
@@ -998,7 +1022,7 @@ function bryarAct(cmd){
     const longSong=c.includes('long');
     const built=bryarBuildFullSong(cmd,longSong);
     const secs=bryarFullSongSeconds(built,built.bpm,longSong);
-    bryarGo('Instrumental');if(!playing)togglePlay();
+    bryarGo('AI Tools');if(!playing)togglePlay();
     const lyricsSet=(bryarEl('songLyrics').value||'').trim().length>0;
     return 'Building the full song — '+bryarMusicDescribe(built)+', intro, verse, chorus, outro, about '+secs+' seconds, playing now.'+(lyricsSet?' Your lyrics are set and will ride with it when you save it.':' No lyrics set yet — say: write lyrics.')+' Built on this phone — not a Suno render. Copy the Suno sheet for Suno.';
   }
@@ -1010,7 +1034,7 @@ function bryarAct(cmd){
     const built=bryarMusicBuild(cmd);
     bryarSongQueue=[];bryarSongActive=false;
     bryarMusicApply(built);
-    bryarGo('Instrumental');if(!playing)togglePlay();
+    bryarGo('AI Tools');if(!playing)togglePlay();
     const unk=bryarMusicUnknown(cmd);
     return 'The beat maker is gone — built you an instrumental instead: '+bryarMusicDescribe(built)+', and it is playing now.'+(unk.length?(' I do not know these sounds yet: '+unk.join(', ')+'.'):'')+' Built on this phone — not a Suno render. Copy the Suno sheet for Suno.';
   }
@@ -1019,34 +1043,34 @@ function bryarAct(cmd){
     const m=bryarMusicMoods[moodWord];
     const built=bryarMusicBuild(moodWord);
     bryarMusicApply(built);
-    bryarGo('Instrumental');if(!playing)togglePlay();
+    bryarGo('AI Tools');if(!playing)togglePlay();
     return 'Now it sounds '+moodWord+' — '+built.bpm+' BPM, '+(m.density<1?'sparser, piano and banjo forward.':'full and lifted.')+' Playing now.';
   }
   if(c.includes('slow down')||c.includes('speed up')){
     const dir=c.includes('slow down')?-10:10;
-    bryarGo('Instrumental');const b=bryarEl('bpm');const v=Math.max(60,Math.min(160,(+b.value||92)+dir));b.value=v;bryarEl('bpmVal').textContent=v;
+    bryarGo('AI Tools');const b=bryarEl('bpm');const v=Math.max(60,Math.min(160,(+b.value||92)+dir));b.value=v;bryarEl('bpmVal').textContent=v;
     return 'Tempo '+(dir<0?'down':'up')+' to '+v+' BPM.';
   }
   const tempoM=c.match(/tempo\s*(\d+)/);
-  if(tempoM){bryarGo('Instrumental');bryarEl('bpm').value=tempoM[1];bryarEl('bpmVal').textContent=tempoM[1];return 'Tempo set to '+tempoM[1]+' BPM.';}
+  if(tempoM){bryarGo('AI Tools');bryarEl('bpm').value=tempoM[1];bryarEl('bpmVal').textContent=tempoM[1];return 'Tempo set to '+tempoM[1]+' BPM.';}
   const addM=c.match(/add (the )?(kick|snare|hat|bass|banjo|piano|drums|drum)/);
   if(addM){
     const names=addM[2]==='drums'||addM[2]==='drum'?['Kick','Snare','Hat']:[''+addM[2].charAt(0).toUpperCase()+addM[2].slice(1)];
     const defaults={Kick:[0,8],Snare:[4,12],Hat:[0,2,4,6,8,10,12,14],Bass:[0,8],Banjo:[0,4,8,12],Piano:[0,8]};
     names.forEach(T=>{muted[T]=false;volumes[T]=Math.max(volumes[T]||0,0.85);if(trackGains[T])trackGains[T].gain.value=volumes[T];if(!pattern[T]||!pattern[T].some(Boolean)){if(!pattern[T])pattern[T]=Array(steps).fill(false);defaults[T].forEach(s=>pattern[T][s]=true);}});
-    drawGrid();bryarSyncMixer();bryarGo('Instrumental');if(!playing)togglePlay();
+    drawGrid();bryarSyncMixer();bryarGo('AI Tools');if(!playing)togglePlay();
     return names.join(' and ')+' is in — turned up and playing in the instrumental.';
   }
   const outM=c.match(/(^| )(take out|remove|no more|mute) (the )?(kick|snare|hat|bass|banjo|piano|drums|drum)/);
   if(outM&&!c.includes('unmute')){
     const names=(outM[4]==='drums'||outM[4]==='drum')?['Kick','Snare','Hat']:[''+outM[4].charAt(0).toUpperCase()+outM[4].slice(1)];
     names.forEach(T=>{muted[T]=true;});
-    bryarSyncMixer();bryarGo('Instrumental');
+    bryarSyncMixer();bryarGo('AI Tools');
     return names.join(' and ')+' is out.';
   }
   if(c.includes('play a melody')||c.includes('play melody')){
     bryarMelody=bryarMakeMelody(bryarLastMood);
-    bryarGo('Instrumental');if(!playing)togglePlay();
+    bryarGo('AI Tools');if(!playing)togglePlay();
     return 'Playing a melody over the instrumental — banjo and piano following the chords.';
   }
   if(c.includes('save this song')||c.includes('save the song')){
@@ -1069,13 +1093,13 @@ function bryarAct(cmd){
     if(!verifiedVoiceBuf){bryarLoadVerifiedVoice();return 'Your verified voice is loading from this phone — say: sing it in my voice again in a moment.';}
     bryarVocal={mode:'verified',notes:(bryarMelody&&bryarMelody.length)?bryarMelody:bryarMakeMelody(bryarLastMood)};
     bryarVocalMode='verified';
-    bryarGo('Instrumental');if(!playing)togglePlay();
+    bryarGo('AI Tools');if(!playing)togglePlay();
     return 'Singing in your verified voice — your own recording, reshaped note by note to the melody, over the instrumental. This is not a cloned voice.';
   }
   if(c.includes('sing my song')||c.includes('sing the lyrics')||c.includes('sing my lyrics')){
     const res=bryarSingDevice();
     if(!res)return 'No lyrics yet — say: write lyrics, or set the lyrics, then say: sing my song.';
-    bryarGo('Instrumental');if(!playing)togglePlay();
+    bryarGo('AI Tools');if(!playing)togglePlay();
     return 'Singing your lyrics with the device voice, word by word, pitched to the melody, over the instrumental — '+res.words+' words. This is the device voice, not a real singer. For a real sung voice, say: make the Suno sheet.';
   }
   if(c.includes('sing it higher')||c.includes('sing higher')){
@@ -1088,12 +1112,12 @@ function bryarAct(cmd){
   }
   if(c.includes('sing it slower')||c.includes('sing slower')){
     bryarVocalRate=0.8;
-    bryarGo('Instrumental');const b=bryarEl('bpm');const v=Math.max(60,(+b.value||92)-10);b.value=v;bryarEl('bpmVal').textContent=v;
+    bryarGo('AI Tools');const b=bryarEl('bpm');const v=Math.max(60,(+b.value||92)-10);b.value=v;bryarEl('bpmVal').textContent=v;
     return 'Singing slower now — '+v+' BPM, device voice slower.';
   }
   if(c.includes('sing it faster')||c.includes('sing faster')){
     bryarVocalRate=1.25;
-    bryarGo('Instrumental');const b=bryarEl('bpm');const v=Math.min(160,(+b.value||92)+10);b.value=v;bryarEl('bpmVal').textContent=v;
+    bryarGo('AI Tools');const b=bryarEl('bpm');const v=Math.min(160,(+b.value||92)+10);b.value=v;bryarEl('bpmVal').textContent=v;
     return 'Singing faster now — '+v+' BPM, device voice faster.';
   }
   if(c.includes('record my vocals')||c.includes('record vocals')){
@@ -1104,9 +1128,9 @@ function bryarAct(cmd){
     return 'Sing along with the instrumental — recording your voice now. Say: stop recording when done.';
   }
   if(c.includes('play the vocals with the instrumental')||c.includes('play vocals with the instrumental')){
-    if(bryarVocalMode==='recorded'&&voiceURL){bryarGo('Instrumental');if(!playing)togglePlay();ensureStreamAudio();voiceEl.currentTime=0;voiceEl.play();return 'Playing your recorded vocals with the instrumental.';}
-    if(bryarVocalMode==='verified'&&verifiedVoiceBuf){bryarVocal={mode:'verified',notes:(bryarMelody&&bryarMelody.length)?bryarMelody:bryarMakeMelody(bryarLastMood)};bryarGo('Instrumental');if(!playing)togglePlay();return 'Playing your verified voice with the instrumental.';}
-    if(bryarVocalMode==='device'){const res=bryarSingDevice();if(res){bryarGo('Instrumental');if(!playing)togglePlay();return 'Playing the device-voice chant with the instrumental.';}}
+    if(bryarVocalMode==='recorded'&&voiceURL){bryarGo('AI Tools');if(!playing)togglePlay();ensureStreamAudio();voiceEl.currentTime=0;voiceEl.play();return 'Playing your recorded vocals with the instrumental.';}
+    if(bryarVocalMode==='verified'&&verifiedVoiceBuf){bryarVocal={mode:'verified',notes:(bryarMelody&&bryarMelody.length)?bryarMelody:bryarMakeMelody(bryarLastMood)};bryarGo('AI Tools');if(!playing)togglePlay();return 'Playing your verified voice with the instrumental.';}
+    if(bryarVocalMode==='device'){const res=bryarSingDevice();if(res){bryarGo('AI Tools');if(!playing)togglePlay();return 'Playing the device-voice chant with the instrumental.';}}
     return 'No vocals yet — say: sing my song, or: verify my voice, or: record my vocals.';
   }
   if(c.includes('stop the vocals')||c.includes('stop vocals')){bryarStopVocals();return 'Vocals stopped.';}
@@ -1128,7 +1152,7 @@ function bryarAct(cmd){
   if(c.includes('show my profile')){document.body.classList.add('tt-open');ttRender();ttScreen('profile');return 'Your profile is open.';}
   if(c.includes('show my inbox')){document.body.classList.add('tt-open');ttRender();ttScreen('inbox');return 'Your inbox is open.';}
   if(c.includes('show my friends')){document.body.classList.add('tt-open');ttRender();ttScreen('friends');return 'Friends is open.';}
-  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')||c.includes('open seraphiym studio')){window.location.href='studio.html?v=55';return 'Seraphiym Studio is open.';}
+  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')||c.includes('open seraphiym studio')){window.location.href='studio.html?v=57';return 'Seraphiym Studio is open.';}
   if(c.includes('publish my post')||c.includes('publish this post')||c.includes('publish the post')){bryarClick('ttPublish');return 'Published to the feed.';}
   if(c.includes('edit my latest post')||c.includes('edit the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';ttEditPost(p.id);return 'Editing your latest post: '+p.title+'.';}
   if(c.includes('delete my latest post')||c.includes('delete the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';if(typeof confirm==='function'&&!confirm('Delete "'+p.title+'"?'))return 'Left it alone.';ttDeletePost(p.id,true);return 'Deleted your latest post: '+p.title+'.';}
@@ -1208,10 +1232,10 @@ function bryarAct(cmd){
   if(c.startsWith('words on picture ')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarSet('pText',restAfter('words on picture '));renderPic();return 'Words placed on the picture.';}
   // song
   if(c.includes('write lyrics')||c.includes('make lyrics')){bryarGo('Song');bryarClick('lyricsBtn');return 'Lyrics are in the Song Studio. Edit them, then say: create song.';}
-  if(c.includes('make a script')){bryarGo('AI');bryarClick('aiScriptBtn');return 'Your video script is in AI Help.';}
-  if(c.includes('make song lines')){bryarGo('AI');bryarClick('aiSongBtn');return 'Your song lines are in AI Help.';}
-  if(c.includes('make an edit plan')){bryarGo('AI');bryarClick('aiPlanBtn');return 'Your edit plan is in AI Help.';}
-  if(c.startsWith('ask the ai ')||c.startsWith('ask ai ')){const q=restAfter(c.startsWith('ask the ai ')?'ask the ai ':'ask ai ');if(q)bryarSet('aiTopic',q);bryarGo('AI');bryarClick('aiAskBtn');return 'Asking the AI.';}
+  if(c.includes('make a script')){bryarGo('AI Tools');bryarClick('aiScriptBtn');return 'Your video script is in AI Tools.';}
+  if(c.includes('make song lines')){bryarGo('AI Tools');bryarClick('aiSongBtn');return 'Your song lines are in AI Tools.';}
+  if(c.includes('make an edit plan')){bryarGo('AI Tools');bryarClick('aiPlanBtn');return 'Your edit plan is in AI Tools.';}
+  if(c.startsWith('ask the ai ')||c.startsWith('ask ai ')){const q=restAfter(c.startsWith('ask the ai ')?'ask the ai ':'ask ai ');if(q)bryarSet('aiTopic',q);bryarGo('AI Tools');bryarClick('aiAskBtn');return 'Asking the AI.';}
   if(c.includes('create song')||c.includes('make song')||c.includes('render song')){bryarGo('Song');bryarClick('renderSongBtn');return 'Creating your song from the instrumental, style, and lyrics.';}
   if(c.includes('build style')||c.includes('style')){bryarGo('Song');bryarClick('styleBtn');return 'Style built and tempo set.';}
   if(c.startsWith('set the title to ')){bryarGo('Song');bryarSet('songTitle',restAfter('set the title to '));return 'Song title set.';}
@@ -1230,15 +1254,15 @@ function bryarAct(cmd){
   if(c.includes('play my song')){const a=bryarEl('songPreview');if(a&&a.src){a.play();return 'Playing your song.';}return 'No song loaded yet. Say: choose a song file.';}
   // beat
   if(c.includes('stop the beat')||c.includes('stop beat')){stopInstrumental();return 'Instrumental stopped. The beat maker is gone.';}
-  if(c.includes('play the beat')||c.includes('play beat')){bryarGo('Instrumental');startInstrumental();return 'The beat maker is gone — playing your instrumental instead.';}
-  if(c.includes('beat faster')||c.includes('instrumental faster')){bryarGo('Instrumental');const b=bryarEl('bpm');const v=Math.min(160,(+b.value||92)+10);b.value=v;bryarEl('bpmVal').textContent=v;return 'Tempo up to '+v+' BPM.';}
-  if(c.includes('beat slower')||c.includes('instrumental slower')){bryarGo('Instrumental');const b=bryarEl('bpm');const v=Math.max(60,(+b.value||92)-10);b.value=v;bryarEl('bpmVal').textContent=v;return 'Tempo down to '+v+' BPM.';}
-  const tempo=c.match(/tempo\s*(\d+)/);if(tempo){bryarGo('Instrumental');bryarEl('bpm').value=tempo[1];bryarEl('bpmVal').textContent=tempo[1];return 'Tempo set to '+tempo[1]+' BPM.';}
-  if(c.includes('preset')){const name=['southern','porch','gospel','empty'].find(n=>c.includes(n));if(name){bryarGo('Instrumental');loadPreset(name);bryarEl('preset').value=name;return 'Preset loaded: '+name+'.';}}
-  if(c.includes('clear the beat')||c.includes('clear beat')){bryarGo('Instrumental');loadPreset('empty');return 'Instrumental cleared.';}
-  if(c.includes('mute the ')||c.includes('unmute the ')){const un=c.includes('unmute');const t=['kick','snare','hat','bass','banjo','piano'].find(k=>c.includes(k));if(t){const T=t.charAt(0).toUpperCase()+t.slice(1);muted[T]=!un;bryarGo('Instrumental');return T+(un?' unmuted.':' muted.');}}
+  if(c.includes('play the beat')||c.includes('play beat')){bryarGo('AI Tools');startInstrumental();return 'The beat maker is gone — playing your instrumental instead.';}
+  if(c.includes('beat faster')||c.includes('instrumental faster')){bryarGo('AI Tools');const b=bryarEl('bpm');const v=Math.min(160,(+b.value||92)+10);b.value=v;bryarEl('bpmVal').textContent=v;return 'Tempo up to '+v+' BPM.';}
+  if(c.includes('beat slower')||c.includes('instrumental slower')){bryarGo('AI Tools');const b=bryarEl('bpm');const v=Math.max(60,(+b.value||92)-10);b.value=v;bryarEl('bpmVal').textContent=v;return 'Tempo down to '+v+' BPM.';}
+  const tempo=c.match(/tempo\s*(\d+)/);if(tempo){bryarGo('AI Tools');bryarEl('bpm').value=tempo[1];bryarEl('bpmVal').textContent=tempo[1];return 'Tempo set to '+tempo[1]+' BPM.';}
+  if(c.includes('preset')){const name=['southern','porch','gospel','empty'].find(n=>c.includes(n));if(name){bryarGo('AI Tools');loadPreset(name);bryarEl('preset').value=name;return 'Preset loaded: '+name+'.';}}
+  if(c.includes('clear the beat')||c.includes('clear beat')){bryarGo('AI Tools');loadPreset('empty');return 'Instrumental cleared.';}
+  if(c.includes('mute the ')||c.includes('unmute the ')){const un=c.includes('unmute');const t=['kick','snare','hat','bass','banjo','piano'].find(k=>c.includes(k));if(t){const T=t.charAt(0).toUpperCase()+t.slice(1);muted[T]=!un;bryarGo('AI Tools');return T+(un?' unmuted.':' muted.');}}
   const mix=bryarMix(c,(c.includes('up')||c.includes('louder')||c.includes('higher'))?1:((c.includes('down')||c.includes('quieter')||c.includes('lower'))?-1:0));
-  if(mix){bryarGo('Instrumental');return mix;}
+  if(mix){bryarGo('AI Tools');return mix;}
   if(c.startsWith('title ')){bryarGo('Video');bryarSet('titleText',cmd.slice(6).trim());return 'Video title set.';}
   // tabs
   const tab=tabDefs.find(([l])=>c.includes('open '+l.toLowerCase())||c.includes('go to '+l.toLowerCase()));
@@ -1252,7 +1276,7 @@ async function bryarReply(cmd){
  const acted=bryarAct(cmd);if(acted){bryarSay(acted);return;}
  const key=document.getElementById('aiKey').value.trim();
  if(key){try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:document.getElementById('aiModel').value.trim(),messages:[{role:'system',content:'You are Bryar, host of Seraphiym Studio. Help with instrumentals, video, voiceovers, scripts, and tasks. Plain words, brief.'},{role:'user',content:cmd}]})});const j=await r.json();bryarSay((j.choices&&j.choices[0]&&j.choices[0].message.content)||'I could not answer that.');return;}catch(e){}}
- bryarSay('I can work the studio for you. Try: create an instrumental, write lyrics, create song, play my video, open the feed, share this app — or say: what can you do? Add your AI key in AI Help and I can answer anything.');
+ bryarSay('I can work the studio for you. Try: create an instrumental, write lyrics, create song, play my video, open the feed, share this app — or say: what can you do? Add your AI key in AI Tools and I can answer anything.');
 }
 document.getElementById('bryarSend').onclick=()=>{const v=document.getElementById('bryarInput').value.trim();if(v){bryarReply(v);document.getElementById('bryarInput').value='';}};
 document.getElementById('bryarBeatBtn').onclick=()=>bryarReply('create an instrumental');
@@ -1432,7 +1456,7 @@ document.getElementById('tplSave').onclick=()=>{
 const previewWrap=document.getElementById('previewWrap');
 previewWrap.appendChild(stage);previewWrap.appendChild(picCanvas);
 document.getElementById('pinPic')?.remove();document.getElementById('pinStage')?.remove();
-const tabDefs=[['Bryar','Bryar — your host'],['Instrumental','Instrumental Studio'],['Song','Song Studio'],['Video','Video Studio'],['Picture','Picture Editor'],['Documents','Document Tools'],['Voice','Voiceover'],['Vaults','Archival Vaults'],['AEGIS','AEGIS'],['Browser','Internet Browser'],['AI','AI Help'],['Share','Share'],['Account','Accounts']];
+const tabDefs=[['Bryar','Bryar — your host'],['AI Tools','AI Tools'],['Song','Song Studio'],['Video','Video Studio'],['Picture','Picture Editor'],['Documents','Document Tools'],['Voice','Voiceover'],['Vaults','Archival Vaults'],['AEGIS','AEGIS'],['Browser','Internet Browser'],['Share','Share'],['Account','Accounts']];
 const sections=[...document.querySelectorAll('main section.panel')];
 function sectionFor(head){return sections.find(sec=>{const h=sec.querySelector('h2');return h&&h.textContent.trim()===head;});}
 const tabBar=document.getElementById('tabBar');
@@ -1692,7 +1716,7 @@ function ttInbox(msg){const inbox=JSON.parse(localStorage.getItem('seraphiym_inb
 function ttScreen(name){document.querySelectorAll('.tt-screen').forEach(x=>x.classList.toggle('active',x.id==='tt-'+name));document.querySelectorAll('[data-tt-screen]').forEach(b=>b.classList.toggle('active',b.dataset.ttScreen===name));document.getElementById('ttMenu').classList.remove('open')}
 document.getElementById('ttOpen').onclick=()=>{document.body.classList.add('tt-open');ttRender()};
 document.getElementById('ttClose').onclick=()=>document.body.classList.remove('tt-open');
-document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=55';};
+document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=57';};
 document.getElementById('ttMenuBtn').onclick=()=>document.getElementById('ttMenu').classList.toggle('open');
 document.getElementById('ttSearchBtn').onclick=()=>{
  const q=prompt('Search the feed for:');
