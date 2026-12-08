@@ -352,7 +352,19 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <label><input type="checkbox" data-inst="Bass" checked> Bass</label>
 <label><input type="checkbox" data-inst="Banjo" checked> Banjo</label>
 <label><input type="checkbox" data-inst="Piano" checked> Piano</label>
+<label><input type="checkbox" data-inst="ElectricGuitar" checked> Electric guitar</label>
+<label><input type="checkbox" data-inst="AcousticGuitar" checked> Acoustic guitar</label>
+<label><input type="checkbox" data-inst="BootStomp" checked> Boot stomp</label>
+<label><input type="checkbox" data-inst="Drums" checked> Drums</label>
+<label><input type="checkbox" data-inst="Saxophone" checked> Saxophone</label>
+<label><input type="checkbox" data-inst="Tuba" checked> Tuba</label>
+<label><input type="checkbox" data-inst="Fiddle" checked> Fiddle</label>
+<label><input type="checkbox" data-inst="Violin" checked> Violin</label>
+<label><input type="checkbox" data-inst="Flute" checked> Flute</label>
+<label><input type="checkbox" data-inst="Harmonica" checked> Harmonica</label>
+<label><input type="checkbox" data-inst="SlideGuitar" checked> Slide guitar</label>
 </div>
+<p class="small">Bryar has full access to this music maker: tell him to add or remove any instrument, set style, mood, tempo, key, length, or sections, then create, play, stop, save, export WAV, or copy the Suno sheet.</p>
 <div class="row">
 <label>Tempo <span id="bpmVal">92</span> BPM <input id="bpm" type="range" min="60" max="160" value="92"></label>
 <label>Master <input id="master" type="range" min="0" max="100" value="80"></label>
@@ -387,10 +399,12 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <label>Seraphiym server address (HTTPS, for real cross-phone accounts) <input id="acctServer" type="url" placeholder="https://your-server.example"></label><div class="row"><button class="secondary" id="acctSaveServerBtn">Save server address</button><button class="secondary" id="acctDeleteBtn">Delete this device account</button></div></section>
 </main>
 <script>
-const tracks=["Kick","Snare","Hat","Bass","Banjo","Piano"];
+const tracks=["Kick","Snare","Hat","Bass","Banjo","Piano","ElectricGuitar","AcousticGuitar","BootStomp","Drums","Saxophone","Tuba","Fiddle","Violin","Flute","Harmonica","SlideGuitar"];
+const instLabels={Kick:'Kick',Snare:'Snare',Hat:'Hat',Bass:'Bass',Banjo:'Banjo',Piano:'Piano',ElectricGuitar:'Electric guitar',AcousticGuitar:'Acoustic guitar',BootStomp:'Boot stomp',Drums:'Drums',Saxophone:'Saxophone',Tuba:'Tuba',Fiddle:'Fiddle',Violin:'Violin',Flute:'Flute',Harmonica:'Harmonica',SlideGuitar:'Slide guitar'};
+const instDefaults={Kick:[0,8],Snare:[4,12],Hat:[0,2,4,6,8,10,12,14],Bass:[0,8],Banjo:[0,4,8,12],Piano:[0,8],ElectricGuitar:[0,6,8,14],AcousticGuitar:[0,4,8,12],BootStomp:[0,8],Drums:[0,4,8,12],Saxophone:[4,12],Tuba:[0,8],Fiddle:[2,6,10,14],Violin:[0,8],Flute:[6,14],Harmonica:[4,12],SlideGuitar:[6,14]};
 const steps=16;
 let pattern={};
-let volumes={Kick:.9,Snare:.8,Hat:.55,Bass:.85,Banjo:.8,Piano:.75};
+let volumes={Kick:.9,Snare:.8,Hat:.55,Bass:.85,Banjo:.8,Piano:.75,ElectricGuitar:.55,AcousticGuitar:.6,BootStomp:.9,Drums:.8,Saxophone:.55,Tuba:.7,Fiddle:.5,Violin:.45,Flute:.45,Harmonica:.5,SlideGuitar:.55};
 let muted={};
 let ctx=null,masterGain=null,trackGains={},playing=false,currentStep=0,nextTime=0,timer=null,instKeyShift=0;
 let instMasterMutedForVideo=false;
@@ -407,7 +421,7 @@ const presets={
  empty:{Kick:[],Snare:[],Hat:[],Bass:[],Banjo:[],Piano:[]}
 };
 function loadPreset(name){
- pattern={};tracks.forEach(t=>{pattern[t]=Array(steps).fill(false);(presets[name][t]||[]).forEach(s=>pattern[t][s]=true);});
+ pattern={};tracks.forEach(t=>{pattern[t]=Array(steps).fill(false);((presets[name][t]||(name==='empty'?[]:instDefaults[t]))||[]).forEach(s=>pattern[t][s]=true);});
  drawGrid();
 }
 function ensureAudio(){
@@ -424,6 +438,21 @@ function playHat(t){if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.create
 function playBass(freq,t){const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=freq;f.type='lowpass';f.frequency.value=500;g.gain.setValueAtTime(.8,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(f);f.connect(g);g.connect(trackGains.Bass);o.start(t);o.stop(t+.34);}
 function playBanjo(freq,t){const o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=freq;o2.type='triangle';o2.frequency.value=freq*2;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);o2.connect(g);g.connect(trackGains.Banjo);o.start(t);o2.start(t);o.stop(t+.3);o2.stop(t+.3);}
 function playPiano(freq,t){[1,2,3].forEach((h,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=i?'sine':'triangle';o.frequency.value=freq*h;g.gain.setValueAtTime(.55/(i+1),t);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);g.connect(trackGains.Piano);o.start(t);o.stop(t+.72);});}
+function playVoice(track,freq,t){
+ const dest=trackGains[track];if(!dest)return;
+ const cfg={ElectricGuitar:{type:'sawtooth',dur:.35,vol:.32,filter:1800},AcousticGuitar:{type:'triangle',dur:.45,vol:.4,filter:2600},Saxophone:{type:'sawtooth',dur:.55,vol:.28,filter:1200,vib:5},Tuba:{type:'sine',dur:.6,vol:.65,filter:400},Fiddle:{type:'sawtooth',dur:.4,vol:.22,filter:3000,vib:6},Violin:{type:'triangle',dur:.7,vol:.3,filter:2400,vib:5},Flute:{type:'sine',dur:.6,vol:.35,filter:3200,vib:4},Harmonica:{type:'square',dur:.5,vol:.18,filter:1600,vib:5},SlideGuitar:{type:'triangle',dur:.65,vol:.35,filter:1800,slide:true}}[track];
+ if(!cfg)return;
+ const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+ o.type=cfg.type;o.frequency.setValueAtTime(cfg.slide?freq*0.94:freq,t);
+ if(cfg.slide)o.frequency.exponentialRampToValueAtTime(freq,t+.18);
+ f.type='lowpass';f.frequency.value=cfg.filter;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(cfg.vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+cfg.dur);
+ if(cfg.vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=cfg.vib;lg.gain.value=freq*.006;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+cfg.dur);}
+ if(track==='ElectricGuitar'){const ws=ctx.createWaveShaper();ws.curve=new Float32Array([-1,-.4,0,.4,1]);o.connect(ws);ws.connect(f);}else o.connect(f);
+ f.connect(g);g.connect(dest);o.start(t);o.stop(t+cfg.dur+.05);
+}
+function playBootStomp(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(42,t+.1);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(trackGains.BootStomp);o.start(t);o.stop(t+.2);if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.createBufferSource();n.buffer=cachedNoise;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const ng=ctx.createGain();ng.gain.setValueAtTime(.5,t);ng.gain.exponentialRampToValueAtTime(.001,t+.08);n.connect(f);f.connect(ng);ng.connect(trackGains.BootStomp);n.start(t);n.stop(t+.1);}
+function playDrums(step,t){if(step%4===0){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(48,t+.1);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(trackGains.Drums);o.start(t);o.stop(t+.22);}else{if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.createBufferSource();n.buffer=cachedNoise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=1800;const g=ctx.createGain();g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);n.connect(f);f.connect(g);g.connect(trackGains.Drums);n.start(t);n.stop(t+.15);}}
 function scheduleStep(step,t){
  const baseChord=chords[Math.floor(step/4)%4];const kf=Math.pow(2,(instKeyShift||0)/12);const chord={root:baseChord.root*kf,notes:baseChord.notes.map(n=>n*kf)};
  if(pattern.Kick[step]&&!muted.Kick)playKick(t);
@@ -432,6 +461,17 @@ function scheduleStep(step,t){
  if(pattern.Bass[step]&&!muted.Bass)playBass(chord.root,t);
  if(pattern.Banjo[step]&&!muted.Banjo)playBanjo(chord.notes[step%3]*2,t);
  if(pattern.Piano[step]&&!muted.Piano)chord.notes.forEach(n=>playPiano(n,t));
+ if(pattern.ElectricGuitar[step]&&!muted.ElectricGuitar)playVoice('ElectricGuitar',chord.notes[step%3],t);
+ if(pattern.AcousticGuitar[step]&&!muted.AcousticGuitar)chord.notes.forEach(n=>playVoice('AcousticGuitar',n,t));
+ if(pattern.BootStomp[step]&&!muted.BootStomp)playBootStomp(t);
+ if(pattern.Drums[step]&&!muted.Drums)playDrums(step,t);
+ if(pattern.Saxophone[step]&&!muted.Saxophone)playVoice('Saxophone',chord.notes[(step+1)%3]*2,t);
+ if(pattern.Tuba[step]&&!muted.Tuba)playVoice('Tuba',chord.root/2,t);
+ if(pattern.Fiddle[step]&&!muted.Fiddle)playVoice('Fiddle',chord.notes[step%3]*2,t);
+ if(pattern.Violin[step]&&!muted.Violin)playVoice('Violin',chord.notes[(step+2)%3]*2,t);
+ if(pattern.Flute[step]&&!muted.Flute)playVoice('Flute',chord.notes[step%3]*4,t);
+ if(pattern.Harmonica[step]&&!muted.Harmonica)playVoice('Harmonica',chord.notes[(step+1)%3]*2,t);
+ if(pattern.SlideGuitar[step]&&!muted.SlideGuitar)playVoice('SlideGuitar',chord.notes[step%3]*2,t);
  if(bryarMelody&&bryarMelody.length)bryarMelody.forEach(m=>{if(m.step===step){if(m.inst==='banjo'&&!muted.Banjo)playBanjo(m.freq,t);else if(m.inst==='piano'&&!muted.Piano)playPiano(m.freq,t);}});
  if(bryarVocal&&bryarVocal.mode==='verified'&&bryarVocal.notes.length)bryarVocal.notes.forEach(n=>{if(n.step===step)bryarPlayVocalSlice(n.freq,t);});
 }
@@ -496,10 +536,10 @@ function createInstrumental(){
  document.querySelectorAll('#instInstruments input[data-inst]').forEach(cb=>{muted[cb.dataset.inst]=!cb.checked;});
  const secs=instSectionsChosen();const len=document.getElementById('instLength').value;
  const vb=len==='long'?4:len==='short'?1:2, cb2=len==='long'?4:len==='short'?1:2;
- const all={Intro:{name:'Intro',pattern:{Kick:[0,8],Snare:[],Hat:[],Bass:[0,8],Banjo:[],Piano:[]},volumes:built.volumes,melody:[],bars:1},
+ const all={Intro:{name:'Intro',pattern:{Kick:[0,8],Snare:[],Hat:[],Bass:[0,8],Banjo:[],Piano:[],BootStomp:[0,8],Tuba:[0,8],AcousticGuitar:[0,8]},volumes:built.volumes,melody:[],bars:1},
   Verse:{name:'Verse',pattern:built.pattern,volumes:built.volumes,melody:[],bars:vb},
   Chorus:{name:'Chorus',pattern:built.pattern,volumes:built.volumes,melody:built.melody,bars:cb2},
-  Outro:{name:'Outro',pattern:{Kick:[],Snare:[],Hat:[],Bass:[],Banjo:[4,12],Piano:[0,8]},volumes:built.volumes,melody:[],bars:1}};
+  Outro:{name:'Outro',pattern:{Kick:[],Snare:[],Hat:[],Bass:[],Banjo:[4,12],Piano:[0,8],Flute:[4,12],Violin:[0,8],SlideGuitar:[12]},volumes:built.volumes,melody:[],bars:1}};
  bryarSongQueue=(secs.length?secs:['Verse','Chorus']).map(n=>all[n]);
  bryarSongActive=true;bryarLastBuild=built;
  bryarSongApply(bryarSongQueue[0]);
@@ -512,17 +552,18 @@ function createInstrumental(){
 }
 function startInstrumental(){if(!bryarLastBuild)createInstrumental();ensureAudio();ctx.resume();if(!playing)togglePlay();instStatus('Playing your instrumental.');}
 function stopInstrumental(){bryarSongQueue=[];bryarSongActive=false;bryarMelody=[];if(typeof bryarStopVocals==='function')bryarStopVocals(true);if(playing)togglePlay();instStatus('Instrumental stopped.');}
+function instChosen(){return [...document.querySelectorAll('#instInstruments input[data-inst]:checked')].map(x=>instLabels[x.dataset.inst]||x.dataset.inst);}
 function instrumentalSheet(){
  const title=document.getElementById('instTitle').value.trim()||'Untitled instrumental';
  const style=document.getElementById('instStyle').value.trim();
  const secs=instSectionsChosen().join(', ')||'Verse, Chorus';
  const key=document.getElementById('instKey').selectedOptions[0].textContent;
- return 'Title: '+title+'\nStyle: '+style+'\nTempo: '+(document.getElementById('bpm').value||92)+' BPM\nKey: '+key+'\nSections: '+secs+'\nInstrumental only, no vocals.\n[Intro]\n[Verse]\n[Chorus]\n[Outro]';
+ return 'Title: '+title+'\nStyle: '+style+'\nInstruments: '+instChosen().join(', ')+'\nTempo: '+(document.getElementById('bpm').value||92)+' BPM\nKey: '+key+'\nSections: '+secs+'\nInstrumental only, no vocals.\n[Intro]\n[Verse]\n[Chorus]\n[Outro]';
 }
 function saveInstrumental(){
  if(!bryarLastBuild)createInstrumental();
  const title=document.getElementById('instTitle').value.trim()||'Untitled instrumental';
- const entry={title,style:document.getElementById('instStyle').value.trim(),lyrics:'[Instrumental]',len:30,vocal:'none',instrumental:true,created:new Date().toISOString()};
+ const entry={title,style:document.getElementById('instStyle').value.trim(),instruments:instChosen(),lyrics:'[Instrumental]',len:30,vocal:'none',instrumental:true,created:new Date().toISOString()};
  try{mySongs.unshift(entry);mySongs=mySongs.slice(0,20);localStorage.setItem('seraphiym_songs_v1',JSON.stringify(mySongs));drawSongList();}catch(e){}
  instStatus('Saved to My Songs: "'+title+'".');
  return entry;
@@ -552,6 +593,17 @@ async function exportInstrumentalWav(){
    if(pat.Bass[step]&&!muted.Bass)osc('sawtooth',bc.root*kf,t,.32,.5,gains.Bass);
    if(pat.Banjo[step]&&!muted.Banjo)osc('square',bc.notes[step%3]*2*kf,t,.28,.3,gains.Banjo);
    if(pat.Piano[step]&&!muted.Piano)bc.notes.forEach(n=>osc('triangle',n*kf,t,.7,.3,gains.Piano));
+   if(pat.ElectricGuitar[step]&&!muted.ElectricGuitar)osc('sawtooth',bc.notes[step%3]*kf,t,.35,.22,gains.ElectricGuitar);
+   if(pat.AcousticGuitar[step]&&!muted.AcousticGuitar)bc.notes.forEach(n=>osc('triangle',n*kf,t,.45,.2,gains.AcousticGuitar));
+   if(pat.BootStomp[step]&&!muted.BootStomp){osc('sine',55*kf,t,.18,.8,gains.BootStomp);nz(t,300,.08,.3,gains.BootStomp);}
+   if(pat.Drums[step]&&!muted.Drums){if(step%4===0)osc('sine',60*kf,t,.2,.7,gains.Drums);else nz(t,1800,.13,.4,gains.Drums);}
+   if(pat.Saxophone[step]&&!muted.Saxophone)osc('sawtooth',bc.notes[(step+1)%3]*2*kf,t,.55,.18,gains.Saxophone);
+   if(pat.Tuba[step]&&!muted.Tuba)osc('sine',bc.root/2*kf,t,.6,.55,gains.Tuba);
+   if(pat.Fiddle[step]&&!muted.Fiddle)osc('sawtooth',bc.notes[step%3]*2*kf,t,.4,.14,gains.Fiddle);
+   if(pat.Violin[step]&&!muted.Violin)osc('triangle',bc.notes[(step+2)%3]*2*kf,t,.7,.2,gains.Violin);
+   if(pat.Flute[step]&&!muted.Flute)osc('sine',bc.notes[step%3]*4*kf,t,.6,.22,gains.Flute);
+   if(pat.Harmonica[step]&&!muted.Harmonica)osc('square',bc.notes[(step+1)%3]*2*kf,t,.5,.12,gains.Harmonica);
+   if(pat.SlideGuitar[step]&&!muted.SlideGuitar)osc('triangle',bc.notes[step%3]*2*kf,t,.65,.22,gains.SlideGuitar);
    (sec.melody||[]).forEach(m=>{if(m.step===step)osc(m.inst==='piano'?'triangle':'square',m.freq*kf,t,.4,.3,m.inst==='piano'?gains.Piano:gains.Banjo);});
   }
  }
@@ -740,7 +792,11 @@ const bryarMusicMoods={
  calm:{bpm:76,hat:0.35,banjo:0.8,piano:0.8,kick:0.7,snare:0.5,bass:0.8,density:0.5,label:'calm'},
  driving:{bpm:128,hat:0.8,banjo:0.7,piano:0.7,kick:0.95,snare:0.9,bass:0.9,density:1,label:'driving'}
 };
-const bryarMusicVocab=new Set('make me a beat build song full slow fast medium sad joyful solemn triumphant calm driving southern porch gospel hiphop hip hop empty kick snare hat bass banjo piano drums drum melody intro verse chorus outro short long add take out remove no more play save this the tempo bpm and with for about please louder softer up down now'.split(' '));
+const bryarMusicVocab=new Set('make me a beat build song full slow fast medium sad joyful solemn triumphant calm driving southern porch gospel hiphop hip hop empty kick snare hat bass banjo piano drums drum electric acoustic guitar boot stomp bootstomp saxophone sax tuba fiddle violin flute harmonica slide melody intro verse chorus outro short standard long add take out remove no more play stop save export wav copy suno sheet this the tempo bpm key minor length sections section style mood set only instrument instruments setup what is playing current and with for about please louder softer up down now'.split(' '));
+const bryarInstAliases={'electric guitar':'ElectricGuitar','acoustic guitar':'AcousticGuitar','slide guitar':'SlideGuitar','boot stomp':'BootStomp',bootstomp:'BootStomp',stomp:'BootStomp',saxophone:'Saxophone',sax:'Saxophone',tuba:'Tuba',fiddle:'Fiddle',violin:'Violin',flute:'Flute',harmonica:'Harmonica',guitar:'AcousticGuitar',kick:'Kick',snare:'Snare',hat:'Hat',bass:'Bass',banjo:'Banjo',piano:'Piano',drums:'Drums',drum:'Drums'};
+function bryarFindInstruments(text){let t=' '+text.toLowerCase().replace(/[^a-z ]/g,' ')+' ';const found=[];Object.keys(bryarInstAliases).sort((a,b)=>b.length-a.length).forEach(a=>{if(t.indexOf(' '+a+' ')>=0){if(!found.includes(bryarInstAliases[a]))found.push(bryarInstAliases[a]);t=t.replace(' '+a+' ',' ');}});return found;}
+function bryarSetInstrument(T,on){muted[T]=!on;if(on){volumes[T]=Math.max(volumes[T]||0,0.7);if(trackGains[T])trackGains[T].gain.value=volumes[T];if(!pattern[T])pattern[T]=Array(steps).fill(false);if(!pattern[T].some(Boolean))(instDefaults[T]||[0,8]).forEach(x=>pattern[T][x]=true);}document.querySelectorAll('#instInstruments input[data-inst]').forEach(cb=>{if(cb.dataset.inst===T)cb.checked=on;});}
+function bryarMusicSetup(){const key=document.getElementById('instKey').selectedOptions[0].textContent;return 'Music maker setup — style: '+document.getElementById('instStyleSelect').selectedOptions[0].textContent+', mood: '+(document.getElementById('instMood').value||'as written')+', tempo: '+document.getElementById('bpm').value+' BPM, key: '+key+', length: '+document.getElementById('instLength').value+', sections: '+instSectionsChosen().join(', ')+'. Instruments on: '+instChosen().join(', ')+'. I have full access: add/remove any instrument, set style/mood/tempo/key/length/sections, create, play, stop, save, export WAV, copy Suno sheet.';}
 function bryarThinPattern(pat,t){const hits=[];pat[t].forEach((v,s)=>{if(v)hits.push(s);});const keep=hits.filter((_,i)=>i%2===0);pat[t]=Array(steps).fill(false);keep.forEach(s=>pat[t][s]=true);}
 function bryarCopyPattern(src){
  const out={};
@@ -771,7 +827,7 @@ function bryarMusicParse(text){
  else if(has('slow'))bpm=72;
  else if(has('fast'))bpm=124;
  else if(has('medium'))bpm=92;
- const insts=['kick','snare','hat','bass','banjo','piano'].filter(i=>has(i)||has(i+'s'));
+ const insts=bryarFindInstruments(text);
  const drums=has('drums')||has('drum');
  return {style:style,mood:mood,bpm:bpm,insts:insts,drums:drums};
 }
@@ -784,8 +840,8 @@ function bryarMusicBuild(text){
  const parsed=bryarMusicParse(text);
  const style=bryarMusicStyles[parsed.style];
  const pat={};
- tracks.forEach(t=>{pat[t]=Array(steps).fill(false);(presets[style.preset][t]||[]).forEach(s=>pat[t][s]=true);});
- const vols={Kick:.9,Snare:.8,Hat:.55,Bass:.85,Banjo:.8,Piano:.75};
+ tracks.forEach(t=>{pat[t]=Array(steps).fill(false);((presets[style.preset][t]||(style.preset==='empty'?[]:instDefaults[t]))||[]).forEach(s=>pat[t][s]=true);});
+ const vols=Object.assign({},volumes);
  let bpm=parsed.bpm||style.bpm;
  if(parsed.mood){
   const m=bryarMusicMoods[parsed.mood];
@@ -793,9 +849,8 @@ function bryarMusicBuild(text){
   vols.Hat=m.hat;vols.Banjo=m.banjo;vols.Piano=m.piano;vols.Kick=m.kick;vols.Snare=m.snare;vols.Bass=m.bass;
   if(m.density<1){['Hat','Banjo','Piano'].forEach(t=>bryarThinPattern(pat,t));if(m.density<=0.4)bryarThinPattern(pat,'Snare');}
  }
- const defaults={Kick:[0,8],Snare:[4,12],Hat:[0,2,4,6,8,10,12,14],Bass:[0,8],Banjo:[0,4,8,12],Piano:[0,8]};
- (parsed.drums?['Kick','Snare','Hat']:[]).concat(parsed.insts.map(i=>i.charAt(0).toUpperCase()+i.slice(1))).forEach(T=>{
-  if(!pat[T].some(Boolean))defaults[T].forEach(s=>pat[T][s]=true);
+ (parsed.drums?['Kick','Snare','Hat','Drums']:[]).concat(parsed.insts).forEach(T=>{
+  if(!pat[T].some(Boolean))(instDefaults[T]||[0,8]).forEach(s=>pat[T][s]=true);
   vols[T]=Math.max(vols[T]||0,0.85);
  });
  return {pattern:pat,volumes:vols,bpm:bpm,style:parsed.style,styleLabel:style.label,mood:parsed.mood,melody:bryarMakeMelody(parsed.mood)};
@@ -812,7 +867,7 @@ function bryarMusicApply(built){
 }
 function bryarMusicDescribe(built){
  const insts=tracks.filter(t=>built.pattern[t].some(Boolean));
- return (built.mood?built.mood+' ':'')+built.styleLabel+' instrumental at '+built.bpm+' BPM — '+insts.join(', ').toLowerCase();
+ return (built.mood?built.mood+' ':'')+built.styleLabel+' instrumental at '+built.bpm+' BPM — '+insts.map(t=>instLabels[t]||t).join(', ').toLowerCase();
 }
 function bryarSongApply(sec){
  pattern=bryarCopyPattern(sec.pattern);
@@ -836,10 +891,10 @@ function bryarBuildFullSong(text,longSong){
  ['Piano','Banjo','Hat'].forEach(t=>{chorusVols[t]=Math.min(1,(chorusVols[t]||0)+0.1);});
  const vb=longSong?4:2,cb=longSong?4:2;
  bryarSongQueue=[
-  {name:'Intro',pattern:{Kick:[0,8],Snare:[],Hat:[],Bass:[0,8],Banjo:[],Piano:[]},volumes:built.volumes,melody:[],bars:1},
+  {name:'Intro',pattern:{Kick:[0,8],Snare:[],Hat:[],Bass:[0,8],Banjo:[],Piano:[],BootStomp:[0,8],Tuba:[0,8],AcousticGuitar:[0,8]},volumes:built.volumes,melody:[],bars:1},
   {name:'Verse',pattern:built.pattern,volumes:built.volumes,melody:[],bars:vb},
   {name:'Chorus',pattern:built.pattern,volumes:chorusVols,melody:built.melody,bars:cb},
-  {name:'Outro',pattern:{Kick:[],Snare:[],Hat:[],Bass:[],Banjo:[4,12],Piano:[0,8]},volumes:built.volumes,melody:[],bars:1}
+  {name:'Outro',pattern:{Kick:[],Snare:[],Hat:[],Bass:[],Banjo:[4,12],Piano:[0,8],Flute:[4,12],Violin:[0,8],SlideGuitar:[12]},volumes:built.volumes,melody:[],bars:1}
  ];
  bryarSongActive=true;
  bryarLastBuild=built;bryarLastMood=built.mood;
@@ -1004,14 +1059,22 @@ function bryarSet(id,v){const e=bryarEl(id);if(e){e.value=v;return true;}return 
 function bryarFire(id,ev){const e=bryarEl(id);if(e){e.dispatchEvent(new Event(ev));return true;}return false;}
 function bryarGo(name){if(document.body.classList.contains('tt-open'))document.body.classList.remove('tt-open');showTab(name);}
 function bryarBump(id,delta,min,max){const e=bryarEl(id);if(!e)return null;const v=Math.max(min,Math.min(max,(+e.value||0)+delta));e.value=v;e.dispatchEvent(new Event('input'));return v;}
-function bryarMix(word,dir){if(!dir)return null;const map={kick:'Kick',snare:'Snare',hat:'Hat',bass:'Bass',banjo:'Banjo',piano:'Piano'};const key=Object.keys(map).find(k=>word.includes(k));if(!key)return null;const t=map[key];volumes[t]=Math.max(0,Math.min(1,(volumes[t]||0)+dir*0.1));if(trackGains[t])trackGains[t].gain.value=volumes[t];return t+' '+(dir>0?'up':'down')+' — '+Math.round(volumes[t]*100)+'%.';}
+function bryarMix(word,dir){if(!dir)return null;const key=bryarFindInstruments(word)[0];if(!key)return null;const t=key;volumes[t]=Math.max(0,Math.min(1,(volumes[t]||0)+dir*0.1));if(trackGains[t])trackGains[t].gain.value=volumes[t];return t+' '+(dir>0?'up':'down')+' — '+Math.round(volumes[t]*100)+'%.';}
 function bryarLike(i){const posts=ttSeed();const p=posts[i];if(!p)return null;p.likes=(p.likes||0)+1;ttSavePosts(posts);ttRender();ttInbox('Liked: '+p.title);return p;}
 function bryarAct(cmd){
  const c=cmd.toLowerCase().trim();
  const restAfter=function(p){return cmd.slice(cmd.toLowerCase().indexOf(p)+p.length).trim();};
  try{
   // help — the full list, grouped by tool
-  if(c.includes('what can you do')||c==='help'||c.includes('show commands')||c.includes('list commands')){return 'Here is everything I can run, in plain words.\nInstrumental: create an instrumental, create a southern / porch / gospel / hip-hop instrumental, play instrumental, stop instrumental, save instrumental, copy Suno sheet, tempo 120, turn the bass / banjo / piano up or down.\nMusic: make it sad / joyful / solemn / triumphant / calm / driving, tempo 80, slow down, speed up, add banjo / piano / bass / drums, take out the banjo, play a melody, build the full song, make a song about ..., save this song, stop the music.\nVocals: sing my song, sing the lyrics, sing it higher / lower / slower / faster, verify my voice, sing it in my voice, record my vocals over this instrumental, play the vocals with the instrumental, stop the vocals, make the Suno sheet for real sung vocals.\nSong: write lyrics, set the title to ..., set the lyrics to ..., create song, build style, choose a song file, choose a lyrics file, browse files, use file title, search songs for ..., search lyrics for ..., play my song, make a script, make song lines, make an edit plan, ask the AI ...\nVideo: play my video, export my video, stop the video, add clips, wide video, tall video, set the video title to ..., video brighter, video darker, add my instrumental under the video, music volume 60.\nPicture: load a picture, brighter, darker, crop square / tall / wide, black and white, turn the picture, flip the picture, warmer, cooler, more color, less color, more contrast, less contrast, put words on the picture ..., save picture.\nVoice: speak ..., record my voice, stop recording, hear my recording, voice volume 90.\nVaults and tasks: file ..., open vaults, safe harbor, task ..., show my tasks, note ..., notes.\nAEGIS: scan, show the ledger, show storage.\nBrowser: browse ..., open browser, go back, go forward, reload the page.\nShare: share this app, copy the app link, share my profile, share the latest post, share now, share on Facebook / TikTok / Instagram / YouTube / Messenger, open the 5880 page, open TikTok.\nAccounts: who am I signed in as, am I signed in, sign out, open accounts, save the server address.\nFeed: open the feed, open the studio, show my profile, show my inbox, show my friends, publish my post, like the first post, save the first post, edit my latest post, delete my latest post.\nTabs: open AI Tools, Song, Video, Picture, Documents, Voice, Vaults, AEGIS, Browser, Share, Account.';}
+  if(c.includes('what can you do')||c==='help'||c.includes('show commands')||c.includes('list commands')){return 'Here is everything I can run, in plain words.\nInstrumental (I have full access to the music maker): create an instrumental, play/stop/save instrumental, export WAV, copy Suno sheet, music setup, set style southern/porch/gospel/hip-hop, set mood sad/joyful/solemn/triumphant/calm/driving, tempo 120, key D minor, length short/standard/long, sections intro verse chorus outro. Instruments I can add or remove: kick, snare, hat, bass, banjo, piano, electric guitar, acoustic guitar, boot stomp, drums, saxophone, tuba, fiddle, violin, flute, harmonica, slide guitar — say: add saxophone, remove the fiddle, turn the tuba up.\nMusic: make it sad / joyful / solemn / triumphant / calm / driving, slow down, speed up, play a melody, build the full song, make a song about ..., save this song, stop the music.\nVocals: sing my song, sing the lyrics, sing it higher / lower / slower / faster, verify my voice, sing it in my voice, record my vocals over this instrumental, play the vocals with the instrumental, stop the vocals, make the Suno sheet for real sung vocals.\nSong: write lyrics, set the title to ..., set the lyrics to ..., create song, build style, choose a song file, choose a lyrics file, browse files, use file title, search songs for ..., search lyrics for ..., play my song, make a script, make song lines, make an edit plan, ask the AI ...\nVideo: play my video, export my video, stop the video, add clips, wide video, tall video, set the video title to ..., video brighter, video darker, add my instrumental under the video, music volume 60.\nPicture: load a picture, brighter, darker, crop square / tall / wide, black and white, turn the picture, flip the picture, warmer, cooler, more color, less color, more contrast, less contrast, put words on the picture ..., save picture.\nVoice: speak ..., record my voice, stop recording, hear my recording, voice volume 90.\nVaults and tasks: file ..., open vaults, safe harbor, task ..., show my tasks, note ..., notes.\nAEGIS: scan, show the ledger, show storage.\nBrowser: browse ..., open browser, go back, go forward, reload the page.\nShare: share this app, copy the app link, share my profile, share the latest post, share now, share on Facebook / TikTok / Instagram / YouTube / Messenger, open the 5880 page, open TikTok.\nAccounts: who am I signed in as, am I signed in, sign out, open accounts, save the server address.\nFeed: open the feed, open the studio, show my profile, show my inbox, show my friends, publish my post, like the first post, save the first post, edit my latest post, delete my latest post.\nTabs: open AI Tools, Song, Video, Picture, Documents, Voice, Vaults, AEGIS, Browser, Share, Account.';}
+  if(c.includes('music setup')||c.includes('what instruments')||c.includes('current setup')||c.includes('instrument list')){bryarGo('AI Tools');return bryarMusicSetup();}
+  if(c.includes('export wav')||c.includes('export the wav')||c.includes('export instrumental')){bryarGo('AI Tools');exportInstrumentalWav().catch(e=>instStatus('WAV export failed: '+e.message));return 'Exporting your instrumental as WAV — check Downloads.';}
+  if(c.startsWith('set style')||c.startsWith('style ')){const st=c.includes('porch')?'porch':c.includes('gospel')?'gospel':c.includes('hip')?'hiphop':'southern';bryarSet('instStyleSelect',st);bryarGo('AI Tools');return 'Style set to '+document.getElementById('instStyleSelect').selectedOptions[0].textContent+'. Say: create an instrumental.';}
+  if(c.startsWith('set mood')||c.startsWith('mood ')){const mw=['sad','joyful','solemn','triumphant','calm','driving'].find(m=>c.includes(m));if(!mw)return 'I do not know that mood. Moods: sad, joyful, solemn, triumphant, calm, driving.';bryarSet('instMood',mw);bryarGo('AI Tools');return 'Mood set to '+mw+'. Say: create an instrumental.';}
+  const keyCmd=c.match(/key\s+([a-g])\s*minor/);
+  if(keyCmd){const km={a:'0',b:'2',c:'3',d:'5',e:'7',f:'8',g:'10'};bryarSet('instKey',km[keyCmd[1]]);bryarGo('AI Tools');return 'Key set to '+document.getElementById('instKey').selectedOptions[0].textContent+'.';}
+  if(c.includes('length short')||c.includes('length standard')||c.includes('length long')||c.includes('set length')){const lv=c.includes('short')?'short':c.includes('long')?'long':'standard';bryarSet('instLength',lv);bryarGo('AI Tools');return 'Length set to '+lv+'.';}
+  if(c.includes('sections')||c.includes('only verse')||c.includes('only chorus')){const secs=['Intro','Verse','Chorus','Outro'].filter(x=>c.includes(x.toLowerCase()));if(!secs.length)return 'Name the sections: intro, verse, chorus, outro.';document.querySelectorAll('#instSections input[data-section]').forEach(cb=>cb.checked=secs.includes(cb.dataset.section));bryarGo('AI Tools');return 'Sections set: '+secs.join(', ')+'.';}
   if(c.includes('create an instrumental')||c.includes('create instrumental')||c.includes('make an instrumental')||c.includes('make instrumental')){bryarGo('AI Tools');const b=createInstrumental();startInstrumental();return 'Created and playing your instrumental — '+bryarMusicDescribe(b)+'. On-device, not Suno AI; say: copy Suno sheet for Suno.';}
   if(c.includes('play instrumental')||c.includes('play the instrumental')){bryarGo('AI Tools');startInstrumental();return 'Playing your instrumental.';}
   if(c.includes('stop instrumental')||c.includes('stop the instrumental')){stopInstrumental();return 'Instrumental stopped.';}
@@ -1034,7 +1097,7 @@ function bryarAct(cmd){
     const unkFull=bryarMusicUnknown(cmd);
     const parsedFull=bryarMusicParse(cmd);
     const styleWordFull=/(southern|porch|gospel|hip-?hop|empty)/.test(c);
-    if(unkFull.length&&!parsedFull.mood&&!styleWordFull&&!parsedFull.bpm&&!parsedFull.insts.length&&!parsedFull.drums){return 'I do not know that sound yet: '+unkFull.join(', ')+'. Try a southern, porch, gospel, or hip-hop instrumental, or a mood like sad or joyful.';} 
+    if(unkFull.length&&!parsedFull.mood&&!styleWordFull&&!parsedFull.bpm&&!parsedFull.insts.length&&!parsedFull.drums){return 'I do not know that sound yet: '+unkFull.join(', ')+'. Instruments I can use: '+tracks.map(t=>instLabels[t]).join(', ')+'. Or try a southern, porch, gospel, or hip-hop instrumental, or a mood like sad or joyful.';} 
     const longSong=c.includes('long');
     const built=bryarBuildFullSong(cmd,longSong);
     const secs=bryarFullSongSeconds(built,built.bpm,longSong);
@@ -1046,7 +1109,7 @@ function bryarAct(cmd){
     const unkFirst=bryarMusicUnknown(cmd);
     const parsedFirst=bryarMusicParse(cmd);
     const styleWord=/(southern|porch|gospel|hip-?hop|empty)/.test(c);
-    if(unkFirst.length&&!parsedFirst.mood&&!styleWord&&!parsedFirst.bpm&&!parsedFirst.insts.length&&!parsedFirst.drums){return 'I do not know that sound yet: '+unkFirst.join(', ')+'. Try a southern, porch, gospel, or hip-hop instrumental, or a mood like sad or joyful.';}
+    if(unkFirst.length&&!parsedFirst.mood&&!styleWord&&!parsedFirst.bpm&&!parsedFirst.insts.length&&!parsedFirst.drums){return 'I do not know that sound yet: '+unkFirst.join(', ')+'. Instruments I can use: '+tracks.map(t=>instLabels[t]).join(', ')+'. Or try a southern, porch, gospel, or hip-hop instrumental, or a mood like sad or joyful.';}
     const built=bryarMusicBuild(cmd);
     bryarSongQueue=[];bryarSongActive=false;
     bryarMusicApply(built);
@@ -1069,20 +1132,19 @@ function bryarAct(cmd){
   }
   const tempoM=c.match(/tempo\s*(\d+)/);
   if(tempoM){bryarGo('AI Tools');bryarEl('bpm').value=tempoM[1];bryarEl('bpmVal').textContent=tempoM[1];return 'Tempo set to '+tempoM[1]+' BPM.';}
-  const addM=c.match(/add (the )?(kick|snare|hat|bass|banjo|piano|drums|drum)/);
-  if(addM){
-    const names=addM[2]==='drums'||addM[2]==='drum'?['Kick','Snare','Hat']:[''+addM[2].charAt(0).toUpperCase()+addM[2].slice(1)];
-    const defaults={Kick:[0,8],Snare:[4,12],Hat:[0,2,4,6,8,10,12,14],Bass:[0,8],Banjo:[0,4,8,12],Piano:[0,8]};
-    names.forEach(T=>{muted[T]=false;volumes[T]=Math.max(volumes[T]||0,0.85);if(trackGains[T])trackGains[T].gain.value=volumes[T];if(!pattern[T]||!pattern[T].some(Boolean)){if(!pattern[T])pattern[T]=Array(steps).fill(false);defaults[T].forEach(s=>pattern[T][s]=true);}});
+  if(c.startsWith('add ')||c.includes(' add the ')||c.includes(' add ')){
+    const found=bryarFindInstruments(c.replace(/add/g,' '));
+    if(!found.length){const w=c.replace(/.*add (the )?/,'').trim();return 'I do not know that instrument: '+w+'. Instruments I can use: '+tracks.map(t=>instLabels[t]).join(', ')+'.';}
+    found.forEach(T=>bryarSetInstrument(T,true));
     drawGrid();bryarSyncMixer();bryarGo('AI Tools');if(!playing)togglePlay();
-    return names.join(' and ')+' is in — turned up and playing in the instrumental.';
+    return found.map(T=>instLabels[T]).join(' and ')+' is in — playing in the instrumental.';
   }
-  const outM=c.match(/(^| )(take out|remove|no more|mute) (the )?(kick|snare|hat|bass|banjo|piano|drums|drum)/);
-  if(outM&&!c.includes('unmute')){
-    const names=(outM[4]==='drums'||outM[4]==='drum')?['Kick','Snare','Hat']:[''+outM[4].charAt(0).toUpperCase()+outM[4].slice(1)];
-    names.forEach(T=>{muted[T]=true;});
+  if((c.includes('take out')||c.includes('remove')||c.includes('no more')||c.includes('mute'))&&!c.includes('unmute')){
+    const found=bryarFindInstruments(c);
+    if(!found.length)return 'Name the instrument to take out. Instruments: '+tracks.map(t=>instLabels[t]).join(', ')+'.';
+    found.forEach(T=>bryarSetInstrument(T,false));
     bryarSyncMixer();bryarGo('AI Tools');
-    return names.join(' and ')+' is out.';
+    return found.map(T=>instLabels[T]).join(' and ')+' is out.';
   }
   if(c.includes('play a melody')||c.includes('play melody')){
     bryarMelody=bryarMakeMelody(bryarLastMood);
