@@ -89,15 +89,37 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(PermissionRequest req) { req.grant(req.getResources()); }
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                // A previous pick that was never answered must be cancelled first:
+                // an unresolved callback can leave later taps on a file input dead.
+                if (fileCallback != null) { fileCallback.onReceiveValue(null); fileCallback = null; }
                 fileCallback = cb;
-                Intent i = p.createIntent();
-                try { startActivityForResult(i, 42); } catch (Exception e) { fileCallback = null; return false; }
+                Intent intent = null;
+                try { intent = p.createIntent(); } catch (Exception ignored) {}
+                if (intent == null) {
+                    // Fallback picker honouring what the page asked for.
+                    intent = new Intent(Intent.ACTION_GET_CONTENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    String[] types = p.getAcceptTypes();
+                    if (types != null && types.length == 1 && types[0] != null && !types[0].isEmpty()) intent.setType(types[0]);
+                    else {
+                        intent.setType("*/*");
+                        if (types != null && types.length > 1) intent.putExtra(Intent.EXTRA_MIME_TYPES, types);
+                    }
+                    if (p.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                }
+                try { startActivityForResult(Intent.createChooser(intent, "Choose a photo or video"), 42); }
+                catch (Exception e) {
+                    fileCallback = null;
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "Could not open the file picker.", Toast.LENGTH_LONG).show());
+                    return false;
+                }
                 return true;
             }
         });
-        webView.loadUrl("file:///android_asset/index.html?v=51");
+        webView.loadUrl("file:///android_asset/index.html?v=52");
     }
     @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
         if (req == 42 && fileCallback != null) {
             fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
             fileCallback = null;
