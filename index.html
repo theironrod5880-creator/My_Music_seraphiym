@@ -88,6 +88,7 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 .tt-menu{position:absolute;top:54px;right:10px;width:min(340px,92vw);background:#171717;border-radius:16px;padding:14px;display:none;z-index:5}.tt-menu.open{display:block}.tt-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:12px 4px;font-size:16px}
 .tt-camera{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:radial-gradient(circle at 50% 25%,#fef3c7,#78350f 45%,#111827);border-radius:22px;margin:14px;padding:18px}
 .tt-shutter{width:82px;height:82px;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.25)}
+.oauth-btn{background:#24184d;color:#ffffff;border:1px solid #7c63d8;border-radius:14px;padding:14px;font-weight:800;font-size:16px}
 .tt-input{width:100%;box-sizing:border-box;background:#05030d;color:#fff;border:1px solid #4c3a9e;border-radius:12px;padding:11px;margin:6px 0}
 </style>
 </head>
@@ -103,12 +104,12 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
   <p id="gateStatus" style="min-height:22px;color:#fda4af"></p>
   <hr style="border-color:#33206e">
   <div style="display:grid;gap:9px">
-   <button class="tt-panel" data-oauth="google" style="margin:0">Continue with Google</button>
-   <button class="tt-panel" data-oauth="facebook" style="margin:0">Continue with Facebook</button>
-   <button class="tt-panel" data-oauth="tiktok" style="margin:0">Continue with TikTok</button>
-   <button class="tt-panel" id="gateSunoBtn" style="margin:0">Continue with Suno</button>
+   <button class="oauth-btn" data-oauth="google">Continue with Google</button>
+   <button class="oauth-btn" data-oauth="facebook">Continue with Facebook</button>
+   <button class="oauth-btn" data-oauth="tiktok">Continue with TikTok</button>
+   <button class="oauth-btn" data-oauth="github">Continue with GitHub</button>
   </div>
-  <p style="color:#a99bd8;font-size:13px">Google, Facebook, and TikTok sign-in turn on after their provider apps are set up on the server. Suno has no public sign-in for other apps.</p>
+  <p style="color:#a99bd8;font-size:13px">Google, Facebook, TikTok, and GitHub sign-in turn on after their provider apps are set up on the server.</p>
  </div>
 </div>
 <div id="ttApp" aria-label="Seraphiym public feed">
@@ -1152,7 +1153,7 @@ function bryarAct(cmd){
   if(c.includes('show my profile')){document.body.classList.add('tt-open');ttRender();ttScreen('profile');return 'Your profile is open.';}
   if(c.includes('show my inbox')){document.body.classList.add('tt-open');ttRender();ttScreen('inbox');return 'Your inbox is open.';}
   if(c.includes('show my friends')){document.body.classList.add('tt-open');ttRender();ttScreen('friends');return 'Friends is open.';}
-  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')||c.includes('open seraphiym studio')){window.location.href='studio.html?v=57';return 'Seraphiym Studio is open.';}
+  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')||c.includes('open seraphiym studio')){window.location.href='studio.html?v=58';return 'Seraphiym Studio is open.';}
   if(c.includes('publish my post')||c.includes('publish this post')||c.includes('publish the post')){bryarClick('ttPublish');return 'Published to the feed.';}
   if(c.includes('edit my latest post')||c.includes('edit the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';ttEditPost(p.id);return 'Editing your latest post: '+p.title+'.';}
   if(c.includes('delete my latest post')||c.includes('delete the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';if(typeof confirm==='function'&&!confirm('Delete "'+p.title+'"?'))return 'Left it alone.';ttDeletePost(p.id,true);return 'Deleted your latest post: '+p.title+'.';}
@@ -1716,7 +1717,7 @@ function ttInbox(msg){const inbox=JSON.parse(localStorage.getItem('seraphiym_inb
 function ttScreen(name){document.querySelectorAll('.tt-screen').forEach(x=>x.classList.toggle('active',x.id==='tt-'+name));document.querySelectorAll('[data-tt-screen]').forEach(b=>b.classList.toggle('active',b.dataset.ttScreen===name));document.getElementById('ttMenu').classList.remove('open')}
 document.getElementById('ttOpen').onclick=()=>{document.body.classList.add('tt-open');ttRender()};
 document.getElementById('ttClose').onclick=()=>document.body.classList.remove('tt-open');
-document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=57';};
+document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=58';};
 document.getElementById('ttMenuBtn').onclick=()=>document.getElementById('ttMenu').classList.toggle('open');
 document.getElementById('ttSearchBtn').onclick=()=>{
  const q=prompt('Search the feed for:');
@@ -1942,10 +1943,17 @@ renderAccount();
 // ===== Server sync for real cross-phone accounts =====
 function serverBase(){const v=localStorage.getItem('seraphiym_account_server');return (v===null?'https://seraphiym-social.onrender.com':v).replace(/\/$/,'');}
 async function serverPost(path,data,auth,signal){const base=serverBase();if(!base)return null;const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...(auth&&localStorage.getItem('seraphiym_token')?{Authorization:'Bearer '+localStorage.getItem('seraphiym_token')}:{})},body:JSON.stringify(data),...(signal?{signal}:{})});return r.json()}
-async function loadServerPosts(){
+let serverPostsRetryTimer=null;
+async function loadServerPosts(attempt){
  const base=serverBase();if(!base)return;
+ attempt=attempt||0;
+ const retry=()=>{const delays=[5000,10000,20000,30000,30000];if(attempt<delays.length){clearTimeout(serverPostsRetryTimer);serverPostsRetryTimer=setTimeout(()=>loadServerPosts(attempt+1),delays[attempt]);}};
  try{
-  const r=await fetch(base+'/posts');const d=await r.json();
+  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const killer=ctl?setTimeout(()=>ctl.abort(),20000):null;
+  const r=await fetch(base+'/posts',ctl?{signal:ctl.signal}:undefined);if(killer)clearTimeout(killer);
+  if(!r.ok)throw new Error('posts '+r.status);
+  const d=await r.json();
   if(d.posts&&d.posts.length){
    // Merge, never replace: a post that only lives on this phone (posted while
    // signed out, or while the server was asleep) must survive a server reply.
@@ -1976,8 +1984,8 @@ async function loadServerPosts(){
    const merged=Object.keys(byId).map(k=>byId[k]);
    merged.sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')));
    ttSavePosts(merged);ttRender();hydratePostMedia();retryPendingComments();retryPendingUploads();
-  }
- }catch(e){}
+  }else retry();
+ }catch(e){retry();}
 }
 const acctCreateLocal=document.getElementById('acctCreateBtn').onclick;
 document.getElementById('acctCreateBtn').onclick=async()=>{
@@ -2183,16 +2191,13 @@ document.getElementById('gateLoginBtn').onclick=()=>gateAuth(false);
 document.getElementById('gateRegisterBtn').onclick=()=>gateAuth(true);
 document.querySelectorAll('[data-oauth]').forEach(b=>b.onclick=async()=>{
  const provider=b.dataset.oauth;const status=document.getElementById('gateStatus');
- const label=provider==='google'?'Google':provider==='facebook'?'Facebook':'TikTok';
+ const label=provider==='google'?'Google':provider==='facebook'?'Facebook':provider==='tiktok'?'TikTok':'GitHub';
  try{
   const r=await fetch(serverBase()+'/auth/providers');const d=await r.json();
   if(!d[provider]){status.textContent=label+' sign-in is not set up yet on the server.';return;}
   window.location.href=serverBase()+'/auth/'+provider+'/start';
  }catch(e){status.textContent='The server did not answer. Try again in a minute.';}
 });
-document.getElementById('gateSunoBtn').onclick=()=>{
- document.getElementById('gateStatus').textContent='Suno has no public sign-in for other apps, so it cannot log you in here. Use your Seraphiym password.';
-};
 showLoginGate();
 
 loadServerPosts();

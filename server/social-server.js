@@ -316,11 +316,9 @@ async function loadMedia(id) {
   return { id: m.id, owner: m.owner, name: m.name, content_type: m.content_type, size: m.size, data: Buffer.from(m.data, 'base64') };
 }
 
-// ---------- OAuth sign-in (Google / Facebook / TikTok) ----------
+// ---------- OAuth sign-in (Google / Facebook / TikTok / GitHub) ----------
 // Driven only by server environment variables. Until a provider's client
 // id/secret are set on the server, its button reports "not set up yet".
-// Suno has no public sign-in API for third-party apps, so there is no Suno
-// route and the app must not pretend otherwise.
 const OAUTH_REDIRECT_BASE = (process.env.OAUTH_REDIRECT_BASE || 'https://seraphiym-social.onrender.com').replace(/\/$/, '');
 const OAUTH_PROVIDERS = {
   google: {
@@ -337,6 +335,11 @@ const OAUTH_PROVIDERS = {
     clientId: process.env.TIKTOK_CLIENT_KEY || '', clientSecret: process.env.TIKTOK_CLIENT_SECRET || '',
     authUrl: 'https://www.tiktok.com/v2/auth/authorize/', scope: 'user.info.basic',
     tokenUrl: 'https://open.tiktokapis.com/v2/oauth/token/', userUrl: 'https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name'
+  },
+  github: {
+    clientId: process.env.GITHUB_CLIENT_ID || '', clientSecret: process.env.GITHUB_CLIENT_SECRET || '',
+    authUrl: 'https://github.com/login/oauth/authorize', scope: 'read:user user:email',
+    tokenUrl: 'https://github.com/login/oauth/access_token', userUrl: 'https://api.github.com/user'
   }
 };
 const oauthStates = new Map();
@@ -348,7 +351,7 @@ async function oauthUser(name, profile) {
   const handle = '@' + name + '_' + rawId;
   let user = await findUser(handle);
   if (!user) {
-    const display = trim(profile.name || profile.display_name || handle, 120) || handle;
+    const display = trim(profile.name || profile.display_name || profile.login || handle, 120) || handle;
     const salt = crypto.randomBytes(8).toString('hex');
     await createUser(display, handle, salt, hash(crypto.randomBytes(24).toString('hex'), salt));
     user = await findUser(handle);
@@ -392,9 +395,9 @@ const server = http.createServer(async (req, res) => {
 
 
     if (url.pathname === '/auth/providers' && req.method === 'GET') {
-      return send(res, 200, { ok: true, google: oauthConfigured('google'), facebook: oauthConfigured('facebook'), tiktok: oauthConfigured('tiktok'), suno: false });
+      return send(res, 200, { ok: true, google: oauthConfigured('google'), facebook: oauthConfigured('facebook'), tiktok: oauthConfigured('tiktok'), github: oauthConfigured('github') });
     }
-    const oauthStart = url.pathname.match(/^\/auth\/(google|facebook|tiktok)\/start$/);
+    const oauthStart = url.pathname.match(/^\/auth\/(google|facebook|tiktok|github)\/start$/);
     if (oauthStart && req.method === 'GET') {
       const name = oauthStart[1];
       if (!oauthConfigured(name)) return send(res, 501, { ok: false, error: name + ' sign-in is not set up yet' });
@@ -406,7 +409,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(302, { Location: c.authUrl + '?' + q.toString() });
       return res.end();
     }
-    const oauthCallback = url.pathname.match(/^\/auth\/(google|facebook|tiktok)\/callback$/);
+    const oauthCallback = url.pathname.match(/^\/auth\/(google|facebook|tiktok|github)\/callback$/);
     if (oauthCallback && req.method === 'GET') {
       const name = oauthCallback[1];
       if (!oauthConfigured(name)) return send(res, 501, { ok: false, error: name + ' sign-in is not set up yet' });
@@ -420,11 +423,11 @@ const server = http.createServer(async (req, res) => {
       const form = new URLSearchParams({ code, grant_type: 'authorization_code', redirect_uri: oauthRedirectUri(name) });
       if (name === 'tiktok') { form.set('client_key', c.clientId); form.set('client_secret', c.clientSecret); }
       else { form.set('client_id', c.clientId); form.set('client_secret', c.clientSecret); }
-      const tr = await fetch(c.tokenUrl, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() });
+      const tr = await fetch(c.tokenUrl, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: form.toString() });
       const tj = await tr.json().catch(() => ({}));
       const access = tj.access_token || (tj.data && tj.data.access_token);
       if (!access) return send(res, 401, { ok: false, error: name + ' sign-in failed' });
-      const ur = await fetch(c.userUrl, { headers: { Authorization: 'Bearer ' + access } });
+      const ur = await fetch(c.userUrl, { headers: { Authorization: 'Bearer ' + access, Accept: 'application/vnd.github+json', 'User-Agent': 'Seraphiym-Social' } });
       const uj = await ur.json().catch(() => ({}));
       const profile = uj.data && uj.data.user ? uj.data.user : uj;
       const session = await oauthUser(name, profile);
