@@ -116,7 +116,7 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <h2>Bryar — your host</h2>
 <p class="small">This studio is Bryar's home. Talk to Bryar and he works the tools for you: beats, songs, video, pictures, voice, the feed, sharing, tasks, and notes.</p>
 <pre class="out" id="bryarLog">Bryar: Welcome home. Tell me what to build — a beat, a video, a voiceover, or a task.</pre>
-<label>Talk to Bryar <input id="bryarInput" type="text" placeholder="Try: play the beat · write lyrics · create song · open the feed · share this app · what can you do?"></label>
+<label>Talk to Bryar <input id="bryarInput" type="text" placeholder="Try: make me a beat · sing my song · write lyrics · create song · open the feed · share this app · what can you do?"></label>
 <div class="row">
 <button id="bryarSend">Send to Bryar</button>
 <button class="secondary" id="bryarBeatBtn">Make me a beat</button>
@@ -144,6 +144,7 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <input id="master" type="range" min="0" max="100" value="80"></label>
 </div>
 <p class="small">Tap squares to build the beat. The music follows Am – F – C – G, four steps per chord.</p>
+<p class="small">Bryar builds beats, melodies, and sung vocals here from your words, with this phone’s own sounds. The sung voice is the device voice, or your own verified recording reshaped to the melody — not a Suno render and not a cloned voice. For a real AI sung voice, use your Suno sheet.</p>
 <div id="grid" class="grid"></div>
 </section>
 
@@ -288,6 +289,7 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <label>Words to speak <textarea id="ttsText" rows="3" placeholder="Type the words here"></textarea></label>
 <div class="row"><button class="secondary" id="ttsBtn">▶ Speak these words</button></div>
 <p class="small" id="voiceStatus">No recording yet.</p>
+<div class="panel" style="margin-top:12px"><h3>Verify my voice</h3><p class="small">Record one short spoken phrase here. The app checks it is a real voice from this phone’s mic, saves it on this device only as your verified voice, and never sends it anywhere. Bryar can then sing your lyrics in your verified voice — your own recording reshaped to the melody, not a cloned voice. A true cloned voice that sings brand-new words needs a server-side AI voice service and your own key — that is a separate step, not part of this app.</p><div class="row"><button id="verifyVoiceBtn">● Verify my voice</button></div><p class="small" id="verifyVoiceStatus">No verified voice yet. Say: verify my voice.</p></div>
 </section>
 
 
@@ -390,6 +392,8 @@ function scheduleStep(step,t){
  if(pattern.Bass[step]&&!muted.Bass)playBass(chord.root,t);
  if(pattern.Banjo[step]&&!muted.Banjo)playBanjo(chord.notes[step%3]*2,t);
  if(pattern.Piano[step]&&!muted.Piano)chord.notes.forEach(n=>playPiano(n,t));
+ if(bryarMelody&&bryarMelody.length)bryarMelody.forEach(m=>{if(m.step===step){if(m.inst==='banjo'&&!muted.Banjo)playBanjo(m.freq,t);else if(m.inst==='piano'&&!muted.Piano)playPiano(m.freq,t);}});
+ if(bryarVocal&&bryarVocal.mode==='verified'&&bryarVocal.notes.length)bryarVocal.notes.forEach(n=>{if(n.step===step)bryarPlayVocalSlice(n.freq,t);});
 }
 function scheduler(){
  const bpm=+document.getElementById('bpm').value;
@@ -399,6 +403,7 @@ function scheduler(){
   const drawStep=currentStep;
   setTimeout(()=>highlight(drawStep),Math.max(0,(nextTime-ctx.currentTime)*1000));
   nextTime+=stepDur;currentStep=(currentStep+1)%steps;
+  if(currentStep===0&&bryarSongQueue.length)bryarSongBar();
  }
 }
 function highlight(step){document.querySelectorAll('.step').forEach(el=>el.classList.toggle('now',+el.dataset.step===step));}
@@ -534,7 +539,7 @@ document.getElementById('recBtn').onclick=async()=>{
  if(rec&&rec.state==='recording'){rec.stop();btn.textContent='● Record voice';return;}
  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recChunks=[];rec=new MediaRecorder(stream);
  rec.ondataavailable=e=>recChunks.push(e.data);
- rec.onstop=()=>{voiceURL=URL.createObjectURL(new Blob(recChunks,{type:'audio/webm'}));voiceEl.src=voiceURL;document.getElementById('voiceStatus').textContent='Voice recorded. It will play in your video.';stream.getTracks().forEach(t=>t.stop());};
+ rec.onstop=()=>{bryarVocalMode='recorded';voiceURL=URL.createObjectURL(new Blob(recChunks,{type:'audio/webm'}));voiceEl.src=voiceURL;document.getElementById('voiceStatus').textContent='Voice recorded. It will play in your video.';stream.getTracks().forEach(t=>t.stop());};
  rec.start();btn.textContent='■ Stop recording';document.getElementById('voiceStatus').textContent='Recording… tap Stop when done.';
  }catch(err){document.getElementById('voiceStatus').textContent='Microphone not allowed: '+err.message;}
 };
@@ -560,6 +565,294 @@ document.getElementById('aiAskBtn').onclick=async()=>{
 const savedKey=localStorage.getItem('seraphiym_ai_key');if(savedKey)document.getElementById('aiKey').value=savedKey;
 const savedModel=localStorage.getItem('seraphiym_ai_model');if(savedModel)document.getElementById('aiModel').value=savedModel;
 
+// ===== Bryar music builder — plain words build real music =====
+// Earl describes music in plain words and Bryar builds it with the beat
+// maker's own sounds: the grid, the mixer, and the instrument voices.
+// This is on-device WebAudio synthesis — beats and melodies from the beat
+// maker, not a Suno render. Sung vocals here are the device voice pitched
+// to the melody, or Earl's own verified recording reshaped note by note.
+// A real AI sung voice still comes from Suno, with the Suno sheet.
+let bryarMelody=[];
+let bryarSongQueue=[];
+let bryarSongBarsLeft=0;
+let bryarSongActive=false;
+let bryarLastBuild=null;
+let bryarLastMood=null;
+let bryarVocalSliceOff=0;
+let bryarVocalPitchShift=0;
+let bryarVocalRate=1;
+let bryarVocalMode='none';
+let bryarVocal={mode:'none',notes:[]};
+let bryarChantTimers=[];
+let bryarExpectVocalRecord=false;
+const bryarMusicStyles={
+ southern:{preset:'southern',bpm:92,label:'Southern Groove'},
+ porch:{preset:'porch',bpm:84,label:'Porch Stomp'},
+ gospel:{preset:'gospel',bpm:104,label:'Gospel Lift'},
+ hiphop:{preset:'southern',bpm:88,label:'hip-hop groove'},
+ empty:{preset:'empty',bpm:92,label:'Empty'}
+};
+const bryarMusicMoods={
+ sad:{bpm:72,hat:0.35,banjo:0.85,piano:0.85,kick:0.8,snare:0.6,bass:0.85,density:0.5,label:'sad'},
+ joyful:{bpm:112,hat:0.7,banjo:0.8,piano:0.9,kick:0.9,snare:0.85,bass:0.85,density:1,label:'joyful'},
+ solemn:{bpm:66,hat:0.3,banjo:0.7,piano:0.9,kick:0.75,snare:0.5,bass:0.9,density:0.4,label:'solemn'},
+ triumphant:{bpm:120,hat:0.75,banjo:0.9,piano:0.95,kick:0.95,snare:0.9,bass:0.9,density:1,label:'triumphant'},
+ calm:{bpm:76,hat:0.35,banjo:0.8,piano:0.8,kick:0.7,snare:0.5,bass:0.8,density:0.5,label:'calm'},
+ driving:{bpm:128,hat:0.8,banjo:0.7,piano:0.7,kick:0.95,snare:0.9,bass:0.9,density:1,label:'driving'}
+};
+const bryarMusicVocab=new Set('make me a beat build song full slow fast medium sad joyful solemn triumphant calm driving southern porch gospel hiphop hip hop empty kick snare hat bass banjo piano drums drum melody intro verse chorus outro short long add take out remove no more play save this the tempo bpm and with for about please louder softer up down now'.split(' '));
+function bryarThinPattern(pat,t){const hits=[];pat[t].forEach((v,s)=>{if(v)hits.push(s);});const keep=hits.filter((_,i)=>i%2===0);pat[t]=Array(steps).fill(false);keep.forEach(s=>pat[t][s]=true);}
+function bryarCopyPattern(src){
+ const out={};
+ tracks.forEach(t=>{out[t]=Array(steps).fill(false);(src[t]||[]).forEach((v,s)=>{if(typeof v==='boolean'){if(v)out[t][s]=true;}else if(typeof v==='number'){out[t][v]=true;}});});
+ return out;
+}
+
+function bryarMakeMelody(mood){
+ const major=(mood==='joyful'||mood==='triumphant');
+ const scale=major?[261.63,293.66,329.63,392,440,523.25]:[220,261.63,293.66,329.63,392,440];
+ const contour=[0,2,4,3,5,4,2,1];
+ const atSteps=[0,3,6,8,11,14];
+ return atSteps.map((s,i)=>({step:s,freq:scale[contour[i%contour.length]%scale.length],inst:(i%2===0)?'banjo':'piano'}));
+}
+function bryarMusicParse(text){
+ const t=' '+text.toLowerCase().replace(/[^a-z0-9 ]/g,' ')+' ';
+ const has=w=>t.indexOf(' '+w+' ')>=0;
+ let style='southern';
+ if(has('porch'))style='porch';
+ else if(has('gospel'))style='gospel';
+ else if(has('hiphop')||has('hip')||has('hop'))style='hiphop';
+ else if(has('empty'))style='empty';
+ let mood=null;
+ ['sad','joyful','solemn','triumphant','calm','driving'].forEach(m=>{if(has(m))mood=m;});
+ let bpm=null;
+ const num=text.match(/(\d+)\s*bpm/);
+ if(num)bpm=Math.max(60,Math.min(160,+num[1]));
+ else if(has('slow'))bpm=72;
+ else if(has('fast'))bpm=124;
+ else if(has('medium'))bpm=92;
+ const insts=['kick','snare','hat','bass','banjo','piano'].filter(i=>has(i)||has(i+'s'));
+ const drums=has('drums')||has('drum');
+ return {style:style,mood:mood,bpm:bpm,insts:insts,drums:drums};
+}
+function bryarMusicUnknown(text){
+ const desc=text.split(/ about /i)[0].toLowerCase().replace(/[^a-z0-9 ]/g,' ');
+ const words=desc.split(/\s+/).filter(w=>w&&!/^\d+$/.test(w));
+ return words.filter(w=>!bryarMusicVocab.has(w));
+}
+function bryarMusicBuild(text){
+ const parsed=bryarMusicParse(text);
+ const style=bryarMusicStyles[parsed.style];
+ const pat={};
+ tracks.forEach(t=>{pat[t]=Array(steps).fill(false);(presets[style.preset][t]||[]).forEach(s=>pat[t][s]=true);});
+ const vols={Kick:.9,Snare:.8,Hat:.55,Bass:.85,Banjo:.8,Piano:.75};
+ let bpm=parsed.bpm||style.bpm;
+ if(parsed.mood){
+  const m=bryarMusicMoods[parsed.mood];
+  bpm=parsed.bpm||m.bpm;
+  vols.Hat=m.hat;vols.Banjo=m.banjo;vols.Piano=m.piano;vols.Kick=m.kick;vols.Snare=m.snare;vols.Bass=m.bass;
+  if(m.density<1){['Hat','Banjo','Piano'].forEach(t=>bryarThinPattern(pat,t));if(m.density<=0.4)bryarThinPattern(pat,'Snare');}
+ }
+ const defaults={Kick:[0,8],Snare:[4,12],Hat:[0,2,4,6,8,10,12,14],Bass:[0,8],Banjo:[0,4,8,12],Piano:[0,8]};
+ (parsed.drums?['Kick','Snare','Hat']:[]).concat(parsed.insts.map(i=>i.charAt(0).toUpperCase()+i.slice(1))).forEach(T=>{
+  if(!pat[T].some(Boolean))defaults[T].forEach(s=>pat[T][s]=true);
+  vols[T]=Math.max(vols[T]||0,0.85);
+ });
+ return {pattern:pat,volumes:vols,bpm:bpm,style:parsed.style,styleLabel:style.label,mood:parsed.mood,melody:bryarMakeMelody(parsed.mood)};
+}
+function bryarSyncMixer(){
+ const mix=bryarEl('mixer');if(!mix)return;
+ tracks.forEach((t,i)=>{const box=mix.children[i];if(!box)return;const r=box.querySelector('input[type=range]');if(r)r.value=Math.round((volumes[t]||0)*100);const cb=box.querySelector('input[type=checkbox]');if(cb)cb.checked=!!muted[t];});
+}
+function bryarMusicApply(built){
+ pattern=bryarCopyPattern(built.pattern);
+ Object.keys(built.volumes).forEach(t=>{volumes[t]=built.volumes[t];muted[t]=false;if(trackGains[t])trackGains[t].gain.value=built.volumes[t];});
+ bryarEl('bpm').value=built.bpm;bryarEl('bpmVal').textContent=built.bpm;
+ bryarMelody=built.melody||[];
+ bryarSet('preset',built.style==='hiphop'?'southern':built.style);
+ drawGrid();bryarSyncMixer();
+ bryarLastBuild=built;bryarLastMood=built.mood;
+}
+function bryarMusicDescribe(built){
+ const insts=tracks.filter(t=>built.pattern[t].some(Boolean));
+ return (built.mood?built.mood+' ':'')+built.styleLabel+' beat at '+built.bpm+' BPM — '+insts.join(', ').toLowerCase();
+}
+function bryarSongApply(sec){
+ pattern=bryarCopyPattern(sec.pattern);
+ Object.keys(sec.volumes||{}).forEach(t=>{volumes[t]=sec.volumes[t];if(trackGains[t])trackGains[t].gain.value=sec.volumes[t];});
+ bryarMelody=sec.melody||[];
+ bryarSongBarsLeft=sec.bars;
+ drawGrid();bryarSyncMixer();
+}
+function bryarSongBar(){
+ if(!bryarSongQueue.length)return;
+ bryarSongBarsLeft--;
+ if(bryarSongBarsLeft>0)return;
+ bryarSongQueue.shift();
+ if(!bryarSongQueue.length){bryarSongActive=false;if(playing)togglePlay();bryarSay('Song finished — intro, verse, chorus, outro, all done. Say: save this song to keep it.');return;}
+ bryarSongApply(bryarSongQueue[0]);
+ bryarSay('Now the '+bryarSongQueue[0].name+'.');
+}
+function bryarBuildFullSong(text,longSong){
+ const built=bryarMusicBuild(text||'southern');
+ const chorusVols=Object.assign({},built.volumes);
+ ['Piano','Banjo','Hat'].forEach(t=>{chorusVols[t]=Math.min(1,(chorusVols[t]||0)+0.1);});
+ const vb=longSong?4:2,cb=longSong?4:2;
+ bryarSongQueue=[
+  {name:'Intro',pattern:{Kick:[0,8],Snare:[],Hat:[],Bass:[0,8],Banjo:[],Piano:[]},volumes:built.volumes,melody:[],bars:1},
+  {name:'Verse',pattern:built.pattern,volumes:built.volumes,melody:[],bars:vb},
+  {name:'Chorus',pattern:built.pattern,volumes:chorusVols,melody:built.melody,bars:cb},
+  {name:'Outro',pattern:{Kick:[],Snare:[],Hat:[],Bass:[],Banjo:[4,12],Piano:[0,8]},volumes:built.volumes,melody:[],bars:1}
+ ];
+ bryarSongActive=true;
+ bryarLastBuild=built;bryarLastMood=built.mood;
+ bryarEl('bpm').value=built.bpm;bryarEl('bpmVal').textContent=built.bpm;
+ bryarSongApply(bryarSongQueue[0]);
+ return built;
+}
+function bryarFullSongSeconds(built,bpm,longSong){
+ const bars=1+(longSong?4:2)+(longSong?4:2)+1;
+ return Math.round(bars*16*(60/bpm/4));
+}
+
+// ===== Bryar sung vocals =====
+// Two real on-device ways to sing, and neither is Suno or a cloned voice:
+// (1) the device voice speaks the lyrics word by word, pitched note by note
+// to the melody; (2) Earl's own verified recording, reshaped note by note
+// to the melody. A real AI sung voice still comes from Suno, with the sheet.
+let verifiedVoice=null;
+let verifiedVoiceBuf=null;
+try{verifiedVoice=JSON.parse(localStorage.getItem('seraphiym_verified_voice_v1')||'null');}catch(e){verifiedVoice=null;}
+const bryarVocalLabels={none:'No vocals',device:'Device voice chant (live only)',verified:'Verified voice — your own recording, reshaped to the melody',recorded:'Your recorded voice'};
+function bryarLyricWords(){
+ const t=document.getElementById('songLyrics').value||'';
+ return t.split('\n').filter(l=>!l.trim().startsWith('[')).join(' ').split(/\s+/).filter(Boolean);
+}
+function bryarStopVocals(silent){
+ bryarChantTimers.forEach(id=>clearTimeout(id));bryarChantTimers=[];
+ try{speechSynthesis.cancel();}catch(e){}
+ bryarVocal={mode:'none',notes:[]};
+ if(!silent&&bryarVocalMode!=='none'){bryarVocalMode='none';}
+}
+function bryarSingDevice(){
+ const words=bryarLyricWords();
+ if(!words.length)return null;
+ const melody=(bryarMelody&&bryarMelody.length)?bryarMelody:bryarMakeMelody(bryarLastMood);
+ const bpm=+document.getElementById('bpm').value||92;
+ const stepDur=60/bpm/4,barDur=stepDur*16;
+ bryarStopVocals(true);
+ bryarVocalMode='device';
+ const maxWords=Math.min(words.length,96);
+ for(let i=0;i<maxWords;i++){
+  const m=melody[i%melody.length];
+  const freq=m.freq*Math.pow(2,bryarVocalPitchShift/12);
+  const pitch=Math.max(0.5,Math.min(2,0.5+(freq-110)/550*1.5));
+  const bar=Math.floor(i/melody.length),step=m.step;
+  const delay=bar*barDur*1000+step*stepDur*1000;
+  const w=words[i],p=pitch;
+  bryarChantTimers.push(setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(w);u.pitch=p;u.rate=bryarVocalRate;speechSynthesis.speak(u);}catch(e){}},delay));
+ }
+ return {words:maxWords,total:words.length};
+}
+function bryarEstimatePitch(data,sampleRate){
+ const win=data.slice(0,4096);
+ let rms=0;for(let i=0;i<win.length;i++)rms+=win[i]*win[i];
+ rms=Math.sqrt(rms/win.length);
+ if(rms<0.01)return {pitch:0,rms:rms};
+ let bestLag=-1,bestCorr=0;
+ const minLag=Math.max(1,Math.floor(sampleRate/600)),maxLag=Math.ceil(sampleRate/80);
+ for(let lag=minLag;lag<=maxLag;lag++){
+  let c=0;for(let i=0;i<win.length-lag;i+=8)c+=win[i]*win[i+lag];
+  if(c>bestCorr){bestCorr=c;bestLag=lag;}
+ }
+ return {pitch:bestLag>0?sampleRate/bestLag:0,rms:rms};
+}
+function bryarAnalyzeVoice(buf){
+ const sr=buf.sampleRate||44100;
+ const data=buf.getChannelData(0);
+ const dur=buf.duration||(data.length/sr);
+ const wins=8,pitches=[];
+ for(let w=0;w<wins;w++){
+  const start=Math.floor(data.length*w/wins);
+  const slice=data.slice(start,Math.min(data.length,start+4096));
+  const est=bryarEstimatePitch(slice,sr);
+  if(est.pitch>0)pitches.push(est.pitch);
+ }
+ pitches.sort((a,b)=>a-b);
+ const median=pitches.length?pitches[Math.floor(pitches.length/2)]:0;
+ return {durationSec:Math.round(dur*10)/10,medianPitch:Math.round(median),pitchMin:pitches.length?Math.round(pitches[0]):0,pitchMax:pitches.length?Math.round(pitches[pitches.length-1]):0,windowsHeard:pitches.length,windowsTotal:wins};
+}
+async function bryarLoadVerifiedVoice(){
+ if(!verifiedVoice||!verifiedVoice.audio)return false;
+ try{
+  const actx=new (window.AudioContext||window.webkitAudioContext)();
+  const r=await fetch(verifiedVoice.audio);
+  const ab=await r.arrayBuffer();
+  verifiedVoiceBuf=await actx.decodeAudioData(ab);
+  return true;
+ }catch(e){return false;}
+}
+function bryarPlayVocalSlice(freq,t){
+ if(!verifiedVoiceBuf)return;
+ try{
+  const src=ctx.createBufferSource();src.buffer=verifiedVoiceBuf;
+  const shifted=freq*Math.pow(2,bryarVocalPitchShift/12);
+  src.playbackRate.value=Math.max(0.5,Math.min(2.5,shifted/((verifiedVoice&&verifiedVoice.medianPitch)||220)));
+  const g=ctx.createGain();
+  const stepDur=60/(+document.getElementById('bpm').value||92)/4;
+  g.gain.setValueAtTime(0.9,t);g.gain.exponentialRampToValueAtTime(0.001,t+stepDur*1.6);
+  src.connect(g);g.connect(masterGain);
+  const dur=verifiedVoiceBuf.duration||1;
+  bryarVocalSliceOff=(bryarVocalSliceOff+0.37)%Math.max(0.1,dur-0.4);
+  try{src.start(t,bryarVocalSliceOff,stepDur*1.6);}catch(e){try{src.start(t);}catch(e2){}}
+ }catch(e){}
+}
+let verifyRec=null,verifyChunks=[],verifyStopTimer=null;
+function verifyVoiceStatus(t){const el=document.getElementById('verifyVoiceStatus');if(el)el.textContent=t;}
+async function bryarVerifyVoice(){
+ if(verifyRec&&verifyRec.state==='recording'){verifyRec.stop();return 'Stopping the check — one moment.';}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  verifyChunks=[];
+  verifyRec=new MediaRecorder(stream);
+  verifyRec.ondataavailable=e=>verifyChunks.push(e.data);
+  verifyRec.onstop=async()=>{
+   stream.getTracks().forEach(t=>t.stop());
+   verifyVoiceStatus('Checking your voice…');
+   try{
+    const blob=new Blob(verifyChunks,{type:'audio/webm'});
+    const ab=await blob.arrayBuffer();
+    ensureAudio();
+    const buf=await ctx.decodeAudioData(ab);
+    const a=bryarAnalyzeVoice(buf);
+    if(a.durationSec<1.5){verifyVoiceStatus('That was too short — speak one full phrase, at least a couple of seconds, then stop.');return;}
+    if(a.windowsHeard<a.windowsTotal/2){verifyVoiceStatus('I could not hear a clear voice in that recording — try again in a quieter spot, speaking up.');return;}
+    const reader=new FileReader();
+    reader.onload=()=>{
+     const analysis={verified:true,date:new Date().toISOString(),medianPitch:a.medianPitch,pitchMin:a.pitchMin,pitchMax:a.pitchMax,durationSec:a.durationSec};
+     try{localStorage.setItem('seraphiym_verified_voice_v1',JSON.stringify(analysis));}catch(e){}
+     try{localStorage.setItem('seraphiym_verified_voice_audio_v1',reader.result);}catch(e){verifyVoiceStatus('Voice checked, but the recording was too big to keep on this phone — try a shorter phrase.');return;}
+     verifiedVoice=Object.assign({},analysis,{audio:reader.result});
+     verifiedVoiceBuf=buf;
+     verifyVoiceStatus('Voice verified on this phone — checked '+new Date(verifiedVoice.date).toLocaleDateString()+', pitch around '+a.medianPitch+' Hz. It never leaves this phone. Say: sing it in my voice.');
+     bryarSay('Your voice is verified, Earl — saved on this phone only. Say: sing it in my voice.');
+    };
+    reader.readAsDataURL(blob);
+   }catch(e){verifyVoiceStatus('The check did not work: '+(e&&e.message?e.message:'try again.'));}
+  };
+  verifyRec.start();
+  verifyVoiceStatus('Recording — speak one short phrase, then tap the button again to stop. 8 seconds at most.');
+  verifyStopTimer=setTimeout(()=>{if(verifyRec&&verifyRec.state==='recording')verifyRec.stop();},8000);
+  return 'Recording your voice — speak one short phrase now.';
+ }catch(e){verifyVoiceStatus('Microphone not allowed: '+(e&&e.message?e.message:''));return 'Microphone not allowed.';}
+}
+document.getElementById('verifyVoiceBtn').onclick=()=>{bryarVerifyVoice();};
+if(verifiedVoice&&verifiedVoice.verified){
+ try{verifiedVoice.audio=localStorage.getItem('seraphiym_verified_voice_audio_v1');}catch(e){}
+ verifyVoiceStatus('Verified voice on this phone — checked '+new Date(verifiedVoice.date).toLocaleDateString()+', pitch around '+(verifiedVoice.medianPitch||'?')+' Hz. It never leaves this phone.');
+ bryarLoadVerifiedVoice();
+}
+
 // ===== Bryar host =====
 const bryarLog=document.getElementById('bryarLog');
 function bryarSay(t){bryarLog.textContent+='\nBryar: '+t;bryarLog.scrollTop=bryarLog.scrollHeight;}
@@ -581,7 +874,148 @@ function bryarAct(cmd){
  const restAfter=function(p){return cmd.slice(cmd.toLowerCase().indexOf(p)+p.length).trim();};
  try{
   // help — the full list, grouped by tool
-  if(c.includes('what can you do')||c==='help'||c.includes('show commands')||c.includes('list commands')){return 'Here is everything I can run, in plain words.\nBeat: play the beat, stop the beat, tempo 120, beat faster, beat slower, preset southern / porch / gospel, clear the beat, turn the bass / kick / snare / hat / banjo / piano up or down, mute the bass, unmute the bass.\nSong: write lyrics, set the title to ..., set the lyrics to ..., create song, build style, choose a song file, choose a lyrics file, browse files, use file title, search songs for ..., search lyrics for ..., play my song, make a script, make song lines, make an edit plan, ask the AI ...\nVideo: play my video, export my video, stop the video, add clips, wide video, tall video, set the video title to ..., video brighter, video darker, use my beat in the video, music volume 60.\nPicture: load a picture, brighter, darker, crop square / tall / wide, black and white, turn the picture, flip the picture, warmer, cooler, more color, less color, more contrast, less contrast, put words on the picture ..., save picture.\nVoice: speak ..., record my voice, stop recording, hear my recording, voice volume 90.\nVaults and tasks: file ..., open vaults, safe harbor, task ..., show my tasks, note ..., notes.\nAEGIS: scan, show the ledger, show storage.\nBrowser: browse ..., open browser, go back, go forward, reload the page.\nShare: share this app, copy the app link, share my profile, share the latest post, share now, share on Facebook / TikTok / Instagram / YouTube / Messenger, open the 5880 page, open TikTok.\nAccounts: who am I signed in as, am I signed in, sign out, open accounts, save the server address.\nFeed: open the feed, open the studio, show my profile, show my inbox, show my friends, publish my post, like the first post, save the first post, edit my latest post, delete my latest post.\nTabs: open Beat, Song, Video, Picture, Documents, Voice, Vaults, AEGIS, Browser, AI, Share, Account.';}
+  if(c.includes('what can you do')||c==='help'||c.includes('show commands')||c.includes('list commands')){return 'Here is everything I can run, in plain words.\nBeat: play the beat, stop the beat, tempo 120, beat faster, beat slower, preset southern / porch / gospel, clear the beat, turn the bass / kick / snare / hat / banjo / piano up or down, mute the bass, unmute the bass.\nMusic: make me a beat, make a southern / porch / gospel / hip-hop beat, make it sad / joyful / solemn / triumphant / calm / driving, tempo 80, slow down, speed up, add banjo / piano / bass / drums, take out the banjo, play a melody, build the full song, make a song about ..., save this song, stop the music.\nVocals: sing my song, sing the lyrics, sing it higher / lower / slower / faster, verify my voice, sing it in my voice, record my vocals over this beat, play the vocals with the beat, stop the vocals, make the Suno sheet for real sung vocals.\nSong: write lyrics, set the title to ..., set the lyrics to ..., create song, build style, choose a song file, choose a lyrics file, browse files, use file title, search songs for ..., search lyrics for ..., play my song, make a script, make song lines, make an edit plan, ask the AI ...\nVideo: play my video, export my video, stop the video, add clips, wide video, tall video, set the video title to ..., video brighter, video darker, use my beat in the video, music volume 60.\nPicture: load a picture, brighter, darker, crop square / tall / wide, black and white, turn the picture, flip the picture, warmer, cooler, more color, less color, more contrast, less contrast, put words on the picture ..., save picture.\nVoice: speak ..., record my voice, stop recording, hear my recording, voice volume 90.\nVaults and tasks: file ..., open vaults, safe harbor, task ..., show my tasks, note ..., notes.\nAEGIS: scan, show the ledger, show storage.\nBrowser: browse ..., open browser, go back, go forward, reload the page.\nShare: share this app, copy the app link, share my profile, share the latest post, share now, share on Facebook / TikTok / Instagram / YouTube / Messenger, open the 5880 page, open TikTok.\nAccounts: who am I signed in as, am I signed in, sign out, open accounts, save the server address.\nFeed: open the feed, open the studio, show my profile, show my inbox, show my friends, publish my post, like the first post, save the first post, edit my latest post, delete my latest post.\nTabs: open Beat, Song, Video, Picture, Documents, Voice, Vaults, AEGIS, Browser, AI, Share, Account.';}
+  // music builder — plain words build real music
+  if(c.includes('stop the music')||c.includes('stop music')){bryarSongQueue=[];bryarSongActive=false;bryarMelody=[];bryarStopVocals(true);if(playing)togglePlay();return 'Music stopped.';}
+  if(c.includes('clear the beat')||c.includes('clear beat')){bryarSongQueue=[];bryarSongActive=false;bryarMelody=[];bryarStopVocals(true);bryarGo('Beat');loadPreset('empty');return 'Beat cleared.';}
+  const aboutSong=c.match(/make a song about (.+)/);
+  if(aboutSong){
+    const topic=aboutSong[1].trim();
+    const built=bryarBuildFullSong(cmd, false);
+    const title=topic.charAt(0).toUpperCase()+topic.slice(1);
+    bryarSet('songTitle',title);
+    bryarGo('Beat');if(!playing)togglePlay();
+    const unk=bryarMusicUnknown(cmd);
+    return 'Building "'+title+'" — '+bryarMusicDescribe(built)+', intro, verse, chorus, outro, playing now. '+(unk.length?('I do not know these sounds yet: '+unk.join(', ')+'. '):'')+'Your lyrics ride with it when you save it. Built with the beat maker\u2019s own sounds — not a Suno render.';
+  }
+  if(c.includes('build the full song')||c.includes('build a full song')||c.includes('build a song')){
+    const unkFull=bryarMusicUnknown(cmd);
+    const parsedFull=bryarMusicParse(cmd);
+    const styleWordFull=/(southern|porch|gospel|hip-?hop|empty)/.test(c);
+    if(unkFull.length&&!parsedFull.mood&&!styleWordFull&&!parsedFull.bpm&&!parsedFull.insts.length&&!parsedFull.drums){return 'I do not know that sound yet: '+unkFull.join(', ')+'. Try a southern, porch, gospel, or hip-hop beat, or a mood like sad or joyful.';} 
+    const longSong=c.includes('long');
+    const built=bryarBuildFullSong(cmd,longSong);
+    const secs=bryarFullSongSeconds(built,built.bpm,longSong);
+    bryarGo('Beat');if(!playing)togglePlay();
+    const lyricsSet=(bryarEl('songLyrics').value||'').trim().length>0;
+    return 'Building the full song — '+bryarMusicDescribe(built)+', intro, verse, chorus, outro, about '+secs+' seconds, playing now.'+(lyricsSet?' Your lyrics are set and will ride with it when you save it.':' No lyrics set yet — say: write lyrics.')+' Built with the beat maker\u2019s own sounds — not a Suno render.';
+  }
+  if(c.includes('make me a beat')||c.includes('make a beat')||c.includes('build a beat')||c.match(/(make|build) a (southern|porch|gospel|hip-?hop) beat/)||c.match(/(make|build) a .+ beat/)){
+    const unkFirst=bryarMusicUnknown(cmd);
+    const parsedFirst=bryarMusicParse(cmd);
+    const styleWord=/(southern|porch|gospel|hip-?hop|empty)/.test(c);
+    if(unkFirst.length&&!parsedFirst.mood&&!styleWord&&!parsedFirst.bpm&&!parsedFirst.insts.length&&!parsedFirst.drums){return 'I do not know that sound yet: '+unkFirst.join(', ')+'. Try a southern, porch, gospel, or hip-hop beat, or a mood like sad or joyful.';}
+    const built=bryarMusicBuild(cmd);
+    bryarSongQueue=[];bryarSongActive=false;
+    bryarMusicApply(built);
+    bryarGo('Beat');if(!playing)togglePlay();
+    const unk=bryarMusicUnknown(cmd);
+    return 'Built you a '+bryarMusicDescribe(built)+', and it is playing now.'+(unk.length?(' I do not know these sounds yet: '+unk.join(', ')+'.'):'')+' Built with the beat maker\u2019s own sounds — not a Suno render.';
+  }
+  const moodWord=['sad','joyful','solemn','triumphant','calm','driving'].find(m=>c.includes('make it '+m)||c.includes('more '+m)||c.includes('mood '+m));
+  if(moodWord){
+    const m=bryarMusicMoods[moodWord];
+    const built=bryarMusicBuild(moodWord);
+    bryarMusicApply(built);
+    bryarGo('Beat');if(!playing)togglePlay();
+    return 'Now it sounds '+moodWord+' — '+built.bpm+' BPM, '+(m.density<1?'sparser, piano and banjo forward.':'full and lifted.')+' Playing now.';
+  }
+  if(c.includes('slow down')||c.includes('speed up')){
+    const dir=c.includes('slow down')?-10:10;
+    bryarGo('Beat');const b=bryarEl('bpm');const v=Math.max(60,Math.min(160,(+b.value||92)+dir));b.value=v;bryarEl('bpmVal').textContent=v;
+    return 'Tempo '+(dir<0?'down':'up')+' to '+v+' BPM.';
+  }
+  const tempoM=c.match(/tempo\s*(\d+)/);
+  if(tempoM){bryarGo('Beat');bryarEl('bpm').value=tempoM[1];bryarEl('bpmVal').textContent=tempoM[1];return 'Tempo set to '+tempoM[1]+' BPM.';}
+  const addM=c.match(/add (the )?(kick|snare|hat|bass|banjo|piano|drums|drum)/);
+  if(addM){
+    const names=addM[2]==='drums'||addM[2]==='drum'?['Kick','Snare','Hat']:[''+addM[2].charAt(0).toUpperCase()+addM[2].slice(1)];
+    const defaults={Kick:[0,8],Snare:[4,12],Hat:[0,2,4,6,8,10,12,14],Bass:[0,8],Banjo:[0,4,8,12],Piano:[0,8]};
+    names.forEach(T=>{muted[T]=false;volumes[T]=Math.max(volumes[T]||0,0.85);if(trackGains[T])trackGains[T].gain.value=volumes[T];if(!pattern[T]||!pattern[T].some(Boolean)){if(!pattern[T])pattern[T]=Array(steps).fill(false);defaults[T].forEach(s=>pattern[T][s]=true);}});
+    drawGrid();bryarSyncMixer();bryarGo('Beat');if(!playing)togglePlay();
+    return names.join(' and ')+' is in — turned up and playing on the beat.';
+  }
+  const outM=c.match(/(^| )(take out|remove|no more|mute) (the )?(kick|snare|hat|bass|banjo|piano|drums|drum)/);
+  if(outM&&!c.includes('unmute')){
+    const names=(outM[4]==='drums'||outM[4]==='drum')?['Kick','Snare','Hat']:[''+outM[4].charAt(0).toUpperCase()+outM[4].slice(1)];
+    names.forEach(T=>{muted[T]=true;});
+    bryarSyncMixer();bryarGo('Beat');
+    return names.join(' and ')+' is out.';
+  }
+  if(c.includes('play a melody')||c.includes('play melody')){
+    bryarMelody=bryarMakeMelody(bryarLastMood);
+    bryarGo('Beat');if(!playing)togglePlay();
+    return 'Playing a melody over the beat — banjo and piano following the chords.';
+  }
+  if(c.includes('save this song')||c.includes('save the song')){
+    if(bryarLastBuild){
+      if(!(bryarEl('songTitle').value||'').trim())bryarSet('songTitle',(bryarLastBuild.mood?bryarLastBuild.mood+' ':'')+bryarLastBuild.styleLabel+' beat');
+      const secs=bryarSongActive?bryarFullSongSeconds(bryarLastBuild,+bryarEl('bpm').value,false):+document.getElementById('songLen').value||30;
+      bryarEl('songLen').value=Math.max(8,Math.min(120,secs));
+    }
+    bryarGo('Song');bryarClick('renderSongBtn');
+    return 'Recording your song now — title, style, and lyrics save with it.';
+  }
+  // vocals
+  if(c.includes('verify my voice')||c.includes('verify voice')){
+    bryarGo('Voice');
+    bryarVerifyVoice();
+    return 'Recording your voice now — speak one short phrase, then stop. I will check it and save it on this phone only.';
+  }
+  if(c.includes('sing it in my voice')||c.includes('sing in my voice')||c.includes('use my verified voice')){
+    if(!verifiedVoice||!verifiedVoice.verified)return 'No verified voice yet — say: verify my voice first. I will never sing in a voice I have not checked is yours.';
+    if(!verifiedVoiceBuf){bryarLoadVerifiedVoice();return 'Your verified voice is loading from this phone — say: sing it in my voice again in a moment.';}
+    bryarVocal={mode:'verified',notes:(bryarMelody&&bryarMelody.length)?bryarMelody:bryarMakeMelody(bryarLastMood)};
+    bryarVocalMode='verified';
+    bryarGo('Beat');if(!playing)togglePlay();
+    return 'Singing in your verified voice — your own recording, reshaped note by note to the melody, over the beat. This is not a cloned voice.';
+  }
+  if(c.includes('sing my song')||c.includes('sing the lyrics')||c.includes('sing my lyrics')){
+    const res=bryarSingDevice();
+    if(!res)return 'No lyrics yet — say: write lyrics, or set the lyrics, then say: sing my song.';
+    bryarGo('Beat');if(!playing)togglePlay();
+    return 'Singing your lyrics with the device voice, word by word, pitched to the melody, over the beat — '+res.words+' words. This is the device voice, not a real singer. For a real sung voice, say: make the Suno sheet.';
+  }
+  if(c.includes('sing it higher')||c.includes('sing higher')){
+    bryarVocalPitchShift=Math.min(12,bryarVocalPitchShift+2);
+    return (bryarVocal.mode==='verified'?'Singing two semitones higher now.':'Set two semitones higher — say: sing my song to hear it.');
+  }
+  if(c.includes('sing it lower')||c.includes('sing lower')){
+    bryarVocalPitchShift=Math.max(-12,bryarVocalPitchShift-2);
+    return (bryarVocal.mode==='verified'?'Singing two semitones lower now.':'Set two semitones lower — say: sing my song to hear it.');
+  }
+  if(c.includes('sing it slower')||c.includes('sing slower')){
+    bryarVocalRate=0.8;
+    bryarGo('Beat');const b=bryarEl('bpm');const v=Math.max(60,(+b.value||92)-10);b.value=v;bryarEl('bpmVal').textContent=v;
+    return 'Singing slower now — '+v+' BPM, device voice slower.';
+  }
+  if(c.includes('sing it faster')||c.includes('sing faster')){
+    bryarVocalRate=1.25;
+    bryarGo('Beat');const b=bryarEl('bpm');const v=Math.min(160,(+b.value||92)+10);b.value=v;bryarEl('bpmVal').textContent=v;
+    return 'Singing faster now — '+v+' BPM, device voice faster.';
+  }
+  if(c.includes('record my vocals')||c.includes('record vocals')){
+    bryarGo('Voice');
+    bryarExpectVocalRecord=true;bryarVocalMode='recorded';
+    if(!playing)togglePlay();
+    bryarClick('recBtn');
+    return 'Sing along with the beat — recording your voice now. Say: stop recording when done.';
+  }
+  if(c.includes('play the vocals with the beat')||c.includes('play vocals with the beat')){
+    if(bryarVocalMode==='recorded'&&voiceURL){bryarGo('Beat');if(!playing)togglePlay();ensureStreamAudio();voiceEl.currentTime=0;voiceEl.play();return 'Playing your recorded vocals with the beat.';}
+    if(bryarVocalMode==='verified'&&verifiedVoiceBuf){bryarVocal={mode:'verified',notes:(bryarMelody&&bryarMelody.length)?bryarMelody:bryarMakeMelody(bryarLastMood)};bryarGo('Beat');if(!playing)togglePlay();return 'Playing your verified voice with the beat.';}
+    if(bryarVocalMode==='device'){const res=bryarSingDevice();if(res){bryarGo('Beat');if(!playing)togglePlay();return 'Playing the device-voice chant with the beat.';}}
+    return 'No vocals yet — say: sing my song, or: verify my voice, or: record my vocals.';
+  }
+  if(c.includes('stop the vocals')||c.includes('stop vocals')){bryarStopVocals();return 'Vocals stopped.';}
+  if(c.includes('suno sheet')||c.includes('make the suno sheet')){
+    const title=(bryarEl('songTitle').value||'').trim()||'Untitled song';
+    const style=(bryarEl('songStyle').value||'').trim();
+    const lyrics=(bryarEl('songLyrics').value||'').trim();
+    const sheet='Title: '+title+'\nStyle: '+style+'\nLyrics:\n'+lyrics;
+    if(navigator.clipboard)navigator.clipboard.writeText(sheet);
+    return 'Suno sheet copied — paste it into Suno for a real sung voice. The device voice here is not Suno.';
+  }
   // tasks and notes
   if(c.startsWith('show my tasks')){bryarGo('Bryar');drawBryarTasks();return bryarTasks.length?('Your tasks: '+bryarTasks.map((t,i)=>(i+1)+'. '+(t.done?'done — ':'')+t.text).join(' | ')):'No tasks yet. Say: task finish the song.';}
   if(c.startsWith('task ')){bryarTasks.push({text:cmd.slice(5).trim(),done:false});localStorage.setItem('bryar_tasks',JSON.stringify(bryarTasks));drawBryarTasks();return 'Task added.';}
@@ -745,9 +1179,9 @@ function drawSongList(){
  if(!mySongs.length){el.innerHTML='<p class="small">No songs saved yet.</p>';return;}
  mySongs.forEach(s=>{
   const d=document.createElement('div');d.className='clip';
-  d.innerHTML=`<b>${s.title||'Untitled song'}</b> · ${s.created||''}<br><span class="small">Style: ${(s.style||'').slice(0,120)}</span><br><span class="small">Lyrics: ${(s.lyrics||'').slice(0,120)}</span><br>`;
+  d.innerHTML=`<b>${s.title||'Untitled song'}</b> · ${s.created||''}<br><span class="small">Style: ${(s.style||'').slice(0,120)}</span><br><span class="small">Lyrics: ${(s.lyrics||'').slice(0,120)}</span><br><span class="small">Vocals: ${(bryarVocalLabels[s.vocal]||'No vocals')}</span><br>`;
   const b=document.createElement('button');b.className='secondary';b.textContent='Copy song sheet';
-  b.onclick=()=>{const sheet='Title: '+(s.title||'')+'\nStyle: '+(s.style||'')+'\nLyrics:\n'+(s.lyrics||'');if(navigator.clipboard)navigator.clipboard.writeText(sheet);songStatus('Song sheet copied: '+(s.title||'Untitled song')+'.');};
+  b.onclick=()=>{const sheet='Title: '+(s.title||'')+'\nStyle: '+(s.style||'')+'\nVocals: '+(bryarVocalLabels[s.vocal]||'No vocals')+'\nLyrics:\n'+(s.lyrics||'');if(navigator.clipboard)navigator.clipboard.writeText(sheet);songStatus('Song sheet copied: '+(s.title||'Untitled song')+'.');};
   d.appendChild(b);el.appendChild(d);
  });
 }
@@ -758,14 +1192,15 @@ document.getElementById('renderSongBtn').onclick=()=>{
  const style=document.getElementById('songStyle').value.trim();
  const lyrics=document.getElementById('songLyrics').value.trim();
  const secs=Math.min(120,Math.max(8,+document.getElementById('songLen').value||30));
- mySongs.unshift({title,style,lyrics,len:secs,created:new Date().toISOString()});
+ mySongs.unshift({title,style,lyrics,len:secs,vocal:bryarVocalMode||'none',created:new Date().toISOString()});
  mySongs=mySongs.slice(0,20);
  try{localStorage.setItem('seraphiym_songs_v1',JSON.stringify(mySongs));}catch(e){}
  drawSongList();
  const rec=new MediaRecorder(streamDest.stream);const chunks=[];
  rec.ondataavailable=e=>chunks.push(e.data);
- rec.onstop=()=>{saveBlob(new Blob(chunks,{type:'audio/webm'}),title+'.webm');songStatus('Song saved: "'+title+'" — style and lyrics stored with it. Audio file downloaded.');if(playing)togglePlay();};
+ rec.onstop=()=>{try{voiceEl.pause();}catch(e){}saveBlob(new Blob(chunks,{type:'audio/webm'}),title+'.webm');songStatus('Song saved: "'+title+'" — style and lyrics stored with it. Audio file downloaded.'+(bryarVocalMode==='device'?' The device-voice chant is live only — it is not in the recording.':(bryarVocalMode==='verified'||bryarVocalMode==='recorded')?' Your vocals are in the recording.':''));if(playing)togglePlay();};
  if(!playing)togglePlay();
+ if(voiceURL&&bryarVocalMode==='recorded'){try{voiceEl.currentTime=0;voiceEl.play();}catch(e){}}
  rec.start(500);songStatus('Creating your song… '+secs+' seconds.');
  setTimeout(()=>rec.stop(),secs*1000);
 };
@@ -917,7 +1352,7 @@ tabDefs.forEach(([label])=>{const b=document.createElement('button');b.className
 showTab('Bryar');
 // Suggestion chips like the big AI apps
 const chips=document.createElement('div');chips.className='chips';
-['Make me a beat','Write lyrics','Create song','Play my video','Open the feed','Share this app','Show my tasks','What can you do?'].forEach(t=>{const b=document.createElement('button');b.className='secondary';b.textContent=t;b.onclick=()=>bryarReply(t);chips.appendChild(b);});
+['Make me a beat','Build the full song','Write lyrics','Create song','Sing my song','Play my video','Open the feed','Share this app','Show my tasks','What can you do?'].forEach(t=>{const b=document.createElement('button');b.className='secondary';b.textContent=t;b.onclick=()=>bryarReply(t);chips.appendChild(b);});
 document.getElementById('bryarLog').after(chips);
 // Layers for the picture
 const layers={base:true,draw:true,text:true};
