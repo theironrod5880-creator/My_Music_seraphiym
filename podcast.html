@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Among the Lampstands, by the man born in the mud</title>
+<meta name="description" content="Among the Lampstands, by the man born in the mud — Revelation 1:9-20.">
+<meta property="og:title" content="Among the Lampstands, by the man born in the mud">
+<meta property="og:type" content="music.song">
+<style>
+body{font-family:Georgia,serif;background:#14101d;color:#f3ead8;margin:0;padding:2rem 1rem;text-align:center}
+main{max-width:640px;margin:0 auto}
+h1{font-size:2rem;line-height:1.25}
+.by{font-style:italic;color:#cbb8ff}
+audio{width:100%;margin:1.5rem 0}
+#status{color:#bdb3a4;font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Among the Lampstands</h1>
+<p class="by">by the man born in the mud</p>
+<p>Revelation 1:9&ndash;20 &mdash; the Son of man among the seven golden lampstands.</p>
+<audio id="player" controls preload="metadata"></audio>
+<p id="status">Loading episode&hellip;</p>
+</main>
+<script>
+(async function(){
+  var status=document.getElementById('status');
+  try{
+    var parts=[];
+    for(var i=0;i<7;i++){
+      var r=await fetch('podcast-audio/part-'+i+'.b64');
+      if(!r.ok) throw new Error('part '+i);
+      parts.push(await r.text());
+      status.textContent='Loading episode\u2026 '+Math.round((i+1)/7*100)+'%';
+    }
+    var bin=atob(parts.join('').replace(/\s/g,''));
+    var bytes=new Uint8Array(bin.length);
+    for(var j=0;j<bin.length;j++) bytes[j]=bin.charCodeAt(j);
+    var url=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+    document.getElementById('player').src=url;
+    status.textContent='Ready \u2014 press play.';
+  }catch(e){
+    status.textContent='Episode failed to load. Please refresh.';
+  }
+})();
+</script>
+</body>
+</html>
