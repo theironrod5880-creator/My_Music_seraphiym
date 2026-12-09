@@ -337,7 +337,7 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <pre class="out" id="aiOut">Your AI Tools results will appear here.</pre>
 
 <h3>Instrumental creation</h3>
-<p class="small">Suno-style instrumental creation: describe the sound, pick mood, instruments, tempo, key, and sections, then Create. This creates an arrangement on this phone with WebAudio instruments — it is not Suno AI itself. Copy the Suno sheet to generate the real Suno version.</p>
+<p class="small">Suno-style instrumental creation: describe the sound, pick mood, instruments, tempo, key, and sections, then Create. Every instrument plays full chords and voicings like a master musician — piano two hands, strummed guitar chords, banjo rolls, harmony lines, walking bass — over a real chord progression for your key, style, and mood. This creates an arrangement on this phone with WebAudio instruments — it is not Suno AI itself. Copy the Suno sheet to generate the real Suno version.</p>
 <label>Title <input id="instTitle" type="text" placeholder="Instrumental title"></label>
 <label>Style prompt <textarea id="instStyle" rows="4">Southern Gothic hip-hop instrumental, slow dragging groove, dusty stripped-down underground production, banjo lead and harmonica over gritty minor-key slide guitar, heavy kick and deep bass, soft chorus harmony pads; solemn and triumphant gospel mood, sparse verses opening into a broad chorus and a fading outro. Instrumental only, no vocals.</textarea></label>
 <div class="row">
@@ -364,7 +364,7 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <label><input type="checkbox" data-inst="Harmonica" checked> Harmonica</label>
 <label><input type="checkbox" data-inst="SlideGuitar" checked> Slide guitar</label>
 </div>
-<p class="small">Bryar has full access to this music maker: tell him to add or remove any instrument, set style, mood, tempo, key, length, or sections, then create, play, stop, save, export WAV, or copy the Suno sheet.</p>
+<p class="small">Bryar has full access to this music maker and builds with the same full-chord engine: tell him to add or remove any instrument, set style, mood, tempo, key, length, or sections, then create, play, stop, save, export WAV, or copy the Suno sheet.</p>
 <div class="row">
 <label>Tempo <span id="bpmVal">92</span> BPM <input id="bpm" type="range" min="60" max="160" value="92"></label>
 <label>Master <input id="master" type="range" min="0" max="100" value="80"></label>
@@ -406,7 +406,7 @@ const steps=16;
 let pattern={};
 let volumes={Kick:.9,Snare:.8,Hat:.55,Bass:.85,Banjo:.8,Piano:.75,ElectricGuitar:.55,AcousticGuitar:.6,BootStomp:.9,Drums:.8,Saxophone:.55,Tuba:.7,Fiddle:.5,Violin:.45,Flute:.45,Harmonica:.5,SlideGuitar:.55};
 let muted={};
-let ctx=null,masterGain=null,trackGains={},playing=false,currentStep=0,nextTime=0,timer=null,instKeyShift=0;
+let ctx=null,masterGain=null,masterComp=null,trackGains={},playing=false,currentStep=0,nextTime=0,timer=null,instKeyShift=0;
 let instMasterMutedForVideo=false;
 const chords=[
  {root:110.00,notes:[220,261.63,329.63],name:"Am"},
@@ -427,52 +427,269 @@ function loadPreset(name){
 function ensureAudio(){
  if(ctx)return;
  ctx=new (window.AudioContext||window.webkitAudioContext)();
- masterGain=ctx.createGain();masterGain.gain.value=instMasterMutedForVideo?0:document.getElementById('master').value/100;if(!instMasterMutedForVideo)masterGain.connect(ctx.destination);
+ masterGain=ctx.createGain();masterGain.gain.value=instMasterMutedForVideo?0:document.getElementById('master').value/100;
+ masterComp=ctx.createDynamicsCompressor();masterComp.threshold.value=-16;masterComp.ratio.value=6;masterComp.connect(ctx.destination);
+ if(!instMasterMutedForVideo)masterGain.connect(masterComp);
  tracks.forEach(t=>{const g=ctx.createGain();g.gain.value=volumes[t];g.connect(masterGain);trackGains[t]=g;});
 }
 function noiseBuffer(){const b=ctx.createBuffer(1,ctx.sampleRate*1,ctx.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;}
 let cachedNoise=null;
-function playKick(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(trackGains.Kick);o.start(t);o.stop(t+.24);}
-function playSnare(t){if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.createBufferSource();n.buffer=cachedNoise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=1200;const g=ctx.createGain();g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);n.connect(f);f.connect(g);g.connect(trackGains.Snare);n.start(t);n.stop(t+.18);}
-function playHat(t){if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.createBufferSource();n.buffer=cachedNoise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=7000;const g=ctx.createGain();g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);n.connect(f);f.connect(g);g.connect(trackGains.Hat);n.start(t);n.stop(t+.07);}
-function playBass(freq,t){const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=freq;f.type='lowpass';f.frequency.value=500;g.gain.setValueAtTime(.8,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(f);f.connect(g);g.connect(trackGains.Bass);o.start(t);o.stop(t+.34);}
-function playBanjo(freq,t){const o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=freq;o2.type='triangle';o2.frequency.value=freq*2;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);o2.connect(g);g.connect(trackGains.Banjo);o.start(t);o2.start(t);o.stop(t+.3);o2.stop(t+.3);}
-function playPiano(freq,t){[1,2,3].forEach((h,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=i?'sine':'triangle';o.frequency.value=freq*h;g.gain.setValueAtTime(.55/(i+1),t);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);g.connect(trackGains.Piano);o.start(t);o.stop(t+.72);});}
-function playVoice(track,freq,t){
+function playKick(t,vel,dest){vel=vel==null?1:vel;const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(dest||trackGains.Kick);o.start(t);o.stop(t+.24);}
+function playSnare(t,vel,dest){vel=vel==null?1:vel;if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.createBufferSource();n.buffer=cachedNoise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=1200;const g=ctx.createGain();g.gain.setValueAtTime(.7*vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);n.connect(f);f.connect(g);g.connect(dest||trackGains.Snare);n.start(t);n.stop(t+.18);}
+function playHat(t,vel,open,dest){vel=vel==null?1:vel;if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.createBufferSource();n.buffer=cachedNoise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=7000;const g=ctx.createGain();const d=open?.34:.06;g.gain.setValueAtTime(.35*vel,t);g.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(f);f.connect(g);g.connect(dest||trackGains.Hat);n.start(t);n.stop(t+d+.02);}
+function playCrash(t,vel,dest){vel=vel==null?1:vel;if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.createBufferSource();n.buffer=cachedNoise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=4500;const g=ctx.createGain();g.gain.setValueAtTime(.4*vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);n.connect(f);f.connect(g);g.connect(dest||trackGains.Drums);n.start(t);n.stop(t+.95);}
+function playBass(freq,t,vel,dur){vel=vel==null?1:vel;dur=dur||.32;const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=freq;f.type='lowpass';f.frequency.value=500;g.gain.setValueAtTime(.8*vel,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(f);f.connect(g);g.connect(trackGains.Bass);o.start(t);o.stop(t+dur+.02);}
+function playBanjo(freq,t,vel){vel=vel==null?1:vel;const o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=freq;o2.type='triangle';o2.frequency.value=freq*2;g.gain.setValueAtTime(.34*vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);o2.connect(g);g.connect(trackGains.Banjo);o.start(t);o2.start(t);o.stop(t+.3);o2.stop(t+.3);}
+function playPiano(freq,t,vel,dur){vel=vel==null?1:vel;dur=dur||.7;[1,2,3].forEach((h,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=i?'sine':'triangle';o.frequency.value=freq*h;g.gain.setValueAtTime(.34*vel/(i+1),t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(trackGains.Piano);o.start(t);o.stop(t+dur+.02);});}
+function playVoice(track,freq,t,vel,dur){
  const dest=trackGains[track];if(!dest)return;
- const cfg={ElectricGuitar:{type:'sawtooth',dur:.35,vol:.32,filter:1800},AcousticGuitar:{type:'triangle',dur:.45,vol:.4,filter:2600},Saxophone:{type:'sawtooth',dur:.55,vol:.28,filter:1200,vib:5},Tuba:{type:'sine',dur:.6,vol:.65,filter:400},Fiddle:{type:'sawtooth',dur:.4,vol:.22,filter:3000,vib:6},Violin:{type:'triangle',dur:.7,vol:.3,filter:2400,vib:5},Flute:{type:'sine',dur:.6,vol:.35,filter:3200,vib:4},Harmonica:{type:'square',dur:.5,vol:.18,filter:1600,vib:5},SlideGuitar:{type:'triangle',dur:.65,vol:.35,filter:1800,slide:true}}[track];
+ vel=vel==null?1:vel;
+ const cfg={ElectricGuitar:{type:'sawtooth',dur:.35,vol:.2,filter:1800},AcousticGuitar:{type:'triangle',dur:.45,vol:.24,filter:2600},Saxophone:{type:'sawtooth',dur:.55,vol:.2,filter:1200,vib:5},Tuba:{type:'sine',dur:.6,vol:.6,filter:400},Fiddle:{type:'sawtooth',dur:.4,vol:.16,filter:3000,vib:6},Violin:{type:'triangle',dur:.7,vol:.2,filter:2400,vib:5},Flute:{type:'sine',dur:.6,vol:.26,filter:3200,vib:4},Harmonica:{type:'square',dur:.5,vol:.13,filter:1600,vib:5},SlideGuitar:{type:'triangle',dur:.65,vol:.22,filter:1800,slide:true}}[track];
  if(!cfg)return;
+ const d=dur||cfg.dur;
  const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();
  o.type=cfg.type;o.frequency.setValueAtTime(cfg.slide?freq*0.94:freq,t);
- if(cfg.slide)o.frequency.exponentialRampToValueAtTime(freq,t+.18);
+ if(cfg.slide)o.frequency.exponentialRampToValueAtTime(freq,t+Math.min(.22,d*.4));
  f.type='lowpass';f.frequency.value=cfg.filter;
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(cfg.vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+cfg.dur);
- if(cfg.vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=cfg.vib;lg.gain.value=freq*.006;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+cfg.dur);}
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(cfg.vol*vel,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ if(cfg.vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=cfg.vib;lg.gain.value=freq*.006;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+d);}
  if(track==='ElectricGuitar'){const ws=ctx.createWaveShaper();ws.curve=new Float32Array([-1,-.4,0,.4,1]);o.connect(ws);ws.connect(f);}else o.connect(f);
- f.connect(g);g.connect(dest);o.start(t);o.stop(t+cfg.dur+.05);
+ f.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.05);
 }
-function playBootStomp(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(42,t+.1);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(trackGains.BootStomp);o.start(t);o.stop(t+.2);if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.createBufferSource();n.buffer=cachedNoise;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const ng=ctx.createGain();ng.gain.setValueAtTime(.5,t);ng.gain.exponentialRampToValueAtTime(.001,t+.08);n.connect(f);f.connect(ng);ng.connect(trackGains.BootStomp);n.start(t);n.stop(t+.1);}
-function playDrums(step,t){if(step%4===0){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(48,t+.1);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(trackGains.Drums);o.start(t);o.stop(t+.22);}else{if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.createBufferSource();n.buffer=cachedNoise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=1800;const g=ctx.createGain();g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);n.connect(f);f.connect(g);g.connect(trackGains.Drums);n.start(t);n.stop(t+.15);}}
+function playBootStomp(t,vel){vel=vel==null?1:vel;const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(42,t+.1);g.gain.setValueAtTime(vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(trackGains.BootStomp);o.start(t);o.stop(t+.2);if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.createBufferSource();n.buffer=cachedNoise;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const ng=ctx.createGain();ng.gain.setValueAtTime(.5*vel,t);ng.gain.exponentialRampToValueAtTime(.001,t+.08);n.connect(f);f.connect(ng);ng.connect(trackGains.BootStomp);n.start(t);n.stop(t+.1);}
+function playKit(kind,t,vel){
+ const dest=trackGains.Drums;if(!dest)return;
+ if(kind==='kick')playKick(t,vel,dest);
+ else if(kind==='snare')playSnare(t,vel,dest);
+ else if(kind==='hat')playHat(t,vel,false,dest);
+ else if(kind==='hatOpen')playHat(t,vel,true,dest);
+ else if(kind==='crash')playCrash(t,vel,dest);
+}
+
+// ===== Full-chord master-musician engine (6.2) =====
+// One chord per bar from a real progression for the key/style/mood.
+// Every harmonic instrument plays full chords/voicings in its own way:
+// piano two hands, strummed guitar, power-chord stabs, banjo rolls over
+// chord tones, slide swells, harmonica chord, sax/flute harmony lines,
+// fiddle double-stops, violin pads, walking bass, root-fifth tuba, full
+// kit groove with fills. Humanized timing/velocity, section dynamics,
+// close-position voicings for smooth voice leading. The same event list
+// drives live play and WAV export, so what Earl hears is what exports.
+let instBar=0,instSectionName='Verse',instSectionBars=2,instBarInSection=0;
+const instNoteNames=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function instMidiFreq(m){return 440*Math.pow(2,(m-69)/12);}
+function instStyleMood(){
+ let style=null,mood=null;
+ try{if(typeof bryarLastBuild!=='undefined'&&bryarLastBuild){style=bryarLastBuild.style;mood=bryarLastBuild.mood;}}catch(e){}
+ if(!style&&typeof document!=='undefined'){const e=document.getElementById('instStyleSelect');if(e)style=e.value;}
+ if(!mood&&typeof document!=='undefined'){const e=document.getElementById('instMood');if(e)mood=e.value||null;}
+ return {style:style||'southern',mood:mood||null};
+}
+// [semitones above tonic, quality] — tonic is A minor, shifted by key.
+const instProgressions={
+ sad:[[0,'min'],[8,'maj'],[3,'maj'],[10,'maj']],
+ solemn:[[0,'min'],[8,'maj'],[3,'maj'],[10,'maj']],
+ calm:[[0,'min'],[8,'maj'],[3,'maj'],[10,'maj']],
+ joyful:[[3,'maj'],[10,'maj'],[0,'min'],[8,'maj']],
+ triumphant:[[3,'maj'],[10,'maj'],[0,'min'],[8,'maj']],
+ driving:[[0,'min'],[10,'maj'],[8,'maj'],[7,'maj']],
+ gospel:[[0,'min'],[5,'min'],[8,'maj'],[7,'maj']],
+ porch:[[0,'min'],[10,'maj'],[0,'min'],[7,'maj']],
+ hiphop:[[0,'min'],[5,'min'],[8,'maj'],[5,'min']],
+ southern:[[0,'min'],[8,'maj'],[10,'maj'],[0,'min']],
+ empty:[[0,'min'],[8,'maj'],[3,'maj'],[10,'maj']]
+};
+function instProgression(){
+ const sm=instStyleMood();
+ return instProgressions[sm.mood]||instProgressions[sm.style]||instProgressions.southern;
+}
+function instChordAt(bar){
+ const prog=instProgression();
+ const spec=prog[((bar%prog.length)+prog.length)%prog.length];
+ const shift=(typeof instKeyShift!=='undefined'?instKeyShift:0)||0;
+ const off=spec[0],quality=spec[1];
+ let root=45+off+shift; while(root>52)root-=12; while(root<40)root+=12;
+ const intervals=quality==='maj'?[0,4,7,11]:quality==='dim'?[0,3,6,10]:[0,3,7,10];
+ const flats=[3,5,8,10].includes(((shift%12)+12)%12)?['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B']:instNoteNames;const name=flats[((9+off+shift)%12+12)%12]+(quality==='min'?'m':quality==='dim'?'dim':'');
+ return {root:root,off:off,quality:quality,intervals:intervals,name:name,shift:shift};
+}
+function instProgressionNames(){
+ return instProgression().map((_,i)=>instChordAt(i).name);
+}
+// Close-position voicing of n chord tones centred near `center` midi —
+// inversions chosen so the voicing sits in the instrument's register and
+// moves as little as possible from chord to chord (voice leading).
+function instVoicing(chord,n,center){
+ const base=57+chord.off+chord.shift;
+ let best=null,bestScore=1e9;
+ for(let inv=0;inv<4;inv++){
+  const notes=[];
+  for(let i=0;i<n;i++){
+   const idx=inv+i;
+   notes.push(base+chord.intervals[idx%4]+12*Math.floor(idx/4));
+  }
+  for(let oct=-12;oct<=12;oct+=12){
+   const cand=notes.map(x=>x+oct);
+   const mean=cand.reduce((a,b)=>a+b,0)/cand.length;
+   const score=Math.abs(mean-center);
+   if(score<bestScore){bestScore=score;best=cand;}
+  }
+ }
+ return best;
+}
+function instHash(a,b,c){let h=(a*374761393+b*668265263+c*1274126177)>>>0;h=(h^(h>>13))*1274126177>>>0;return ((h^(h>>16))>>>0)/4294967295;}
+// Pure event generator: pat is the 16-step pattern, returns note events
+// {track,kind,midi,off (steps from this step),dur (steps),vel}.
+function instEvents(pat,step,bar,section,lastBar){
+ const ev=[];
+ const chord=instChordAt(bar),next=instChordAt(bar+1);
+ const sm=instStyleMood();
+ const sparse=(sm.mood==='sad'||sm.mood==='solemn'||sm.mood==='calm');
+ const secVel=section==='Intro'?.55:section==='Outro'?.5:section==='Chorus'?1:.82;
+ const present=T=>!!(pat[T]&&pat[T].some(Boolean));
+ const hit=T=>!!(pat[T]&&pat[T][step]);
+ const dyn=secVel*(section==='Chorus'?1:1);
+ function add(track,kind,midi,off,dur,vel){
+  const ti=tracks.indexOf(track);
+  const hum=(kind==='note'&&off===0)?(instHash(bar,step,ti)-.5)*.05:0;
+  const v=vel*dyn*(0.92+instHash(step,bar,ti+7)*.14);
+  ev.push({track:track,kind:kind,midi:midi,off:off+hum,dur:dur,vel:Math.max(.05,Math.min(1.15,v))});
+ }
+ function chordHit(track,notes,off,dur,vel,strum){
+  notes.forEach((m,i)=>add(track,'note',m,off+(strum?i*strum:0),dur,vel*(1-i*.06)));
+ }
+ const root=chord.root, fifth=root+7, third=root+chord.intervals[1];
+ const outroTail=(section==='Outro'&&lastBar);
+ // --- drums / percussion groove ---
+ if(hit('Kick'))add('Kick','kick',null,0,1,step===0?1:.85);
+ if(section==='Chorus'&&present('Kick')&&(step===10))add('Kick','kick',null,0,1,.7);
+ if(hit('Snare'))add('Snare','snare',null,0,1,.95);
+ if(hit('Hat'))add('Hat',step===14?'hatOpen':'hat',null,0,step===14?2:1,step%4===0?.8:.5);
+ if(section==='Chorus'&&present('Hat')&&step%2===1&&!sparse)add('Hat','hat',null,0,1,.32);
+ if(hit('BootStomp'))add('BootStomp','stomp',null,0,1,step===0?1:.8);
+ if(section==='Chorus'&&present('BootStomp')&&(step===4||step===12))add('BootStomp','stomp',null,0,1,.55);
+ if(present('Drums')){
+  if(step===0||step===8)add('Drums','kick',null,0,1,.9);
+  if(section==='Chorus'&&step===10)add('Drums','kick',null,0,1,.65);
+  if(step===4||step===12)add('Drums','snare',null,0,1,.9);
+  if(step%4===2)add('Drums','hat',null,0,1,.45);
+  if(section==='Chorus'&&step===0&&instBarInSection===0)add('Drums','crash',null,0,6,.7);
+  if(lastBar&&step===12){[0,1,2,3].forEach(i=>add('Drums','snare',null,i,1,.45+i*.18));}
+ }
+ if(lastBar&&step===12&&present('Snare')&&!present('Drums')){[2,3].forEach(i=>add('Snare','snare',null,i,1,.5+i*.15));}
+ // --- bass: walking root-fifth-octave-approach ---
+ if(present('Bass')&&(hit('Bass')||((step===4||step===12)&&(section==='Verse'||section==='Chorus')))){
+  const seq=[root,fifth,root+12,third+12];
+  const idx=[0,4,8,12].indexOf(step);
+  const m=idx>=0?seq[idx]:(step<8?root:fifth);
+  add('Bass','note',m,0,sparse?3.5:2.6,.95);
+  if(step===12&&!sparse)add('Bass','note',next.root-1,2,1.6,.6);
+  if(step===14)add('Bass','note',next.root+ (next.root<root?12:0) -2,0,1.6,.55);
+ }
+ // --- tuba: root-fifth foundation ---
+ if(hit('Tuba'))add('Tuba','note',step===0?root:fifth,0,7,.9);
+ // --- piano: two hands, inversions, arpeggio fill ---
+ if(present('Piano')&&(hit('Piano')||(section==='Chorus'&&(step===4||step===12)))){
+  if(!(section==='Intro'&&step!==0)&&!outroTail||step===0){
+   const bassNote=step%8===0?root+12:fifth;
+   add('Piano','note',bassNote,0,4,.85);
+   chordHit('Piano',instVoicing(chord,4,66),0,4.5,.8);
+  }
+ }
+ if(lastBar&&step===12&&present('Piano')&&section!=='Outro'){
+  instVoicing(chord,4,69).forEach((m,i)=>add('Piano','note',m,i,1.2,.55+i*.08));
+ }
+ // --- acoustic guitar: full strummed chords + bass runs ---
+ if(hit('AcousticGuitar')){
+  const g=[root+12,fifth,root+24,third+12,fifth+12].sort((a,b)=>a-b);
+  chordHit('AcousticGuitar',g,0,3.6,.85,.045);
+  if(!sparse&&section!=='Intro')chordHit('AcousticGuitar',g.slice(2),2,1.6,.45,-.03);
+ }
+ if(lastBar&&step===12&&present('AcousticGuitar')&&section!=='Outro'){
+  [root+12,third+12,fifth,next.root+11].forEach((m,i)=>add('AcousticGuitar','note',m,i,1.1,.6));
+ }
+ // --- electric guitar: power-chord stabs + harmony fill ---
+ if(hit('ElectricGuitar')){
+  chordHit('ElectricGuitar',[root+12,fifth,root+24],0,2.2,.9,.02);
+ }
+ if(lastBar&&step===12&&present('ElectricGuitar')&&section!=='Outro'){
+  instVoicing(chord,3,72).forEach((m,i)=>{add('ElectricGuitar','note',m,i,1.1,.6);add('ElectricGuitar','note',m-4,i,1.1,.4);});
+ }
+ // --- banjo: pinch chords + rolls over chord tones ---
+ if(hit('Banjo')){
+  const v=instVoicing(chord,3,72);
+  if(step%8===0)chordHit('Banjo',v,0,2,.8,.03);
+  const roll=[0,1,2,1];
+  const gaps=sparse?[0,2]:[0,1,2,3];
+  gaps.forEach(i=>add('Banjo','note',v[roll[i]]+(i===2?12:0),i,1.1,i===0?.75:.5));
+ }
+ // --- slide guitar: chord swells ---
+ if(hit('SlideGuitar'))chordHit('SlideGuitar',instVoicing(chord,3,67),0,7,.8,.06);
+ // --- harmonica: full chord tones ---
+ if(hit('Harmonica'))chordHit('Harmonica',instVoicing(chord,3,69),0,3.6,.85,.02);
+ // --- saxophone: harmony line in thirds ---
+ if(hit('Saxophone')){
+  const v=instVoicing(chord,3,70);
+  add('Saxophone','note',v[2],0,3.6,.9);
+  add('Saxophone','note',v[0],0,3.6,.65);
+ }
+ if(lastBar&&step===12&&present('Saxophone')&&section!=='Outro'){
+  instVoicing(chord,3,72).forEach((m,i)=>{add('Saxophone','note',m,i,1.1,.6);add('Saxophone','note',m-4,i,1.1,.42);});
+ }
+ // --- fiddle: double-stops ---
+ if(hit('Fiddle')){
+  const v=instVoicing(chord,3,74);
+  add('Fiddle','note',v[2],0,2.6,.85);
+  add('Fiddle','note',v[1],0,2.6,.7);
+ }
+ // --- violin: chord pads ---
+ if(hit('Violin'))chordHit('Violin',instVoicing(chord,4,70),0,7.5,.75,.04);
+ // --- flute: harmony above the chord ---
+ if(hit('Flute')){
+  const v=instVoicing(chord,3,79);
+  add('Flute','note',v[2],0,3.4,.85);
+  add('Flute','note',v[1],0,3.4,.55);
+ }
+ return ev;
+}
+function instSnapToChord(midi,bar){
+ const chord=instChordAt(bar);
+ const tones=[];
+ for(let o=-12;o<=24;o+=12)chord.intervals.forEach(iv=>tones.push(57+chord.off+chord.shift+iv+o));
+ let best=tones[0];
+ tones.forEach(t=>{if(Math.abs(t-midi)<Math.abs(best-midi))best=t;});
+ return best;
+}
+
 function scheduleStep(step,t){
- const baseChord=chords[Math.floor(step/4)%4];const kf=Math.pow(2,(instKeyShift||0)/12);const chord={root:baseChord.root*kf,notes:baseChord.notes.map(n=>n*kf)};
- if(pattern.Kick[step]&&!muted.Kick)playKick(t);
- if(pattern.Snare[step]&&!muted.Snare)playSnare(t);
- if(pattern.Hat[step]&&!muted.Hat)playHat(t);
- if(pattern.Bass[step]&&!muted.Bass)playBass(chord.root,t);
- if(pattern.Banjo[step]&&!muted.Banjo)playBanjo(chord.notes[step%3]*2,t);
- if(pattern.Piano[step]&&!muted.Piano)chord.notes.forEach(n=>playPiano(n,t));
- if(pattern.ElectricGuitar[step]&&!muted.ElectricGuitar)playVoice('ElectricGuitar',chord.notes[step%3],t);
- if(pattern.AcousticGuitar[step]&&!muted.AcousticGuitar)chord.notes.forEach(n=>playVoice('AcousticGuitar',n,t));
- if(pattern.BootStomp[step]&&!muted.BootStomp)playBootStomp(t);
- if(pattern.Drums[step]&&!muted.Drums)playDrums(step,t);
- if(pattern.Saxophone[step]&&!muted.Saxophone)playVoice('Saxophone',chord.notes[(step+1)%3]*2,t);
- if(pattern.Tuba[step]&&!muted.Tuba)playVoice('Tuba',chord.root/2,t);
- if(pattern.Fiddle[step]&&!muted.Fiddle)playVoice('Fiddle',chord.notes[step%3]*2,t);
- if(pattern.Violin[step]&&!muted.Violin)playVoice('Violin',chord.notes[(step+2)%3]*2,t);
- if(pattern.Flute[step]&&!muted.Flute)playVoice('Flute',chord.notes[step%3]*4,t);
- if(pattern.Harmonica[step]&&!muted.Harmonica)playVoice('Harmonica',chord.notes[(step+1)%3]*2,t);
- if(pattern.SlideGuitar[step]&&!muted.SlideGuitar)playVoice('SlideGuitar',chord.notes[step%3]*2,t);
- if(bryarMelody&&bryarMelody.length)bryarMelody.forEach(m=>{if(m.step===step){if(m.inst==='banjo'&&!muted.Banjo)playBanjo(m.freq,t);else if(m.inst==='piano'&&!muted.Piano)playPiano(m.freq,t);}});
+ const bpm=+document.getElementById('bpm').value||92;
+ const stepDur=60/bpm/4;
+ const lastBar=bryarSongQueue.length?(instBarInSection>=instSectionBars-1):(instBar%4===3);
+ instEvents(pattern,step,instBar,instSectionName,lastBar).forEach(e=>{
+  if(muted[e.track])return;
+  const et=t+e.off*stepDur, dur=e.dur*stepDur;
+  if(e.kind==='note'){
+   const f=instMidiFreq(e.midi);
+   if(e.track==='Bass')playBass(f,et,e.vel,Math.max(.18,dur));
+   else if(e.track==='Banjo')playBanjo(f,et,e.vel);
+   else if(e.track==='Piano')playPiano(f,et,e.vel,Math.max(.3,dur));
+   else playVoice(e.track,f,et,e.vel,Math.max(.25,dur));
+  }
+  else if(e.track==='Drums')playKit(e.kind,et,e.vel);
+  else if(e.kind==='kick')playKick(et,e.vel);
+  else if(e.kind==='snare')playSnare(et,e.vel);
+  else if(e.kind==='hat'||e.kind==='hatOpen')playHat(et,e.vel,e.kind==='hatOpen');
+  else if(e.kind==='stomp')playBootStomp(et,e.vel);
+  else if(e.kind==='crash')playCrash(et,e.vel);
+ });
+ if(bryarMelody&&bryarMelody.length)bryarMelody.forEach(m=>{
+  if(m.step===step){
+   const midi=instSnapToChord(Math.round(69+12*Math.log2(m.freq/440)),instBar);
+   const f=instMidiFreq(midi),fh=instMidiFreq(midi-4);
+   if(m.inst==='banjo'&&!muted.Banjo){playBanjo(f,t,.8);playBanjo(fh,t,.5);}
+   else if(m.inst==='piano'&&!muted.Piano){playPiano(f,t,.85);playPiano(fh,t,.55);}
+  }
+ });
  if(bryarVocal&&bryarVocal.mode==='verified'&&bryarVocal.notes.length)bryarVocal.notes.forEach(n=>{if(n.step===step)bryarPlayVocalSlice(n.freq,t);});
 }
 function scheduler(){
@@ -483,7 +700,7 @@ function scheduler(){
   const drawStep=currentStep;
   setTimeout(()=>highlight(drawStep),Math.max(0,(nextTime-ctx.currentTime)*1000));
   nextTime+=stepDur;currentStep=(currentStep+1)%steps;
-  if(currentStep===0&&bryarSongQueue.length)bryarSongBar();
+  if(currentStep===0){instBar++;instBarInSection++;if(bryarSongQueue.length)bryarSongBar();}
  }
 }
 function highlight(step){}
@@ -491,7 +708,7 @@ function setInstrumentalMasterAudible(audible){
  instMasterMutedForVideo=!audible;
  if(!masterGain)return;
  try{masterGain.disconnect();}catch(e){}
- if(audible){masterGain.gain.value=document.getElementById('master').value/100;masterGain.connect(ctx.destination);if(typeof streamDest!=='undefined'&&streamDest)masterGain.connect(streamDest);}
+ if(audible){masterGain.gain.value=document.getElementById('master').value/100;masterGain.connect(masterComp||ctx.destination);if(typeof streamDest!=='undefined'&&streamDest)masterGain.connect(streamDest);}
  else masterGain.gain.value=0;
 }
 function hardStopInstrumentalForVideo(){
@@ -508,7 +725,7 @@ function togglePlay(){
  ensureAudio();ctx.resume();
  if(playing){playing=false;clearInterval(timer);const pb=document.getElementById('instPlayBtn');if(pb)pb.textContent='▶ Play instrumental';highlight(-1);return;}
  setInstrumentalMasterAudible(true);
- playing=true;currentStep=0;nextTime=ctx.currentTime+.06;timer=setInterval(scheduler,25);const pb=document.getElementById('instPlayBtn');if(pb)pb.textContent='⏸ Pause instrumental';
+ playing=true;currentStep=0;instBar=0;instBarInSection=0;if(bryarSongQueue.length){instSectionName=bryarSongQueue[0].name;instSectionBars=bryarSongQueue[0].bars||1;}nextTime=ctx.currentTime+.06;timer=setInterval(scheduler,25);const pb=document.getElementById('instPlayBtn');if(pb)pb.textContent='⏸ Pause instrumental';
 }
 function drawGrid(){}
 function drawMixer(){}
@@ -529,7 +746,7 @@ function createInstrumental(){
  const styleSel=document.getElementById('instStyleSelect').value;
  const mood=document.getElementById('instMood').value;
  const desc=(mood?mood+' ':'')+(styleSel==='hiphop'?'hip-hop':styleSel);
- const built=bryarMusicBuild(desc);
+ const built=bryarMusicBuild(desc);built.style=styleSel;built.mood=mood||built.mood;
  built.bpm=+document.getElementById('bpm').value||built.bpm;
  instKeyShift=+document.getElementById('instKey').value||0;
  bryarMusicApply(built);
@@ -547,7 +764,7 @@ function createInstrumental(){
  document.getElementById('instTitle').value=title;
  const st=document.getElementById('songTitle');if(st)st.value=title;
  const ss=document.getElementById('songStyle');if(ss)ss.value=document.getElementById('instStyle').value;
- instStatus('Created "'+title+'" — '+built.styleLabel+', '+built.bpm+' BPM, sections: '+bryarSongQueue.map(x=>x.name).join(', ')+'. On-device arrangement, not Suno AI. Tap Play instrumental, Save, Export WAV, or Copy Suno sheet.');
+ instStatus('Created "'+title+'" — '+built.styleLabel+', '+built.bpm+' BPM, chords '+instProgressionNames().join(' – ')+' (full chords on every instrument), sections: '+bryarSongQueue.map(x=>x.name).join(', ')+'. On-device arrangement, not Suno AI. Tap Play instrumental, Save, Export WAV, or Copy Suno sheet.');
  return built;
 }
 function startInstrumental(){if(!bryarLastBuild)createInstrumental();ensureAudio();ctx.resume();if(!playing)togglePlay();instStatus('Playing your instrumental.');}
@@ -558,12 +775,12 @@ function instrumentalSheet(){
  const style=document.getElementById('instStyle').value.trim();
  const secs=instSectionsChosen().join(', ')||'Verse, Chorus';
  const key=document.getElementById('instKey').selectedOptions[0].textContent;
- return 'Title: '+title+'\nStyle: '+style+'\nInstruments: '+instChosen().join(', ')+'\nTempo: '+(document.getElementById('bpm').value||92)+' BPM\nKey: '+key+'\nSections: '+secs+'\nInstrumental only, no vocals.\n[Intro]\n[Verse]\n[Chorus]\n[Outro]';
+ return 'Title: '+title+'\nStyle: '+style+'\nInstruments: '+instChosen().join(', ')+'\nTempo: '+(document.getElementById('bpm').value||92)+' BPM\nKey: '+key+'\nChords: '+instProgressionNames().join(' – ')+' (full chords, master-musician voicings)\nSections: '+secs+'\nInstrumental only, no vocals.\n[Intro]\n[Verse]\n[Chorus]\n[Outro]';
 }
 function saveInstrumental(){
  if(!bryarLastBuild)createInstrumental();
  const title=document.getElementById('instTitle').value.trim()||'Untitled instrumental';
- const entry={title,style:document.getElementById('instStyle').value.trim(),instruments:instChosen(),lyrics:'[Instrumental]',len:30,vocal:'none',instrumental:true,created:new Date().toISOString()};
+ const entry={title,style:document.getElementById('instStyle').value.trim(),instruments:instChosen(),chords:instProgressionNames(),lyrics:'[Instrumental]',len:30,vocal:'none',instrumental:true,created:new Date().toISOString()};
  try{mySongs.unshift(entry);mySongs=mySongs.slice(0,20);localStorage.setItem('seraphiym_songs_v1',JSON.stringify(mySongs));drawSongList();}catch(e){}
  instStatus('Saved to My Songs: "'+title+'".');
  return entry;
@@ -576,36 +793,53 @@ async function exportInstrumentalWav(){
  const totalSteps=queue.reduce((a,x)=>a+(x.bars||1)*16,0);
  const dur=Math.min(120,totalSteps*stepDur+1);
  const oc=new OfflineAudioContext(2,Math.ceil(44100*dur),44100);
- const master=oc.createGain();master.gain.value=0.8;master.connect(oc.destination);
+ const master=oc.createGain();master.gain.value=0.8;
+ const comp=oc.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=6;
+ master.connect(comp);comp.connect(oc.destination);
  const gains={};tracks.forEach(t=>{const g=oc.createGain();g.gain.value=muted[t]?0:(volumes[t]||0.7);g.connect(master);gains[t]=g;});
  const noise=oc.createBuffer(1,44100,44100);const nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
- function osc(type,freq,t,dur2,vol,dest){const o=oc.createOscillator(),g=oc.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur2);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur2+.02);}
- function nz(t,freq,dur2,vol,dest){const n=oc.createBufferSource();n.buffer=noise;const f=oc.createBiquadFilter();f.type='highpass';f.frequency.value=freq;const g=oc.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur2);n.connect(f);f.connect(g);g.connect(dest);n.start(t);n.stop(t+dur2+.02);}
- let stepIndex=0;
+ function osc(type,freq,t,dur2,vol,dest,slide){const o=oc.createOscillator(),g=oc.createGain();o.type=type;if(slide){o.frequency.setValueAtTime(freq*0.94,t);o.frequency.exponentialRampToValueAtTime(freq,t+Math.min(.22,dur2*.4));}else o.frequency.value=freq;g.gain.setValueAtTime(Math.max(.0001,vol),t);g.gain.exponentialRampToValueAtTime(.001,t+dur2);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur2+.02);}
+ function nz(t,freq,dur2,vol,dest,lp){const n=oc.createBufferSource();n.buffer=noise;const f=oc.createBiquadFilter();f.type=lp?'lowpass':'highpass';f.frequency.value=freq;const g=oc.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur2);n.connect(f);f.connect(g);g.connect(dest);n.start(t);n.stop(t+dur2+.02);}
+ function kickAt(t,vel,dest){const o=oc.createOscillator(),g=oc.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(dest);o.start(t);o.stop(t+.24);}
+ const voiceCfg={Piano:['triangle',.17],AcousticGuitar:['triangle',.13],ElectricGuitar:['sawtooth',.1],Banjo:['square',.15],Bass:['sawtooth',.36],Tuba:['sine',.42],Saxophone:['sawtooth',.11],Fiddle:['sawtooth',.08],Violin:['triangle',.1],Flute:['sine',.15],Harmonica:['square',.07],SlideGuitar:['triangle',.13]};
+ let stepIndex=0,exportBar=0;
  for(const sec of queue){
   const pat=bryarCopyPattern(sec.pattern||{});
-  for(let bar=0;bar<(sec.bars||1);bar++)for(let step=0;step<16;step++){
-   const t=0.05+stepIndex*stepDur;stepIndex++;
-   const bc=chords[Math.floor(step/4)%4];const kf=Math.pow(2,(instKeyShift||0)/12);
-   if(pat.Kick[step]&&!muted.Kick){const o=oc.createOscillator(),g=oc.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(gains.Kick);o.start(t);o.stop(t+.24);}
-   if(pat.Snare[step]&&!muted.Snare)nz(t,1200,.16,.7,gains.Snare);
-   if(pat.Hat[step]&&!muted.Hat)nz(t,7000,.06,.35,gains.Hat);
-   if(pat.Bass[step]&&!muted.Bass)osc('sawtooth',bc.root*kf,t,.32,.5,gains.Bass);
-   if(pat.Banjo[step]&&!muted.Banjo)osc('square',bc.notes[step%3]*2*kf,t,.28,.3,gains.Banjo);
-   if(pat.Piano[step]&&!muted.Piano)bc.notes.forEach(n=>osc('triangle',n*kf,t,.7,.3,gains.Piano));
-   if(pat.ElectricGuitar[step]&&!muted.ElectricGuitar)osc('sawtooth',bc.notes[step%3]*kf,t,.35,.22,gains.ElectricGuitar);
-   if(pat.AcousticGuitar[step]&&!muted.AcousticGuitar)bc.notes.forEach(n=>osc('triangle',n*kf,t,.45,.2,gains.AcousticGuitar));
-   if(pat.BootStomp[step]&&!muted.BootStomp){osc('sine',55*kf,t,.18,.8,gains.BootStomp);nz(t,300,.08,.3,gains.BootStomp);}
-   if(pat.Drums[step]&&!muted.Drums){if(step%4===0)osc('sine',60*kf,t,.2,.7,gains.Drums);else nz(t,1800,.13,.4,gains.Drums);}
-   if(pat.Saxophone[step]&&!muted.Saxophone)osc('sawtooth',bc.notes[(step+1)%3]*2*kf,t,.55,.18,gains.Saxophone);
-   if(pat.Tuba[step]&&!muted.Tuba)osc('sine',bc.root/2*kf,t,.6,.55,gains.Tuba);
-   if(pat.Fiddle[step]&&!muted.Fiddle)osc('sawtooth',bc.notes[step%3]*2*kf,t,.4,.14,gains.Fiddle);
-   if(pat.Violin[step]&&!muted.Violin)osc('triangle',bc.notes[(step+2)%3]*2*kf,t,.7,.2,gains.Violin);
-   if(pat.Flute[step]&&!muted.Flute)osc('sine',bc.notes[step%3]*4*kf,t,.6,.22,gains.Flute);
-   if(pat.Harmonica[step]&&!muted.Harmonica)osc('square',bc.notes[(step+1)%3]*2*kf,t,.5,.12,gains.Harmonica);
-   if(pat.SlideGuitar[step]&&!muted.SlideGuitar)osc('triangle',bc.notes[step%3]*2*kf,t,.65,.22,gains.SlideGuitar);
-   (sec.melody||[]).forEach(m=>{if(m.step===step)osc(m.inst==='piano'?'triangle':'square',m.freq*kf,t,.4,.3,m.inst==='piano'?gains.Piano:gains.Banjo);});
+  const savedBarInSection=instBarInSection;
+  for(let bar=0;bar<(sec.bars||1);bar++){
+   instBarInSection=bar;
+   for(let step=0;step<16;step++){
+    const t=0.05+stepIndex*stepDur;stepIndex++;
+    instEvents(pat,step,exportBar,sec.name||'Verse',bar===(sec.bars||1)-1).forEach(e=>{
+     if(muted[e.track])return;
+     const et=t+e.off*stepDur,ed=Math.max(.12,e.dur*stepDur),dest=gains[e.track];
+     if(e.kind==='note'){
+      const cfg=voiceCfg[e.track]||['triangle',.15];
+      osc(cfg[0],instMidiFreq(e.midi),et,ed,cfg[1]*e.vel,dest,e.track==='SlideGuitar');
+      if(e.track==='Piano')osc('sine',instMidiFreq(e.midi)*2,et,ed,cfg[1]*e.vel*.4,dest);
+      if(e.track==='Banjo')osc('triangle',instMidiFreq(e.midi)*2,et,ed,cfg[1]*e.vel*.5,dest);
+     }
+     else if(e.kind==='kick')kickAt(et,e.vel,dest);
+     else if(e.kind==='snare')nz(et,1200,.16,.5*e.vel,dest);
+     else if(e.kind==='hat')nz(et,7000,.06,.24*e.vel,dest);
+     else if(e.kind==='hatOpen')nz(et,7000,.34,.24*e.vel,dest);
+     else if(e.kind==='crash')nz(et,4500,.9,.28*e.vel,dest);
+     else if(e.kind==='stomp'){osc('sine',55,et,.18,.75*e.vel,dest);nz(et,700,.08,.3*e.vel,dest,true);}
+    });
+    (sec.melody||[]).forEach(m=>{
+     if(m.step===step){
+      const midi=instSnapToChord(Math.round(69+12*Math.log2(m.freq/440)),exportBar);
+      const dest=m.inst==='piano'?gains.Piano:gains.Banjo;
+      if(!muted[m.inst==='piano'?'Piano':'Banjo']){
+       osc(m.inst==='piano'?'triangle':'square',instMidiFreq(midi),t,.4,.2,dest);
+       osc(m.inst==='piano'?'triangle':'square',instMidiFreq(midi-4),t,.4,.12,dest);
+      }
+     }
+    });
+   }
+   exportBar++;
   }
+  instBarInSection=savedBarInSection;
  }
  const buf=await oc.startRendering();
  const wav=audioBufferToWav(buf);
@@ -796,7 +1030,7 @@ const bryarMusicVocab=new Set('make me a beat build song full slow fast medium s
 const bryarInstAliases={'electric guitar':'ElectricGuitar','acoustic guitar':'AcousticGuitar','slide guitar':'SlideGuitar','boot stomp':'BootStomp',bootstomp:'BootStomp',stomp:'BootStomp',saxophone:'Saxophone',sax:'Saxophone',tuba:'Tuba',fiddle:'Fiddle',violin:'Violin',flute:'Flute',harmonica:'Harmonica',guitar:'AcousticGuitar',kick:'Kick',snare:'Snare',hat:'Hat',bass:'Bass',banjo:'Banjo',piano:'Piano',drums:'Drums',drum:'Drums'};
 function bryarFindInstruments(text){let t=' '+text.toLowerCase().replace(/[^a-z ]/g,' ')+' ';const found=[];Object.keys(bryarInstAliases).sort((a,b)=>b.length-a.length).forEach(a=>{if(t.indexOf(' '+a+' ')>=0){if(!found.includes(bryarInstAliases[a]))found.push(bryarInstAliases[a]);t=t.replace(' '+a+' ',' ');}});return found;}
 function bryarSetInstrument(T,on){muted[T]=!on;if(on){volumes[T]=Math.max(volumes[T]||0,0.7);if(trackGains[T])trackGains[T].gain.value=volumes[T];if(!pattern[T])pattern[T]=Array(steps).fill(false);if(!pattern[T].some(Boolean))(instDefaults[T]||[0,8]).forEach(x=>pattern[T][x]=true);}document.querySelectorAll('#instInstruments input[data-inst]').forEach(cb=>{if(cb.dataset.inst===T)cb.checked=on;});}
-function bryarMusicSetup(){const key=document.getElementById('instKey').selectedOptions[0].textContent;return 'Music maker setup — style: '+document.getElementById('instStyleSelect').selectedOptions[0].textContent+', mood: '+(document.getElementById('instMood').value||'as written')+', tempo: '+document.getElementById('bpm').value+' BPM, key: '+key+', length: '+document.getElementById('instLength').value+', sections: '+instSectionsChosen().join(', ')+'. Instruments on: '+instChosen().join(', ')+'. I have full access: add/remove any instrument, set style/mood/tempo/key/length/sections, create, play, stop, save, export WAV, copy Suno sheet.';}
+function bryarMusicSetup(){const key=document.getElementById('instKey').selectedOptions[0].textContent;return 'Music maker setup — style: '+document.getElementById('instStyleSelect').selectedOptions[0].textContent+', mood: '+(document.getElementById('instMood').value||'as written')+', tempo: '+document.getElementById('bpm').value+' BPM, key: '+key+', length: '+document.getElementById('instLength').value+', sections: '+instSectionsChosen().join(', ')+'. Chords: '+instProgressionNames().join(' – ')+' — every instrument plays full chords. Instruments on: '+instChosen().join(', ')+'. I have full access: add/remove any instrument, set style/mood/tempo/key/length/sections, create, play, stop, save, export WAV, copy Suno sheet.';}
 function bryarThinPattern(pat,t){const hits=[];pat[t].forEach((v,s)=>{if(v)hits.push(s);});const keep=hits.filter((_,i)=>i%2===0);pat[t]=Array(steps).fill(false);keep.forEach(s=>pat[t][s]=true);}
 function bryarCopyPattern(src){
  const out={};
@@ -867,9 +1101,10 @@ function bryarMusicApply(built){
 }
 function bryarMusicDescribe(built){
  const insts=tracks.filter(t=>built.pattern[t].some(Boolean));
- return (built.mood?built.mood+' ':'')+built.styleLabel+' instrumental at '+built.bpm+' BPM — '+insts.map(t=>instLabels[t]||t).join(', ').toLowerCase();
+ return (built.mood?built.mood+' ':'')+built.styleLabel+' instrumental at '+built.bpm+' BPM, chords '+instProgressionNames().join(' – ')+' with full chords on every instrument — '+insts.map(t=>instLabels[t]||t).join(', ').toLowerCase();
 }
 function bryarSongApply(sec){
+ instSectionName=sec.name||'Verse';instSectionBars=sec.bars||1;instBarInSection=0;
  pattern=bryarCopyPattern(sec.pattern);
  Object.keys(sec.volumes||{}).forEach(t=>{volumes[t]=sec.volumes[t];if(trackGains[t])trackGains[t].gain.value=sec.volumes[t];});
  bryarMelody=sec.melody||[];

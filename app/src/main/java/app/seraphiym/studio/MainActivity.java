@@ -928,7 +928,7 @@ public class MainActivity extends Activity {
 
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         webView.clearCache(true);
-        if (!handleOAuthIntent(getIntent())) webView.loadUrl("file:///android_asset/index.html?v=61");
+        if (!handleOAuthIntent(getIntent())) webView.loadUrl("file:///android_asset/index.html?v=62");
     }
 
     @Override protected void onSaveInstanceState(Bundle outState) {
@@ -998,7 +998,7 @@ public class MainActivity extends Activity {
             if (data != null && "seraphiym".equals(data.getScheme()) && "auth".equals(data.getHost())) {
                 String payload = data.getQueryParameter("oauth");
                 if (payload != null && !payload.isEmpty() && webView != null) {
-                    webView.loadUrl("file:///android_asset/index.html?v=61#oauth=" + Uri.encode(payload));
+                    webView.loadUrl("file:///android_asset/index.html?v=62#oauth=" + Uri.encode(payload));
                     return true;
                 }
             }
