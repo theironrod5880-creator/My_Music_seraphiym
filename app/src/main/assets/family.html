@@ -3762,7 +3762,9 @@ border-radius:14px;background:var(--uni-panel)}
 .uni-creation button.uni-post{background:var(--uni-gold);color:#171106;border:0;border-radius:10px;
 padding:11px 16px;font-weight:900;cursor:pointer}
 body{padding-bottom:0}
-main{padding-bottom:calc(20px + var(--uni-bar))!important}
+main{padding-bottom:calc(16px + var(--uni-bar))!important;scroll-padding-bottom:calc(16px + var(--uni-bar))}
+#toast{bottom:calc(var(--uni-bar) + 12px)}
+nav#bottom button{min-width:0;overflow-wrap:anywhere}
 #ttApp{padding-bottom:var(--uni-bar);box-sizing:border-box}
 #ttBottom,#tabBar{display:none!important}
 
@@ -3772,7 +3774,7 @@ background:#0d0b1d;color:#f5efe0;padding:calc(6px + env(safe-area-inset-top)) 8p
 #uniFamilyStrip button{background:transparent;border:1px solid #352f5c;color:#b9b1d6;border-radius:999px;
 min-height:44px;padding:6px 12px;font-size:14px;font-weight:700;cursor:pointer}
 #uniFamilyStrip button span{color:#e6b94f;margin-right:5px}
-#uniScreen{bottom:0}
+#uniScreen{bottom:var(--uni-bar)} /* 6.10: gate sheet clears the one bottom bar */
 
 </style>
 <script>
@@ -4096,7 +4098,7 @@ strip.addEventListener('click',function(e){
   },'The Seraphiym Key');
   return;
  }
- gate(function(){location.href='index.html?v=69'+(DEST[k]||'');},
+ gate(function(){location.href='index.html?v=610'+(DEST[k]||'');},
       'Leaving Family Studio for My Music Seraphiym Admin');
 });
 /* the Key door itself only exists on screen for an unlocked parent */
@@ -4105,6 +4107,48 @@ setInterval(function(){
 },700);
 })();
 
+</script>
+
+<script>
+/* 6.10: --uni-bar = measured height of Family's one bottom bar (large
+   text makes it taller than a guessed px), so nothing hides under it. */
+(function(){var b=document.getElementById('bottom');if(!b)return;
+ function m(){var h=b.offsetHeight;if(h>0)document.documentElement.style.setProperty('--uni-bar',h+'px');}
+ m();window.addEventListener('resize',m);window.addEventListener('orientationchange',m);
+ if(window.ResizeObserver)new ResizeObserver(m).observe(b);
+ setTimeout(m,300);setTimeout(m,1200);})();
+</script>
+<style>
+/* Simple steps row (2026-12-11): 1 Make, 2 Projects, 3 Parent
+   review. Each making door is one screen with its own save inside, so
+   this row only walks the real views — parent-closed doors still show
+   the family-rule card, the Parent room still asks for the PIN. */
+#famSteps{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;
+padding:6px 12px;background:#fffdf8;border-bottom:2px solid var(--line)}
+#famSteps::-webkit-scrollbar{display:none}
+#famSteps b{flex:0 0 auto;white-space:nowrap}
+#famSteps button{flex:0 0 auto;min-height:46px;border-radius:999px;padding:7px 14px;
+font-weight:800;white-space:nowrap}
+#famSteps button.on{background:#fdeed3;border-color:var(--teal)}
+</style>
+<script>
+(function(){
+ var head=document.querySelector('header');if(!head||typeof go!=='function')return;
+ var row=document.createElement('div');row.id='famSteps';
+ row.setAttribute('aria-label','Steps: make, projects, parent review');
+ var items=[['1 Make:',null],['🎵 Music','music'],['📖 Story','story'],
+  ['🎨 Picture','picture'],['🎬 Video','video'],['🎙 Voice','voice'],
+  ['2 🏠 Projects','projects'],['3 🌳 Parent review','parent']];
+ items.forEach(function(x){
+  if(!x[1]){var b=document.createElement('b');b.textContent=x[0];row.appendChild(b);return;}
+  var btn=document.createElement('button');btn.textContent=x[0];btn.dataset.view=x[1];
+  btn.onclick=function(){go(x[1]);};row.appendChild(btn);});
+ head.parentNode.insertBefore(row,head.nextSibling);
+ setInterval(function(){
+  row.querySelectorAll('button').forEach(function(b){
+   b.classList.toggle('on',typeof view!=='undefined'&&view===b.dataset.view);});
+ },600);
+})();
 </script>
 </body>
 </html>
