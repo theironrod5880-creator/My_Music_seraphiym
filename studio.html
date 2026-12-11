@@ -609,7 +609,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
       <input id="songFileTop" type="file" accept="audio/*">
       <p id="songFileTopStatus" class="small">Choose a song from your files here, or use Song from device below.</p>
       <label for="songStyle">Style</label>
-      <textarea id="songStyle">Southern Gothic hip-hop, slow dragging groove, dusty stripped-down underground production, banjo lead and harmonica over gritty minor-key slide guitar, heavy kick and deep bass, soft chorus harmony pads; close-mic roomy vocal, conversational legato croon slightly behind the beat, trading call-and-response, layered octave doubles, solemn and triumphant gospel mood, sparse verses opening into a broad chorus and a fading humming outro.</textarea>
+      <textarea id="songStyle" placeholder="Open and blank — write this song's own style, or load one from your Style Library below"></textarea>
       <label for="songLyrics">Lyrics</label>
       <textarea id="songLyrics" placeholder="Write the song here"></textarea>
       <p class="small"><span id="songCount">0</span> characters</p>
@@ -1462,6 +1462,359 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 </main>
 
 <script>
+/* ===== Open style prompt, Style Library, station clipboards, deleted-post
+   memory (Earl's orders, 2026-12-11) =====
+   One shared block in index.html and studio.html, private and public, so a
+   style or a clip saved at one station is there at every other station on
+   this phone (same on-device storage keys). The style prompt itself starts
+   open and blank: nothing here ever fills it with a house style. Only words
+   the user typed, loaded from their own saved song, picked from their own
+   Style Library, or asked Bryar to build ever go in it. */
+/*SERAPHIYM-SHARED-CORE-START*/
+var SLY_STYLE_KEY='seraphiym_style_library_v1';
+var SLY_CLIP_KEY='seraphiym_clipboard_shelf_v1';
+var SLY_TOMB_KEY='seraphiym_deleted_posts_v1';
+function slyStorage(){
+ if(typeof localStorage!=='undefined'&&localStorage)return localStorage;
+ if(!globalThis.__slyMemoryStore){var m={};globalThis.__slyMemoryStore={getItem:function(k){return k in m?m[k]:null;},setItem:function(k,v){m[k]=String(v);},removeItem:function(k){delete m[k];}};}
+ return globalThis.__slyMemoryStore;
+}
+function slyLoadList(key){try{var v=JSON.parse(slyStorage().getItem(key)||'[]');return Array.isArray(v)?v:[];}catch(e){return[];}}
+function slySaveList(key,list){try{slyStorage().setItem(key,JSON.stringify(list));return true;}catch(e){return false;}}
+function slyId(prefix){return prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
+/* --- Style Library: the user's own named styles, on this phone --- */
+function slyStyles(){return slyLoadList(SLY_STYLE_KEY).filter(function(s){return s&&typeof s.text==='string';});}
+function slySaveStyle(name,text,editingId){
+ text=String(text==null?'':text).trim();
+ if(!text)return {ok:false,error:'The style prompt is blank — write a style first, then save it.'};
+ name=String(name==null?'':name).trim();
+ if(!name)name=text.split(/\s+/).slice(0,5).join(' ').replace(/[,;]+$/,'')||'My style';
+ var list=slyStyles(),now=new Date().toISOString(),found=null;
+ if(editingId)found=list.find(function(s){return s.id===editingId;})||null;
+ if(!found)found=list.find(function(s){return String(s.name||'').toLowerCase()===name.toLowerCase();})||null;
+ if(found){found.name=name;found.text=text.slice(0,8000);found.updated=now;}
+ else{found={id:slyId('style'),name:name,text:text.slice(0,8000),created:now,updated:now};list.unshift(found);}
+ list=list.slice(0,100);
+ if(!slySaveList(SLY_STYLE_KEY,list))return {ok:false,error:'This phone storage is full — the style was not saved. Delete an old style or clip and try again.'};
+ return {ok:true,style:found,updated:!!editingId};
+}
+function slyDeleteStyle(id){var list=slyStyles().filter(function(s){return s.id!==id;});return slySaveList(SLY_STYLE_KEY,list);}
+function slyRenameStyle(id,name){
+ name=String(name==null?'':name).trim();if(!name)return false;
+ var list=slyStyles(),s=list.find(function(x){return x.id===id;});if(!s)return false;
+ s.name=name;s.updated=new Date().toISOString();return slySaveList(SLY_STYLE_KEY,list);
+}
+/* --- Clipboard shelf: clips kept inside the app, station to station --- */
+function slyClips(){return slyLoadList(SLY_CLIP_KEY).filter(function(c){return c&&typeof c.text==='string'&&c.text;});}
+function slyAddClip(text,from){
+ text=String(text==null?'':text);
+ if(!text.trim())return {ok:false,error:'Nothing written there yet to copy.'};
+ text=text.slice(0,50000);
+ var list=slyClips().filter(function(c){return c.text!==text;});
+ var clip={id:slyId('clip'),text:text,from:String(from||''),at:new Date().toISOString()};
+ list.unshift(clip);list=list.slice(0,50);
+ if(!slySaveList(SLY_CLIP_KEY,list))return {ok:false,error:'This phone storage is full — the clip was not kept. Delete old clips and try again.'};
+ return {ok:true,clip:clip};
+}
+function slyDeleteClip(id){return slySaveList(SLY_CLIP_KEY,slyClips().filter(function(c){return c.id!==id;}));}
+function slyClearClips(){return slySaveList(SLY_CLIP_KEY,[]);}
+/* --- Deleted-post memory (tombstones) ---
+   The bug: deleting only removed the card from this phone's list. If the
+   server copy was still there (one 30-second try while the free server
+   takes about a minute to wake, signed out, or the post reached the server
+   after the delete), the next sign-in sync merged it straight back in, and
+   an emptied feed re-seeded the starter posts. Now every delete is written
+   down here first, on this device, with the account handle that deleted it
+   and every id the post ever had (phone id and server id). Seed, reload,
+   login and sync all check this list, so a deleted post never renders
+   again on this phone, and a server delete that did not land is retried
+   the next time the server answers. */
+function slyTombstones(){return slyLoadList(SLY_TOMB_KEY).filter(function(t){return t&&Array.isArray(t.ids)&&t.ids.length;});}
+function slyPostIds(post){
+ var ids=[];
+ [post&&post.id,post&&post.serverId].forEach(function(x){if(x!=null&&String(x)&&ids.indexOf(String(x))<0)ids.push(String(x));});
+ return ids;
+}
+function slyTombstonePost(post,scope,handle){
+ var ids=slyPostIds(post);if(!ids.length)return null;
+ scope=scope||'feed';
+ var list=slyTombstones();
+ var found=list.find(function(t){return t.scope===scope&&t.ids.some(function(i){return ids.indexOf(i)>=0;});})||null;
+ if(found){
+  ids.forEach(function(i){if(found.ids.indexOf(i)<0)found.ids.push(i);});
+  if(post.serverId)found.serverId=String(post.serverId);
+  if(handle&&!found.handle)found.handle=handle;
+  if(post.creator&&!found.creator)found.creator=post.creator;
+ }else{
+  found={ids:ids,serverId:post.serverId?String(post.serverId):'',scope:scope,
+   handle:handle||post.creator||'',creator:post.creator||post.handle||'',
+   at:new Date().toISOString(),serverDone:!post.serverId};
+  list.unshift(found);
+ }
+ slySaveList(SLY_TOMB_KEY,list.slice(0,500));
+ return found;
+}
+function slyIsDeleted(post,scope){
+ if(!post)return false;
+ var ids=slyPostIds(post);if(!ids.length)return false;
+ scope=scope||'feed';
+ return slyTombstones().some(function(t){return t.scope===scope&&t.ids.some(function(i){return ids.indexOf(i)>=0;});});
+}
+function slyFilterDeleted(posts,scope){return (posts||[]).filter(function(p){return p&&!slyIsDeleted(p,scope);});}
+function slyMarkServerDeleted(serverId){
+ var list=slyTombstones(),changed=false;
+ list.forEach(function(t){if(t.serverId===String(serverId)||t.ids.indexOf(String(serverId))>=0){t.serverDone=true;changed=true;}});
+ if(changed)slySaveList(SLY_TOMB_KEY,list);
+ return changed;
+}
+function slyPendingServerDeletes(handle){
+ return slyTombstones().filter(function(t){
+  if(!t.serverId||t.serverDone||t.scope!=='feed')return false;
+  if(!handle)return false;
+  return t.handle===handle||t.creator===handle||!t.handle;
+ });
+}
+/*SERAPHIYM-SHARED-CORE-END*/
+if(typeof module!=='undefined'&&module.exports){module.exports={slyStyles:slyStyles,slySaveStyle:slySaveStyle,slyDeleteStyle:slyDeleteStyle,slyRenameStyle:slyRenameStyle,slyClips:slyClips,slyAddClip:slyAddClip,slyDeleteClip:slyDeleteClip,slyClearClips:slyClearClips,slyTombstones:slyTombstones,slyTombstonePost:slyTombstonePost,slyIsDeleted:slyIsDeleted,slyFilterDeleted:slyFilterDeleted,slyMarkServerDeleted:slyMarkServerDeleted,slyPendingServerDeletes:slyPendingServerDeletes};}
+
+/* ===== Station clipboard + Style Library windows =====
+   Every writing station gets Copy / Paste / Clipboard shelf under its field,
+   out in the open. Nothing written is hidden: the shelf and the library show
+   the full words, wrapped, and a long list scrolls inside its own window.
+   Passwords and AI keys deliberately get no clipboard. */
+(function(){
+ if(typeof document==='undefined')return;
+ var FIELDS={
+  ttPostTitle:'Post title',ttPostText:'Post words',bryarInput:'Bryar chat',bryarBarInput:'Bryar bar',
+  bryarWindowInput:'Bryar window',bryarTaskInput:'Bryar task',pText:'Picture words',picText:'Picture words',
+  docText:'Document',docTitle:'Document title',docReplace:'Replacement words',titleText:'Video title',
+  videoTitle:'Video title',songTitle:'Song title',songStyle:'Song style',songLyrics:'Song lyrics',
+  singLyrics:'Singing lyrics',songCloudUrl:'Cloud audio link',songCloudSearch:'Song search',
+  ttsText:'Voice words',intakeText:'Pasted text',aiTopic:'AI Tools ask',instTitle:'Instrumental title',
+  instStyle:'Instrumental style',shareTitle:'Share title',shareText:'Share words',shareUrl:'Share link',
+  toolText:'Tool words',stemLyrics:'Stem lyrics',dissectReport:'Dissect report',playlistName:'Playlist name',
+  vaultText:'Vault writing',personalSourceTitle:'Source title',personalSourceText:'Source writing',
+  multiTitle:'Project title',multiTextTitle:'Project text title',multiText:'Project text',
+  ebookTitle:'Book title',visualCharacterName:'Visual character',visualPrompt:'Video / picture prompt',
+  visualTitle:'Visual title',publicTitle:'Post title',publicText:'Post words',publicTags:'Post tags',
+  publicCommentText:'Comment',tplName:'Template name'
+ };
+ var READONLY={aiOut:'AI Tools result',shareOut:'Share result'};
+ var lastField=null;
+ function el(id){return document.getElementById(id);}
+ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+ function toast(msg){
+  var t=el('slyToast');
+  if(!t){t=document.createElement('div');t.id='slyToast';t.setAttribute('role','status');document.body.appendChild(t);}
+  t.textContent=msg;t.style.display='block';
+  clearTimeout(t._slyTimer);t._slyTimer=setTimeout(function(){t.style.display='none';},4200);
+ }
+ function fieldText(f){
+  if(!f)return '';
+  if(typeof f.value!=='string')return f.textContent||'';
+  try{
+   if(typeof f.selectionStart==='number'&&f.selectionEnd>f.selectionStart)return f.value.slice(f.selectionStart,f.selectionEnd);
+  }catch(e){}
+  return f.value;
+ }
+ function insertInto(f,text,replace){
+  if(!f||typeof f.value!=='string'){toast('Tap into a writing field first, then open the clipboard shelf from that field.');return false;}
+  if(replace){f.value=text;}
+  else{
+   var a=typeof f.selectionStart==='number'?f.selectionStart:f.value.length;
+   var b=typeof f.selectionEnd==='number'?f.selectionEnd:a;
+   var before=f.value.slice(0,a),after=f.value.slice(b);
+   var glue=(before&&!/\s$/.test(before)&&!/^\s/.test(text))?' ':'';
+   f.value=before+glue+text+after;
+   try{f.selectionStart=f.selectionEnd=(before+glue+text).length;}catch(e){}
+  }
+  f.dispatchEvent(new Event('input',{bubbles:true}));
+  f.dispatchEvent(new Event('change',{bubbles:true}));
+  try{f.focus();}catch(e){}
+  return true;
+ }
+ function phoneCopy(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   return navigator.clipboard.writeText(text).then(function(){return true;}).catch(function(){return false;});
+  }
+  return Promise.resolve(false);
+ }
+ function copyFrom(f,label){
+  var text=fieldText(f);
+  var r=slyAddClip(text,label);
+  if(!r.ok){toast(r.error);return;}
+  phoneCopy(text).then(function(ok){
+   toast(ok?'Copied. It is on the app clipboard shelf and the phone clipboard.'
+           :'Saved to the app clipboard shelf. This window would not let the app use the phone clipboard — long-press the words to copy them outside the app.');
+  });
+ }
+ function pasteInto(f,label){
+  lastField=f;
+  if(navigator.clipboard&&navigator.clipboard.readText){
+   navigator.clipboard.readText().then(function(text){
+    if(text&&text.trim()){slyAddClip(text,'Phone clipboard');insertInto(f,text,false);toast('Pasted from the phone clipboard into '+label+'.');}
+    else openShelf(f,label,'The phone clipboard was empty here — pick a clip from the app shelf.');
+   }).catch(function(){openShelf(f,label,'This window would not let the app read the phone clipboard — pick a clip from the app shelf, or long-press the field and tap Paste.');});
+  }else openShelf(f,label,'This window has no phone-clipboard read — pick a clip from the app shelf, or long-press the field and tap Paste.');
+ }
+ function closeShelf(){var p=el('slyShelf');if(p)p.remove();}
+ function openShelf(f,label,note){
+  lastField=f||lastField;closeShelf();
+  var clips=slyClips();
+  var p=document.createElement('div');p.id='slyShelf';
+  p.innerHTML='<div class="sly-sheet"><div class="sly-head"><h3>Clipboard shelf</h3>'
+   +'<button type="button" class="sly-btn" data-sly-close="1">Close</button></div>'
+   +'<p class="sly-note">'+esc(note||('Clips you copied at any station, kept on this phone. '
+   +(lastField?'Insert puts one into '+(label||'the field you came from')+' at the cursor.':'Open the shelf from a writing field to insert one.')))+'</p>'
+   +(clips.length?clips.map(function(c){
+      return '<div class="sly-card"><p class="sly-meta">'+esc(c.from||'Clip')+' · '+esc(String(c.at||'').slice(0,16).replace('T',' '))+'</p>'
+       +'<pre class="sly-full">'+esc(c.text)+'</pre><div class="sly-row">'
+       +(lastField&&typeof lastField.value==='string'?'<button type="button" class="sly-btn sly-main" data-sly-insert="'+esc(c.id)+'">Insert here</button>'
+         +'<button type="button" class="sly-btn" data-sly-replace="'+esc(c.id)+'">Replace field</button>':'')
+       +'<button type="button" class="sly-btn" data-sly-copyclip="'+esc(c.id)+'">Copy</button>'
+       +'<button type="button" class="sly-btn" data-sly-delclip="'+esc(c.id)+'">Delete clip</button>'
+       +'</div></div>';
+     }).join('')
+     :'<p class="sly-note">No clips yet. Tap Copy under any writing field and the words will be kept here for every other station.</p>')
+   +(clips.length?'<div class="sly-row"><button type="button" class="sly-btn" data-sly-clear="1">Clear the whole shelf</button></div>':'')
+   +'</div>';
+  document.body.appendChild(p);
+  p.addEventListener('click',function(e){
+   var b=e.target.closest?e.target.closest('button'):null;
+   if(e.target===p){closeShelf();return;}
+   if(!b)return;
+   function clip(id){return slyClips().find(function(c){return c.id===id;});}
+   if(b.dataset.slyClose)closeShelf();
+   else if(b.dataset.slyInsert){var c=clip(b.dataset.slyInsert);if(c&&insertInto(lastField,c.text,false)){closeShelf();toast('Inserted.');}}
+   else if(b.dataset.slyReplace){var c2=clip(b.dataset.slyReplace);if(c2&&insertInto(lastField,c2.text,true)){closeShelf();toast('Field replaced with the clip.');}}
+   else if(b.dataset.slyCopyclip){var c3=clip(b.dataset.slyCopyclip);if(c3)phoneCopy(c3.text).then(function(ok){toast(ok?'Copied to the phone clipboard.':'This window would not let the app use the phone clipboard — the clip stays safe on the shelf.');});}
+   else if(b.dataset.slyDelclip){slyDeleteClip(b.dataset.slyDelclip);openShelf(lastField,label,'Clip deleted.');}
+   else if(b.dataset.slyClear){if(typeof confirm!=='function'||confirm('Clear every clip off the shelf?')){slyClearClips();openShelf(lastField,label,'Shelf cleared.');}}
+  });
+ }
+ function renderStyleLibraries(){
+  document.querySelectorAll('.sly-lib').forEach(function(box){
+   var target=el(box.dataset.slyTarget),list=box.querySelector('.sly-lib-list');
+   if(!list)return;
+   var styles=slyStyles();
+   list.innerHTML=styles.length?styles.map(function(s){
+    return '<div class="sly-card"><p class="sly-meta"><b>'+esc(s.name)+'</b></p>'
+     +'<pre class="sly-full">'+esc(s.text)+'</pre><div class="sly-row">'
+     +'<button type="button" class="sly-btn sly-main" data-sly-load="'+esc(s.id)+'">Load here</button>'
+     +'<button type="button" class="sly-btn" data-sly-copystyle="'+esc(s.id)+'">Copy</button>'
+     +'<button type="button" class="sly-btn" data-sly-editstyle="'+esc(s.id)+'">Edit</button>'
+     +'<button type="button" class="sly-btn" data-sly-renamestyle="'+esc(s.id)+'">Rename</button>'
+     +'<button type="button" class="sly-btn" data-sly-delstyle="'+esc(s.id)+'">Delete</button>'
+     +'</div></div>';
+   }).join(''):'<p class="sly-note">No saved styles yet. The prompt starts open and blank — write a style, name it, and save it here to paste into other projects.</p>';
+   list.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+     function st(id){return slyStyles().find(function(s){return s.id===id;});}
+     var status=box.querySelector('.sly-lib-status');
+     if(b.dataset.slyLoad){var s=st(b.dataset.slyLoad);if(s&&target){insertInto(target,s.text,true);box.dataset.slyEditing='';if(status)status.textContent='Loaded "'+s.name+'" into the style prompt. Edit it freely — the saved style does not change until you save again.';}}
+     else if(b.dataset.slyCopystyle){var s2=st(b.dataset.slyCopystyle);if(s2){slyAddClip(s2.text,'Style: '+s2.name);phoneCopy(s2.text).then(function(ok){toast(ok?'Style copied — clipboard shelf and phone clipboard.':'Style saved to the app clipboard shelf. This window would not let the app use the phone clipboard.');});}}
+     else if(b.dataset.slyEditstyle){var s3=st(b.dataset.slyEditstyle);if(s3&&target){insertInto(target,s3.text,true);box.dataset.slyEditing=s3.id;var n=box.querySelector('.sly-lib-name');if(n)n.value=s3.name;if(status)status.textContent='Editing "'+s3.name+'" — change the words above, then tap Save style to update it.';}}
+     else if(b.dataset.slyRenamestyle){var s4=st(b.dataset.slyRenamestyle);if(s4){var name=typeof prompt==='function'?prompt('New name for this style',s4.name):null;if(name&&name.trim()){slyRenameStyle(s4.id,name);renderStyleLibraries();toast('Renamed to "'+name.trim()+'".');}}}
+     else if(b.dataset.slyDelstyle){var s5=st(b.dataset.slyDelstyle);if(s5&&(typeof confirm!=='function'||confirm('Delete the saved style "'+s5.name+'"? The words in the prompt stay.'))){slyDeleteStyle(s5.id);renderStyleLibraries();toast('Saved style deleted.');}}
+    });
+   });
+  });
+ }
+ function addStyleLibrary(fieldId,label){
+  var f=el(fieldId);
+  if(!f||el('slyLib-'+fieldId))return;
+  var box=document.createElement('div');
+  box.className='sly-lib';box.id='slyLib-'+fieldId;box.dataset.slyTarget=fieldId;box.dataset.slyEditing='';
+  box.innerHTML='<h4>Style Library</h4>'
+   +'<p class="sly-note">Your own styles, saved on this phone. Load one into this prompt or copy it into any other project. Saving a name you already used updates that style.</p>'
+   +'<label>Style name <input type="text" class="sly-lib-name" placeholder="Name this style (blank names it from its first words)"></label>'
+   +'<div class="sly-row"><button type="button" class="sly-btn sly-main" data-sly-savestyle="1">Save style</button>'
+   +'<button type="button" class="sly-btn" data-sly-blankstyle="1">Blank the prompt</button></div>'
+   +'<p class="sly-note sly-lib-status"></p><div class="sly-lib-list"></div>';
+  var row=el('slyRow-'+fieldId);
+  if(row&&row.parentNode)row.parentNode.insertBefore(box,row.nextSibling);
+  else if(f.parentNode)f.parentNode.insertBefore(box,f.nextSibling);
+  box.querySelector('[data-sly-savestyle]').addEventListener('click',function(){
+   var name=box.querySelector('.sly-lib-name'),status=box.querySelector('.sly-lib-status');
+   var r=slySaveStyle(name?name.value:'',f.value,box.dataset.slyEditing||'');
+   if(!r.ok){if(status)status.textContent=r.error;toast(r.error);return;}
+   box.dataset.slyEditing='';if(name)name.value='';
+   renderStyleLibraries();
+   var st=box.querySelector('.sly-lib-status');
+   if(st)st.textContent='Saved "'+r.style.name+'" to the Style Library — it is at every style station now.';
+   toast('Style saved: '+r.style.name);
+  });
+  box.querySelector('[data-sly-blankstyle]').addEventListener('click',function(){
+   f.value='';box.dataset.slyEditing='';
+   f.dispatchEvent(new Event('input',{bubbles:true}));
+   var status=box.querySelector('.sly-lib-status');
+   if(status)status.textContent='Prompt is open and blank. Saved styles are untouched.';
+  });
+ }
+ function addRow(id,label,readonly){
+  var f=el(id);
+  if(!f||el('slyRow-'+id))return;
+  if(f.type==='password')return;
+  var row=document.createElement('div');
+  row.className='sly-row sly-fieldrow';row.id='slyRow-'+id;
+  row.innerHTML='<span class="sly-tag">Clipboard</span>'
+   +'<button type="button" class="sly-btn" data-sly-act="copy">Copy</button>'
+   +(readonly?'':'<button type="button" class="sly-btn" data-sly-act="paste">Paste</button>')
+   +'<button type="button" class="sly-btn" data-sly-act="shelf">Clipboard shelf</button>';
+  /* Under the field, never squeezed inside its button row (the Bryar bar
+     stays full width) and never covering anything written. */
+  var host=f;
+  if(f.parentNode&&f.parentNode.tagName==='LABEL')host=f.parentNode;
+  else if(f.parentNode&&f.parentNode.classList&&(f.parentNode.classList.contains('row')||f.parentNode.classList.contains('tt-row')))host=f.parentNode;
+  if(host.parentNode)host.parentNode.insertBefore(row,host.nextSibling);
+  f.addEventListener('focus',function(){lastField=f;});
+  row.addEventListener('click',function(e){
+   var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
+   e.preventDefault();
+   if(b.dataset.slyAct==='copy')copyFrom(f,label);
+   else if(b.dataset.slyAct==='paste')pasteInto(f,label);
+   else if(b.dataset.slyAct==='shelf')openShelf(readonly?lastField:f,label);
+  });
+ }
+ function init(){
+  if(!el('slyStyle')){
+   var s=document.createElement('style');s.id='slyStyle';
+   s.textContent='.sly-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}'
+    +'.sly-fieldrow{margin:2px 0 10px}'
+    +'.sly-tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;font-weight:800}'
+    +'.sly-btn{border:1px solid rgba(150,140,200,.55);background:rgba(90,75,160,.18);color:inherit;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer}'
+    +'.sly-main{background:#e6b94f;color:#171106;border-color:#e6b94f}'
+    +'.sly-note{font-size:13px;opacity:.85;margin:6px 0}'
+    +'.sly-meta{font-size:12px;opacity:.75;margin:0 0 4px}'
+    +'.sly-full{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:14px;margin:0 0 6px;max-height:38vh;overflow:auto}'
+    +'.sly-card{border:1px solid rgba(150,140,200,.4);border-radius:14px;padding:10px 12px;margin:8px 0}'
+    +'.sly-lib{border:1px solid rgba(230,185,79,.55);border-radius:16px;padding:12px;margin:10px 0 14px}'
+    +'.sly-lib h4{margin:0 0 4px}'
+    +'.sly-lib-list{max-height:60vh;overflow:auto}'
+    +'#slyShelf{position:fixed;inset:0;z-index:9998;background:rgba(4,2,14,.72);overflow:auto;padding:14px;box-sizing:border-box}'
+    +'.sly-sheet{max-width:640px;margin:24px auto;background:#17102e;color:#f2eefc;border:1px solid #4c3a9e;border-radius:20px;padding:16px;box-sizing:border-box}'
+    +'.sly-head{display:flex;justify-content:space-between;align-items:center;gap:10px}'
+    +'.sly-head h3{margin:0}'
+    +'#slyToast{position:fixed;left:14px;right:14px;bottom:86px;z-index:9999;display:none;background:#17102e;color:#f2eefc;border:1px solid #e6b94f;border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.45)}';
+   document.head.appendChild(s);
+  }
+  Object.keys(FIELDS).forEach(function(id){addRow(id,FIELDS[id],false);});
+  Object.keys(READONLY).forEach(function(id){addRow(id,READONLY[id],true);});
+  addStyleLibrary('songStyle','Song style');
+  addStyleLibrary('instStyle','Instrumental style');
+  renderStyleLibraries();
+ }
+ window.slyOpenClipboardShelf=function(){openShelf(lastField,'');};
+ window.slyRefreshStations=init;
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+ else init();
+ /* Stations built after this block (the singing lyrics window, the Bryar
+    bar) get their clipboard too, without disturbing anything typed. */
+ [400,1500,4000].forEach(function(ms){setTimeout(init,ms);});
+})();
+</script>
+
+<script>
 const $ = id => document.getElementById(id);
 const limits = {free:5, study:100, deep:500};
 const planNames = {free:'Free', study:'Study', deep:'Deep Study'};
@@ -1970,7 +2323,7 @@ function playerChangeSong(step){
   let idx = songs.findIndex(s => s.id === selectedSongId); if(idx < 0) idx = 0;
   idx = (idx + step + songs.length) % songs.length;
   const s = songs[idx]; selectedSongId = s.id; localStorage.setItem('seraphiym_selected_song', selectedSongId);
-  $('songTitle').value = s.title || ''; $('songStyle').value = s.style || $('songStyle').value; $('songLyrics').value = s.lyrics || ''; $('songCount').textContent = $('songLyrics').value.length;
+  $('songTitle').value = s.title || ''; $('songStyle').value = s.style || ''; $('songLyrics').value = s.lyrics || ''; $('songCount').textContent = $('songLyrics').value.length;
   renderMySongs(); playerTitleUpdate(); openTab('song'); playerSetStatus('Changed to ' + s.title + '. Load the audio file if this song is not the loaded remix.');
 }
 function playerSeek(step){ const v = $('videoPreview'); if(v && (v.src || v.srcObject)){ v.currentTime = Math.max(0, v.currentTime + step * 10); playerSetStatus('Video moved ' + (step > 0 ? 'forward' : 'back') + ' 10 seconds.'); } else playerChangeSong(step); }
@@ -2744,10 +3097,10 @@ $('createPlaylist').addEventListener('click', () => { const name = $('playlistNa
 $('addToPlaylist').addEventListener('click', () => { const song = selectedSong(); const pid = $('playlistSelect').value; if(!song || !pid){ $('mySongsStatus').textContent = 'Select a song and playlist first.'; return; } const list = loadPlaylists(); const pl = list.find(p => p.id === pid); if(pl && !pl.songs.includes(song.id)) pl.songs.push(song.id); savePlaylists(list); $('mySongsStatus').textContent = 'Added to playlist: ' + pl.name; });
 $('likeSong').addEventListener('click', () => updateSelectedSong(s => { s.liked = !s.liked; $('mySongsStatus').textContent = s.liked ? 'Liked.' : 'Like removed.'; }));
 $('shareSong').addEventListener('click', async () => { const s = selectedSong(); if(!s) return; const text = s.title + ' — Praise Jah Productions\n' + s.style; if(navigator.share){ try{ await navigator.share({title:s.title, text:text}); }catch(e){} } else { try{ await navigator.clipboard.writeText(text); $('mySongsStatus').textContent = 'Share text copied.'; }catch(e){ $('mySongsStatus').textContent = text; } } });
-$('editSongDetails').addEventListener('click', () => { const s = selectedSong(); if(!s) return; $('songTitle').value = s.title; $('songStyle').value = s.style; $('songLyrics').value = s.lyrics; updateSongCount(); $('mySongsStatus').textContent = 'Song details loaded for editing.'; });
+$('editSongDetails').addEventListener('click', () => { const s = selectedSong(); if(!s) return; $('songTitle').value = s.title || ''; $('songStyle').value = s.style || ''; $('songLyrics').value = s.lyrics || ''; updateSongCount(); $('mySongsStatus').textContent = 'Song details loaded for editing.'; });
 $('downloadSongEntry').addEventListener('click', () => { const s = selectedSong(); if(!s) return; if(s.id === currentSongId && songBuffer) exportRemix(); else saveTextFile(s.title.replace(/[^a-z0-9]+/gi,'-').toLowerCase() + '-song-sheet.txt', songEntrySheet(s)); $('mySongsStatus').textContent = 'Download started.'; });
 $('queueSong').addEventListener('click', () => { const s = selectedSong(); if(!s) return; const q = loadSongQueue(); q.push(s.id); saveSongQueue(q); $('mySongsStatus').textContent = 'Added to queue.'; });
-$('reuseSong').addEventListener('click', () => { const s = selectedSong(); if(!s) return; $('songStyle').value = s.style; $('songLyrics').value = s.lyrics; updateSongCount(); $('mySongsStatus').textContent = 'Styles and lyrics reused in Song Studio.'; });
+$('reuseSong').addEventListener('click', () => { const s = selectedSong(); if(!s) return; $('songStyle').value = s.style || ''; $('songLyrics').value = s.lyrics || ''; updateSongCount(); $('mySongsStatus').textContent = 'Styles and lyrics reused in Song Studio.'; });
 $('remixEntry').addEventListener('click', () => { const s = selectedSong(); if(!s) return; if(!s.allowRemix){ $('mySongsStatus').textContent = 'Remix is off for this song.'; return; } applyRemixPreset('southern'); $('mySongsStatus').textContent = 'Remix ready. Load the song file if needed, then Play remix.'; setReply('Bryar set the remix for ' + s.title + '.'); });
 $('remasterEntry').addEventListener('click', () => { applyRemixPreset('clean'); $('mySongsStatus').textContent = 'Remaster settings applied: clean balance and controlled volume.'; });
 $('createVoiceEntry').addEventListener('click', () => { const s = selectedSong(); if(!s) return; const text = (s.title + '. ' + s.lyrics).trim(); if('speechSynthesis' in window){ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); $('mySongsStatus').textContent = 'Voice reading started for the song words.'; } else $('mySongsStatus').textContent = 'Voice reading is not available here.'; });
@@ -3400,7 +3753,7 @@ function songRows(songs){
 }
 function bindSongRows(){
   document.querySelectorAll('[data-add-player]').forEach(btn => btn.addEventListener('click', () => { const s = allExploreSongs().find(x => x.id === btn.dataset.addPlayer); if(s) addToPlayerPlaylist({title:s.title || 'Untitled',type:'song',source:'library',songId:s.id}); }));
-  document.querySelectorAll('[data-load-song]').forEach(btn => btn.addEventListener('click', () => { const s = allExploreSongs().find(x => x.id === btn.dataset.loadSong); if(!s) return; $('songTitle').value = s.title || ''; $('songStyle').value = s.style || $('songStyle').value; $('songLyrics').value = s.lyrics || ''; $('songCount').textContent = $('songLyrics').value.length; openTab('song'); }));
+  document.querySelectorAll('[data-load-song]').forEach(btn => btn.addEventListener('click', () => { const s = allExploreSongs().find(x => x.id === btn.dataset.loadSong); if(!s) return; $('songTitle').value = s.title || ''; $('songStyle').value = s.style || ''; $('songLyrics').value = s.lyrics || ''; $('songCount').textContent = $('songLyrics').value.length; openTab('song'); }));
 }
 function filteredSongs(filter, query){
   let songs = allExploreSongs();
@@ -3488,7 +3841,11 @@ const publicMediaUrls = {};
 const countedPublicViews = new Set();
 function starterPublicPosts(){ return catalogSongs.map((s,i) => ({id:'public-' + s.id, title:s.title, type:'Song', creator:'Praise Jah Productions', handle:'@borninthemud', text:s.style + ' · ' + (s.duration || ''), tags:'southern gothic testimony song', likes:3+i, liked:false, saved:false, views:25+i*17, comments:[], template:['hf-a','hf-b','hf-c','hf-d','hf-e'][i%5]})); }
 function normalizePublicPost(p){ p.likes = p.likes || 0; p.views = p.views || 0; p.comments = Array.isArray(p.comments) ? p.comments : []; p.saved = !!p.saved; p.liked = !!p.liked; return p; }
-function loadPublicPosts(){ try{ const list = JSON.parse(localStorage.getItem('seraphiym_public_posts') || 'null'); return (Array.isArray(list) ? list : starterPublicPosts()).map(normalizePublicPost); }catch(e){ return starterPublicPosts(); } }
+/* Starter posts are planted once only (never when a list, even an empty
+   one, is already saved), and the deleted-post memory filters every load,
+   so a deleted studio post never comes back on reload. */
+function loadPublicPosts(){ try{ const list = JSON.parse(localStorage.getItem('seraphiym_public_posts') || 'null'); return slyFilterDeleted((Array.isArray(list) ? list : starterPublicPosts()).map(normalizePublicPost), 'studio'); }catch(e){ return slyFilterDeleted(starterPublicPosts(), 'studio'); } }
+function deletePublicPost(id){ const list = loadPublicPosts(); const p = list.find(x => x.id === id); if(!p) return false; if(typeof confirm === 'function' && !confirm('Delete this post for good? It will not come back when you close the app.')) return false; slyTombstonePost(p, 'studio', p.handle || ''); savePublicPosts(list.filter(x => x.id !== id)); addPublicInbox('Deleted: ' + (p.title || 'post')); return true; }
 function savePublicPosts(list){ localStorage.setItem('seraphiym_public_posts', JSON.stringify(list)); renderPublicFeed(); }
 function loadFollowingCreators(){ try{ const list = JSON.parse(localStorage.getItem('seraphiym_following_creators') || 'null'); return Array.isArray(list) ? list : ['@borninthemud']; }catch(e){ return ['@borninthemud']; } }
 function saveFollowingCreators(list){ localStorage.setItem('seraphiym_following_creators', JSON.stringify(list)); }
@@ -3503,11 +3860,12 @@ function renderPublicFeed(){
   if(!$('publicFeed')) return;
   document.querySelectorAll('[data-feed-mode]').forEach(btn => btn.classList.toggle('active', btn.dataset.feedMode === publicFeedMode));
   const posts = publicFeedPosts(); const following = loadFollowingCreators(); renderPublicStories(loadPublicPosts());
-  $('publicFeed').innerHTML = posts.length ? posts.map(p => '<article class="feed-card" data-feed-card="' + p.id + '">' + feedMediaHtml(p) + '<div class="feed-shade"></div><div class="feed-caption"><strong>' + escapeHtml(p.handle || p.creator || '@creator') + '</strong><h3>' + escapeHtml(p.title || 'Untitled work') + '</h3><p>' + escapeHtml(p.text || '') + '</p><p class="small">' + escapeHtml(p.tags || '') + '</p><p class="small">Bryar checked · <span data-view-count="' + p.id + '">' + (p.views||0) + '</span> views</p></div><div class="feed-rail"><button data-public-follow="' + p.id + '">' + (following.includes(p.handle) ? '✓' : '+') + '</button><button data-public-like="' + p.id + '" class="' + (p.liked ? 'active' : '') + '">♥<br>' + (p.likes||0) + '</button><button data-public-comment="' + p.id + '">💬<br>' + p.comments.length + '</button><button data-public-save="' + p.id + '" class="' + (p.saved ? 'active' : '') + '">Save</button><button data-public-share="' + p.id + '">Share</button></div></article>').join('') : '<p class="small">No posts in this feed yet.</p>';
+  $('publicFeed').innerHTML = posts.length ? posts.map(p => '<article class="feed-card" data-feed-card="' + p.id + '">' + feedMediaHtml(p) + '<div class="feed-shade"></div><div class="feed-caption"><strong>' + escapeHtml(p.handle || p.creator || '@creator') + '</strong><h3>' + escapeHtml(p.title || 'Untitled work') + '</h3><p>' + escapeHtml(p.text || '') + '</p><p class="small">' + escapeHtml(p.tags || '') + '</p><p class="small">Bryar checked · <span data-view-count="' + p.id + '">' + (p.views||0) + '</span> views</p></div><div class="feed-rail"><button data-public-follow="' + p.id + '">' + (following.includes(p.handle) ? '✓' : '+') + '</button><button data-public-like="' + p.id + '" class="' + (p.liked ? 'active' : '') + '">♥<br>' + (p.likes||0) + '</button><button data-public-comment="' + p.id + '">💬<br>' + p.comments.length + '</button><button data-public-save="' + p.id + '" class="' + (p.saved ? 'active' : '') + '">Save</button><button data-public-share="' + p.id + '">Share</button><button data-public-delete="' + p.id + '">🗑 Delete</button></div></article>').join('') : '<p class="small">No posts in this feed yet.</p>';
   document.querySelectorAll('[data-public-like]').forEach(btn => btn.addEventListener('click', () => { const list = loadPublicPosts(); const p = list.find(x => x.id === btn.dataset.publicLike); if(p){ p.liked = !p.liked; p.likes = Math.max(0,(p.likes||0) + (p.liked ? 1 : -1)); if(p.liked) addPublicInbox('Liked: ' + p.title); savePublicPosts(list); } }));
   document.querySelectorAll('[data-public-comment]').forEach(btn => btn.addEventListener('click', () => { activePublicCommentId = btn.dataset.publicComment; $('publicCommentBox').style.display = 'flex'; $('publicCommentText').focus(); }));
   document.querySelectorAll('[data-public-save]').forEach(btn => btn.addEventListener('click', () => { const list = loadPublicPosts(); const p = list.find(x => x.id === btn.dataset.publicSave); if(!p) return; p.saved = !p.saved; if(p.saved){ const sources = loadPersonalSources(); sources.unshift({id:'source-' + Date.now().toString(36), title:p.title, tags:p.tags || 'public work', text:p.creator + '\n' + p.text}); savePersonalSources(sources); addPublicInbox('Saved to Library: ' + p.title); } savePublicPosts(list); }));
   document.querySelectorAll('[data-public-share]').forEach(btn => btn.addEventListener('click', async () => { const p = loadPublicPosts().find(x => x.id === btn.dataset.publicShare); if(!p) return; const text = p.title + ' by ' + p.creator + ' — ' + p.text; try{ await navigator.clipboard.writeText(text); $('publicStatus').textContent = 'Share text copied.'; }catch(e){ $('publicStatus').textContent = text; } }));
+  document.querySelectorAll('[data-public-delete]').forEach(btn => btn.addEventListener('click', () => deletePublicPost(btn.dataset.publicDelete)));
   document.querySelectorAll('[data-public-follow]').forEach(btn => btn.addEventListener('click', () => { const p = loadPublicPosts().find(x => x.id === btn.dataset.publicFollow); if(!p) return; let list = loadFollowingCreators(); if(list.includes(p.handle)){ list = list.filter(x => x !== p.handle); addPublicInbox('Unfollowed ' + p.handle); } else { list.push(p.handle); addPublicInbox('Following ' + p.handle); } saveFollowingCreators(list); renderPublicFeed(); }));
   if(window.IntersectionObserver){ const observer = new IntersectionObserver(entries => { entries.forEach(entry => { if(!entry.isIntersecting) return; const id = entry.target.dataset.feedCard; if(!id || countedPublicViews.has(id)) return; countedPublicViews.add(id); const list = loadPublicPosts(); const p = list.find(x => x.id === id); if(p){ p.views = (p.views||0) + 1; localStorage.setItem('seraphiym_public_posts', JSON.stringify(list)); const span = document.querySelector('[data-view-count="' + id + '"]'); if(span) span.textContent = p.views; } }); }, {root:$('publicFeed'), threshold:0.65}); document.querySelectorAll('[data-feed-card]').forEach(card => observer.observe(card)); }
   renderPublicGrid(); renderPublicInbox();
@@ -3530,7 +3888,7 @@ function readPublicMedia(file){
 document.querySelectorAll('[data-feed-mode]').forEach(btn => btn.addEventListener('click', () => { publicFeedMode = btn.dataset.feedMode; renderPublicFeed(); }));
 if($('publicSearch')) $('publicSearch').addEventListener('input', renderPublicFeed);
 if($('publishPublicWork')) $('publishPublicWork').addEventListener('click', () => publishPublicPost($('publicTitle').value.trim(), $('publicType').value, $('publicText').value.trim(), $('publicTags').value.trim()));
-if($('postCurrentSong')) $('postCurrentSong').addEventListener('click', () => publishPublicPost($('songTitle').value.trim() || 'New song', 'Song', ($('songStyle').value || '') + '\n' + ($('songLyrics').value || '').slice(0,500), 'song southern gothic'));
+if($('postCurrentSong')) $('postCurrentSong').addEventListener('click', () => publishPublicPost($('songTitle').value.trim() || 'New song', 'Song', ($('songStyle').value || '') + '\n' + ($('songLyrics').value || '').slice(0,500), 'song'));
 if($('postCurrentVisual')) $('postCurrentVisual').addEventListener('click', () => publishPublicPost($('visualTitle').value.trim() || 'New visual', 'Visual', $('visualPrompt').value.trim(), 'visual video'));
 if($('publicMediaFile')) $('publicMediaFile').addEventListener('change', () => readPublicMedia($('publicMediaFile').files[0]));
 if($('publicCreateFocus')) $('publicCreateFocus').addEventListener('click', () => $('publicTitle').focus());

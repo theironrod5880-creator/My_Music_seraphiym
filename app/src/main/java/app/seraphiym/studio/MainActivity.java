@@ -838,6 +838,55 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    // Bryar online: the page's own AI calls, made natively because some
+    // providers refuse browser (CORS) calls from a file:// page. Token-gated
+    // like every other bridge (token only ever injected into our asset pages),
+    // https only, fixed header whitelist, size caps. The user's key travels
+    // in the header the page built, straight to that provider, nowhere else;
+    // nothing here is logged or stored.
+    public class AiHttpBridge {
+        @JavascriptInterface
+        public void postJson(String token, String id, String url, String headersJson, String body) {
+            if (!bridgeAllowed(token) || id == null || !id.matches("[A-Za-z0-9]{1,40}")) return;
+            new Thread(() -> {
+                int status = 0; String out = "";
+                javax.net.ssl.HttpsURLConnection c = null;
+                try {
+                    if (url == null || !url.toLowerCase().startsWith("https://")) throw new Exception("https only");
+                    if (body == null || body.length() > 524288) throw new Exception("request too large");
+                    c = (javax.net.ssl.HttpsURLConnection) new java.net.URL(url).openConnection();
+                    c.setRequestMethod("POST");
+                    c.setConnectTimeout(20000); c.setReadTimeout(110000);
+                    c.setDoOutput(true); c.setInstanceFollowRedirects(false);
+                    JSONObject h = new JSONObject(headersJson == null ? "{}" : headersJson);
+                    String[] allowed = {"Content-Type", "Authorization", "x-api-key",
+                        "anthropic-version", "anthropic-dangerous-direct-browser-access"};
+                    for (String name : allowed) if (h.has(name)) c.setRequestProperty(name, h.optString(name));
+                    try (OutputStream os = c.getOutputStream()) { os.write(body.getBytes(StandardCharsets.UTF_8)); }
+                    status = c.getResponseCode();
+                    InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream();
+                    if (in != null) {
+                        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                        byte[] chunk = new byte[8192]; int n;
+                        while ((n = in.read(chunk)) > 0 && buf.size() < 2097152) buf.write(chunk, 0, n);
+                        in.close(); out = buf.toString("UTF-8");
+                    }
+                } catch (Exception e) {
+                    status = 0;
+                    try { out = new JSONObject().put("message", String.valueOf(e.getMessage())).toString(); }
+                    catch (Exception ignored) { out = ""; }
+                } finally { if (c != null) c.disconnect(); }
+                String result;
+                try { result = new JSONObject().put("status", status).put("body", out).toString(); }
+                catch (Exception e) { result = "{\"status\":0,\"body\":\"\"}"; }
+                final String js = "window.__aiNativeDone && window.__aiNativeDone("
+                    + JSONObject.quote(id) + "," + JSONObject.quote(result) + ");";
+                runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(js, null); });
+            }).start();
+        }
+    }
+
     private boolean bridgeAllowed(String token) { return token != null && token.equals(bridgeToken); }
 
     @Override
@@ -878,6 +927,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new LocalSourcesBridge(), "AndroidLocalSources");
         webView.addJavascriptInterface(new ShareBridge(), "AndroidShare");
         webView.addJavascriptInterface(new ExternalBridge(), "AndroidExternal");
+        webView.addJavascriptInterface(new AiHttpBridge(), "AndroidAi");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {

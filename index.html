@@ -270,7 +270,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 <h2>Song Studio</h2>
 <p class="small">Full song toolset: title, style, lyrics with sections, melody, and a finished song render you can download. Bryar is trained on every tool here.</p>
 <label>Song title <input id="songTitle" type="text" placeholder="Song title"></label>
-<label>Style <textarea id="songStyle" rows="3">Southern Gothic hip-hop, slow dragging groove, dusty stripped-down underground production, banjo lead and harmonica over gritty minor-key slide guitar, heavy kick and deep bass, soft chorus harmony pads; close-mic roomy vocal, conversational legato croon slightly behind the beat, trading call-and-response, layered octave doubles, solemn and triumphant gospel mood, sparse verses opening into a broad chorus and a fading humming outro.</textarea></label>
+<label>Style <textarea id="songStyle" rows="3" placeholder="Open and blank — write this song's own style, or load one from your Style Library below"></textarea></label>
 <label>Lyrics <textarea id="songLyrics" rows="8" placeholder="[Verse]
 ...
 [Chorus]
@@ -278,8 +278,17 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 <div class="row">
 <button class="secondary" id="lyricsBtn">Bryar, write lyrics</button>
 <button class="secondary" id="styleBtn">Bryar, build style</button>
-<button id="renderSongBtn">Create song</button>
+<button id="renderSongBtn">▶ Sing my song (Bryar)</button>
+<button class="secondary" id="songStopBtn">Stop</button>
+<button class="secondary" id="songExportWavBtn">⬇ Export song WAV</button>
+<button class="secondary" id="songTestVoiceBtn">Test Bryar's voice</button>
 </div>
+<div class="row">
+<label>Voice <select id="songVoiceSel"></select></label>
+<label>Feel <select id="songFeel"><option value="tight">Tight</option><option value="natural" selected>Natural</option><option value="roomy">Roomy</option></select></label>
+<label>Voice volume <input id="songVoiceVol" type="range" min="0" max="120" value="100"></label>
+</div>
+<p class="small" id="songLenInfo">Bryar sets the length from your lyrics — paste lyrics above and the length will show here. No fixed 30 seconds.</p>
 
 <div class="panel" style="margin-top:12px"><h3>Files for creation and editing</h3><p class="small">Choose a song file to edit from, load lyrics from a text file, browse your device files, or search/load from the cloud.</p>
 <label>Choose audio file <input id="songFileAudio" type="file" accept="audio/*"></label>
@@ -291,8 +300,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 <label>Cloud / web search <input id="songCloudSearch" type="text" placeholder="Search songs, lyrics, sounds"></label>
 <div class="row"><button class="secondary" id="songCloudSearchBtn">Search cloud and web</button><button class="secondary" id="songSearchLyricsBtn">Search lyrics</button></div>
 <p class="small" id="songFileStatus">No file chosen yet.</p></div>
-<label>Song length (seconds) <input id="songLen" type="number" min="8" max="120" value="30"></label>
-<p class="small" id="songStatus">No song rendered yet.</p>
+<p class="small" id="songStatus">No song sung yet. Paste lyrics, then tap ▶ Sing my song (Bryar).</p>
 <h3>My songs</h3>
 <div id="songList"></div>
 <p class="small">Each saved song keeps its title, style, and lyrics with it.</p>
@@ -345,28 +353,58 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 </section>
 <section class="panel">
 <h2>AI Tools</h2>
-<p class="small">Built-in helper works with no key. Choose who works inside the app: Muse or Gemini. The Bryar floor applies to both.</p>
-<label>AI provider <select id="aiProvider"><option value="muse">Muse</option><option value="gemini">Gemini</option></select></label>
+<p class="small"><b>Bryar online.</b> Pick who runs inside the app: Gemini, DeepSeek, Claude, or a custom service — with your own key — or Muse by copy-to-chat, or the built-in offline helper. The Bryar floor applies to every provider. An online Bryar does not just talk: tell him "write a solemn song about the road home, D minor, 84 BPM, and sing it" and he sets the band, writes the lyrics into the Song tab, and sings. He can only run a fixed list of app actions — he cannot see your keys or change settings.</p>
+<p class="small"><b>Permissions, plainly:</b> Android cannot grant Muse — or anyone — live remote control of this app on your phone. Muse builds and updates the app; Gemini, DeepSeek, or Claude run inside it with your key. The app already holds internet and microphone permission; no other permission can put Muse inside the phone.</p>
+<label>AI provider <select id="aiProvider"><option value="gemini">Gemini (free tier)</option><option value="deepseek">DeepSeek (pennies)</option><option value="claude">Claude (paid API)</option><option value="custom">Custom (OpenAI-compatible)</option><option value="muse">Muse (copy to chat — no key exists)</option><option value="offline">Built-in helper (offline)</option></select></label>
 <p class="small" id="aiProviderStatus"></p>
-<p class="small" id="aiMuseNote">Muse works through your Muse chat and its server — there is no Muse key to paste in this app, and Muse does not run inside the phone app itself. Pick Muse, write your topic, tap Ask the AI, and the request is copied ready to paste into your Muse chat. Bryar floor applies.</p>
-<p class="small" id="aiGeminiNote">Gemini works inside the app with your own Gemini key. Paste the key in the box below — it stays on this device only, never send it in chat. Bryar floor applies.</p>
-<label>Topic <input id="aiTopic" type="text" placeholder="What is your video or song about?"></label>
-<div class="row">
-<button class="secondary" id="aiScriptBtn">Write a video script</button>
-<button class="secondary" id="aiSongBtn">Write song lines</button>
-<button class="secondary" id="aiPlanBtn">Make an edit plan</button>
-</div>
-<label>Gemini key (on this device only) <input id="aiKey" type="password" placeholder="Paste your Gemini key here — never in chat"></label>
-<label>Gemini model <input id="aiModel" type="text" value="gemini-2.5-flash"></label>
+<div class="panel" id="aiBox_gemini" style="margin-top:10px"><h3>Gemini</h3>
+<p class="small">Free tier: a key from Google AI Studio costs nothing to start, with daily free limits. Past those limits Google bills you, not this app.</p>
+<p class="small"><b>Your key stays on this phone only</b> — saved in this app on this device, never in the app code, never sent anywhere except to Gemini itself. Never paste a key in chat.</p>
+<label>Gemini key (on this phone only) <input id="aiKey_gemini" type="password" autocomplete="off" placeholder="Paste your Gemini key here — never in chat"></label>
+<label>Model (you can change this) <input id="aiModel_gemini" type="text" value="gemini-2.5-flash" placeholder="gemini-2.5-flash"></label>
+<div class="row"><button id="aiTest_gemini">Test connection</button><button class="secondary" id="aiShow_gemini">Show key</button><button class="secondary" id="aiDelete_gemini">Delete key</button><button class="secondary" id="aiGetKey_gemini">Get a free Gemini key (Google AI Studio)</button></div>
+<p class="small" id="aiTestOut_gemini">Not tested yet. Test connection makes one tiny real call with your key.</p></div>
+<div class="panel" id="aiBox_deepseek" style="margin-top:10px"><h3>DeepSeek</h3>
+<p class="small">Pay-as-you-go and cheap — ordinary questions cost pennies. You load a small balance on their site first; no real free tier.</p>
+<p class="small"><b>Your key stays on this phone only</b> — saved in this app on this device, never in the app code, never sent anywhere except to DeepSeek itself. Never paste a key in chat.</p>
+<label>DeepSeek key (on this phone only) <input id="aiKey_deepseek" type="password" autocomplete="off" placeholder="Paste your DeepSeek key here — never in chat"></label>
+<label>Model (you can change this) <input id="aiModel_deepseek" type="text" value="deepseek-chat" placeholder="deepseek-chat"></label>
+<div class="row"><button id="aiTest_deepseek">Test connection</button><button class="secondary" id="aiShow_deepseek">Show key</button><button class="secondary" id="aiDelete_deepseek">Delete key</button><button class="secondary" id="aiGetKey_deepseek">Get a DeepSeek key (platform.deepseek.com)</button></div>
+<p class="small" id="aiTestOut_deepseek">Not tested yet. Test connection makes one tiny real call with your key.</p></div>
+<div class="panel" id="aiBox_claude" style="margin-top:10px"><h3>Claude</h3>
+<p class="small">Paid API, and it is separate money from a claude.ai subscription — a claude.ai plan does not include API credit. You buy API credit on the Anthropic console.</p>
+<p class="small"><b>Your key stays on this phone only</b> — saved in this app on this device, never in the app code, never sent anywhere except to Claude itself. Never paste a key in chat.</p>
+<label>Claude key (on this phone only) <input id="aiKey_claude" type="password" autocomplete="off" placeholder="Paste your Claude key here — never in chat"></label>
+<label>Model (you can change this) <input id="aiModel_claude" type="text" value="claude-sonnet-4-5" placeholder="claude-sonnet-4-5"></label>
+<div class="row"><button id="aiTest_claude">Test connection</button><button class="secondary" id="aiShow_claude">Show key</button><button class="secondary" id="aiDelete_claude">Delete key</button><button class="secondary" id="aiGetKey_claude">Get a Claude API key (console.anthropic.com)</button></div>
+<p class="small" id="aiTestOut_claude">Not tested yet. Test connection makes one tiny real call with your key.</p></div>
+<div class="panel" id="aiBox_custom" style="margin-top:10px"><h3>Custom (OpenAI-compatible)</h3>
+<p class="small">Any OpenAI-compatible service. Cost is whatever that service charges — check their pricing before you paste a key.</p>
+<p class="small"><b>Your key stays on this phone only</b> — saved in this app on this device, never in the app code, never sent anywhere except to the service you name itself. Never paste a key in chat.</p>
+<label>Base URL <input id="aiBase_custom" type="url" placeholder="https://example.com/v1"></label>
+<label>Custom (OpenAI-compatible) key (on this phone only) <input id="aiKey_custom" type="password" autocomplete="off" placeholder="Paste your Custom (OpenAI-compatible) key here — never in chat"></label>
+<label>Model (you can change this) <input id="aiModel_custom" type="text" value="" placeholder="the service model name"></label>
+<div class="row"><button id="aiTest_custom">Test connection</button><button class="secondary" id="aiShow_custom">Show key</button><button class="secondary" id="aiDelete_custom">Delete key</button></div>
+<p class="small" id="aiTestOut_custom">Not tested yet. Test connection makes one tiny real call with your key.</p></div>
+<div class="panel" id="aiBox_muse" style="margin-top:10px"><h3>Muse</h3>
+<p class="small">Honest truth: there is no Muse API key for this app, and Muse cannot run inside the phone app or remote-control it — Android does not grant that to anyone. Muse builds and updates the app from your chat; Gemini, DeepSeek, or Claude run inside it with your key. Pick Muse, write what you want, tap Ask, and the request is copied ready to paste into your Muse chat.</p></div>
+<div class="panel" id="aiBox_offline" style="margin-top:10px"><h3>Built-in helper (offline)</h3>
+<p class="small">No key, no internet, no cost. Bryar runs his plain-word studio commands and the buttons below on this phone only. He cannot answer open questions offline — that takes an online provider above.</p></div>
+<label>Ask or command Bryar <input id="aiTopic" type="text" placeholder="A question, or: write a solemn song about the road home, D minor, 84 BPM, and sing it"></label>
 <div class="row"><button id="aiAskBtn">Ask the AI</button><button class="secondary" id="aiCopyMuseBtn">Copy request for Muse</button></div>
+<div class="row">
+<button class="secondary" id="aiScriptBtn">Write a video script (offline)</button>
+<button class="secondary" id="aiSongBtn">Write song lines (offline)</button>
+<button class="secondary" id="aiPlanBtn">Make an edit plan (offline)</button>
+</div>
 <pre class="out" id="aiOut">Your AI Tools results will appear here.</pre>
 
 <h3>Instrumental creation</h3>
 <p class="small">Suno-style instrumental creation: describe the sound, pick mood, instruments, tempo, key, and sections, then Create. Every instrument plays full chords and voicings like a master musician — piano two hands, strummed guitar chords, banjo rolls, harmony lines, walking bass — over a real chord progression for your key, style, and mood. This creates an arrangement on this phone with WebAudio instruments — it is not Suno AI itself. Copy the Suno sheet to generate the real Suno version.</p>
 <label>Title <input id="instTitle" type="text" placeholder="Instrumental title"></label>
-<label>Style prompt <textarea id="instStyle" rows="4">Southern Gothic hip-hop instrumental, slow dragging groove, dusty stripped-down underground production, banjo lead and harmonica over gritty minor-key slide guitar, heavy kick and deep bass, soft chorus harmony pads; solemn and triumphant gospel mood, sparse verses opening into a broad chorus and a fading outro. Instrumental only, no vocals.</textarea></label>
+<label>Style prompt <textarea id="instStyle" rows="4" placeholder="Open and blank — describe this instrumental in your own words, or load a saved style below"></textarea></label>
 <div class="row">
-<label>Style <select id="instStyleSelect"><option value="southern">Southern Groove</option><option value="porch">Porch Stomp</option><option value="gospel">Gospel Lift</option><option value="hiphop">Hip-hop groove</option></select></label>
+<label>Groove preset (optional) <select id="instStyleSelect"><option value="" selected>Open — no preset</option><option value="southern">Southern Groove</option><option value="porch">Porch Stomp</option><option value="gospel">Gospel Lift</option><option value="hiphop">Hip-hop groove</option></select></label>
 <label>Mood <select id="instMood"><option value="">As written</option><option value="sad">Sad</option><option value="joyful">Joyful</option><option value="solemn">Solemn</option><option value="triumphant">Triumphant</option><option value="calm">Calm</option><option value="driving">Driving</option></select></label>
 <label>Key <select id="instKey"><option value="0">A minor</option><option value="2">B minor</option><option value="3">C minor</option><option value="5">D minor</option><option value="7">E minor</option><option value="8">F minor</option><option value="10">G minor</option></select></label>
 </div>
@@ -412,7 +450,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 <button class="secondary" id="instSunoBtn">Copy Suno sheet</button>
 </div>
 <p class="small" id="instStatus">No instrumental created yet. Tap Create instrumental.</p>
-<select id="preset" style="display:none"><option value="southern">Southern</option><option value="porch">Porch</option><option value="gospel">Gospel</option><option value="empty">Empty</option></select>
+<select id="preset" style="display:none"><option value="open">Open</option><option value="southern">Southern</option><option value="porch">Porch</option><option value="gospel">Gospel</option><option value="empty">Empty</option></select>
 </section>
 
 <section class="panel"><h2>Share</h2><p class="small">Share Seraphiym posts, your profile, or the app link. On Android this opens the real share sheet.</p><label>Share title <input id="shareTitle" type="text" value="My Music Seraphiym"></label><label>Share text <textarea id="shareText">Songs, testimony, and Bible study from the man born in the mud.</textarea></label><label>Share link <input id="shareUrl" type="url" value="https://theironrod5880-creator.github.io/My_Music_seraphiym/"></label><div class="row"><button id="shareNowBtn">Share now</button><button class="secondary" id="shareCopyBtn">Copy link</button><button class="secondary" id="shareProfileBtn">Share my profile</button><button class="secondary" id="shareLatestBtn">Share latest post</button></div>
@@ -424,6 +462,359 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 <label>Seraphiym server address (HTTPS, for real cross-phone accounts) <input id="acctServer" type="url" placeholder="https://your-server.example"></label><div class="row"><button class="secondary" id="acctSaveServerBtn">Save server address</button><button class="secondary" id="acctDeleteBtn">Delete this device account</button></div></section>
 </main>
 <script>
+/* ===== Open style prompt, Style Library, station clipboards, deleted-post
+   memory (Earl's orders, 2026-12-11) =====
+   One shared block in index.html and studio.html, private and public, so a
+   style or a clip saved at one station is there at every other station on
+   this phone (same on-device storage keys). The style prompt itself starts
+   open and blank: nothing here ever fills it with a house style. Only words
+   the user typed, loaded from their own saved song, picked from their own
+   Style Library, or asked Bryar to build ever go in it. */
+/*SERAPHIYM-SHARED-CORE-START*/
+var SLY_STYLE_KEY='seraphiym_style_library_v1';
+var SLY_CLIP_KEY='seraphiym_clipboard_shelf_v1';
+var SLY_TOMB_KEY='seraphiym_deleted_posts_v1';
+function slyStorage(){
+ if(typeof localStorage!=='undefined'&&localStorage)return localStorage;
+ if(!globalThis.__slyMemoryStore){var m={};globalThis.__slyMemoryStore={getItem:function(k){return k in m?m[k]:null;},setItem:function(k,v){m[k]=String(v);},removeItem:function(k){delete m[k];}};}
+ return globalThis.__slyMemoryStore;
+}
+function slyLoadList(key){try{var v=JSON.parse(slyStorage().getItem(key)||'[]');return Array.isArray(v)?v:[];}catch(e){return[];}}
+function slySaveList(key,list){try{slyStorage().setItem(key,JSON.stringify(list));return true;}catch(e){return false;}}
+function slyId(prefix){return prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
+/* --- Style Library: the user's own named styles, on this phone --- */
+function slyStyles(){return slyLoadList(SLY_STYLE_KEY).filter(function(s){return s&&typeof s.text==='string';});}
+function slySaveStyle(name,text,editingId){
+ text=String(text==null?'':text).trim();
+ if(!text)return {ok:false,error:'The style prompt is blank — write a style first, then save it.'};
+ name=String(name==null?'':name).trim();
+ if(!name)name=text.split(/\s+/).slice(0,5).join(' ').replace(/[,;]+$/,'')||'My style';
+ var list=slyStyles(),now=new Date().toISOString(),found=null;
+ if(editingId)found=list.find(function(s){return s.id===editingId;})||null;
+ if(!found)found=list.find(function(s){return String(s.name||'').toLowerCase()===name.toLowerCase();})||null;
+ if(found){found.name=name;found.text=text.slice(0,8000);found.updated=now;}
+ else{found={id:slyId('style'),name:name,text:text.slice(0,8000),created:now,updated:now};list.unshift(found);}
+ list=list.slice(0,100);
+ if(!slySaveList(SLY_STYLE_KEY,list))return {ok:false,error:'This phone storage is full — the style was not saved. Delete an old style or clip and try again.'};
+ return {ok:true,style:found,updated:!!editingId};
+}
+function slyDeleteStyle(id){var list=slyStyles().filter(function(s){return s.id!==id;});return slySaveList(SLY_STYLE_KEY,list);}
+function slyRenameStyle(id,name){
+ name=String(name==null?'':name).trim();if(!name)return false;
+ var list=slyStyles(),s=list.find(function(x){return x.id===id;});if(!s)return false;
+ s.name=name;s.updated=new Date().toISOString();return slySaveList(SLY_STYLE_KEY,list);
+}
+/* --- Clipboard shelf: clips kept inside the app, station to station --- */
+function slyClips(){return slyLoadList(SLY_CLIP_KEY).filter(function(c){return c&&typeof c.text==='string'&&c.text;});}
+function slyAddClip(text,from){
+ text=String(text==null?'':text);
+ if(!text.trim())return {ok:false,error:'Nothing written there yet to copy.'};
+ text=text.slice(0,50000);
+ var list=slyClips().filter(function(c){return c.text!==text;});
+ var clip={id:slyId('clip'),text:text,from:String(from||''),at:new Date().toISOString()};
+ list.unshift(clip);list=list.slice(0,50);
+ if(!slySaveList(SLY_CLIP_KEY,list))return {ok:false,error:'This phone storage is full — the clip was not kept. Delete old clips and try again.'};
+ return {ok:true,clip:clip};
+}
+function slyDeleteClip(id){return slySaveList(SLY_CLIP_KEY,slyClips().filter(function(c){return c.id!==id;}));}
+function slyClearClips(){return slySaveList(SLY_CLIP_KEY,[]);}
+/* --- Deleted-post memory (tombstones) ---
+   The bug: deleting only removed the card from this phone's list. If the
+   server copy was still there (one 30-second try while the free server
+   takes about a minute to wake, signed out, or the post reached the server
+   after the delete), the next sign-in sync merged it straight back in, and
+   an emptied feed re-seeded the starter posts. Now every delete is written
+   down here first, on this device, with the account handle that deleted it
+   and every id the post ever had (phone id and server id). Seed, reload,
+   login and sync all check this list, so a deleted post never renders
+   again on this phone, and a server delete that did not land is retried
+   the next time the server answers. */
+function slyTombstones(){return slyLoadList(SLY_TOMB_KEY).filter(function(t){return t&&Array.isArray(t.ids)&&t.ids.length;});}
+function slyPostIds(post){
+ var ids=[];
+ [post&&post.id,post&&post.serverId].forEach(function(x){if(x!=null&&String(x)&&ids.indexOf(String(x))<0)ids.push(String(x));});
+ return ids;
+}
+function slyTombstonePost(post,scope,handle){
+ var ids=slyPostIds(post);if(!ids.length)return null;
+ scope=scope||'feed';
+ var list=slyTombstones();
+ var found=list.find(function(t){return t.scope===scope&&t.ids.some(function(i){return ids.indexOf(i)>=0;});})||null;
+ if(found){
+  ids.forEach(function(i){if(found.ids.indexOf(i)<0)found.ids.push(i);});
+  if(post.serverId)found.serverId=String(post.serverId);
+  if(handle&&!found.handle)found.handle=handle;
+  if(post.creator&&!found.creator)found.creator=post.creator;
+ }else{
+  found={ids:ids,serverId:post.serverId?String(post.serverId):'',scope:scope,
+   handle:handle||post.creator||'',creator:post.creator||post.handle||'',
+   at:new Date().toISOString(),serverDone:!post.serverId};
+  list.unshift(found);
+ }
+ slySaveList(SLY_TOMB_KEY,list.slice(0,500));
+ return found;
+}
+function slyIsDeleted(post,scope){
+ if(!post)return false;
+ var ids=slyPostIds(post);if(!ids.length)return false;
+ scope=scope||'feed';
+ return slyTombstones().some(function(t){return t.scope===scope&&t.ids.some(function(i){return ids.indexOf(i)>=0;});});
+}
+function slyFilterDeleted(posts,scope){return (posts||[]).filter(function(p){return p&&!slyIsDeleted(p,scope);});}
+function slyMarkServerDeleted(serverId){
+ var list=slyTombstones(),changed=false;
+ list.forEach(function(t){if(t.serverId===String(serverId)||t.ids.indexOf(String(serverId))>=0){t.serverDone=true;changed=true;}});
+ if(changed)slySaveList(SLY_TOMB_KEY,list);
+ return changed;
+}
+function slyPendingServerDeletes(handle){
+ return slyTombstones().filter(function(t){
+  if(!t.serverId||t.serverDone||t.scope!=='feed')return false;
+  if(!handle)return false;
+  return t.handle===handle||t.creator===handle||!t.handle;
+ });
+}
+/*SERAPHIYM-SHARED-CORE-END*/
+if(typeof module!=='undefined'&&module.exports){module.exports={slyStyles:slyStyles,slySaveStyle:slySaveStyle,slyDeleteStyle:slyDeleteStyle,slyRenameStyle:slyRenameStyle,slyClips:slyClips,slyAddClip:slyAddClip,slyDeleteClip:slyDeleteClip,slyClearClips:slyClearClips,slyTombstones:slyTombstones,slyTombstonePost:slyTombstonePost,slyIsDeleted:slyIsDeleted,slyFilterDeleted:slyFilterDeleted,slyMarkServerDeleted:slyMarkServerDeleted,slyPendingServerDeletes:slyPendingServerDeletes};}
+
+/* ===== Station clipboard + Style Library windows =====
+   Every writing station gets Copy / Paste / Clipboard shelf under its field,
+   out in the open. Nothing written is hidden: the shelf and the library show
+   the full words, wrapped, and a long list scrolls inside its own window.
+   Passwords and AI keys deliberately get no clipboard. */
+(function(){
+ if(typeof document==='undefined')return;
+ var FIELDS={
+  ttPostTitle:'Post title',ttPostText:'Post words',bryarInput:'Bryar chat',bryarBarInput:'Bryar bar',
+  bryarWindowInput:'Bryar window',bryarTaskInput:'Bryar task',pText:'Picture words',picText:'Picture words',
+  docText:'Document',docTitle:'Document title',docReplace:'Replacement words',titleText:'Video title',
+  videoTitle:'Video title',songTitle:'Song title',songStyle:'Song style',songLyrics:'Song lyrics',
+  singLyrics:'Singing lyrics',songCloudUrl:'Cloud audio link',songCloudSearch:'Song search',
+  ttsText:'Voice words',intakeText:'Pasted text',aiTopic:'AI Tools ask',instTitle:'Instrumental title',
+  instStyle:'Instrumental style',shareTitle:'Share title',shareText:'Share words',shareUrl:'Share link',
+  toolText:'Tool words',stemLyrics:'Stem lyrics',dissectReport:'Dissect report',playlistName:'Playlist name',
+  vaultText:'Vault writing',personalSourceTitle:'Source title',personalSourceText:'Source writing',
+  multiTitle:'Project title',multiTextTitle:'Project text title',multiText:'Project text',
+  ebookTitle:'Book title',visualCharacterName:'Visual character',visualPrompt:'Video / picture prompt',
+  visualTitle:'Visual title',publicTitle:'Post title',publicText:'Post words',publicTags:'Post tags',
+  publicCommentText:'Comment',tplName:'Template name'
+ };
+ var READONLY={aiOut:'AI Tools result',shareOut:'Share result'};
+ var lastField=null;
+ function el(id){return document.getElementById(id);}
+ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+ function toast(msg){
+  var t=el('slyToast');
+  if(!t){t=document.createElement('div');t.id='slyToast';t.setAttribute('role','status');document.body.appendChild(t);}
+  t.textContent=msg;t.style.display='block';
+  clearTimeout(t._slyTimer);t._slyTimer=setTimeout(function(){t.style.display='none';},4200);
+ }
+ function fieldText(f){
+  if(!f)return '';
+  if(typeof f.value!=='string')return f.textContent||'';
+  try{
+   if(typeof f.selectionStart==='number'&&f.selectionEnd>f.selectionStart)return f.value.slice(f.selectionStart,f.selectionEnd);
+  }catch(e){}
+  return f.value;
+ }
+ function insertInto(f,text,replace){
+  if(!f||typeof f.value!=='string'){toast('Tap into a writing field first, then open the clipboard shelf from that field.');return false;}
+  if(replace){f.value=text;}
+  else{
+   var a=typeof f.selectionStart==='number'?f.selectionStart:f.value.length;
+   var b=typeof f.selectionEnd==='number'?f.selectionEnd:a;
+   var before=f.value.slice(0,a),after=f.value.slice(b);
+   var glue=(before&&!/\s$/.test(before)&&!/^\s/.test(text))?' ':'';
+   f.value=before+glue+text+after;
+   try{f.selectionStart=f.selectionEnd=(before+glue+text).length;}catch(e){}
+  }
+  f.dispatchEvent(new Event('input',{bubbles:true}));
+  f.dispatchEvent(new Event('change',{bubbles:true}));
+  try{f.focus();}catch(e){}
+  return true;
+ }
+ function phoneCopy(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   return navigator.clipboard.writeText(text).then(function(){return true;}).catch(function(){return false;});
+  }
+  return Promise.resolve(false);
+ }
+ function copyFrom(f,label){
+  var text=fieldText(f);
+  var r=slyAddClip(text,label);
+  if(!r.ok){toast(r.error);return;}
+  phoneCopy(text).then(function(ok){
+   toast(ok?'Copied. It is on the app clipboard shelf and the phone clipboard.'
+           :'Saved to the app clipboard shelf. This window would not let the app use the phone clipboard — long-press the words to copy them outside the app.');
+  });
+ }
+ function pasteInto(f,label){
+  lastField=f;
+  if(navigator.clipboard&&navigator.clipboard.readText){
+   navigator.clipboard.readText().then(function(text){
+    if(text&&text.trim()){slyAddClip(text,'Phone clipboard');insertInto(f,text,false);toast('Pasted from the phone clipboard into '+label+'.');}
+    else openShelf(f,label,'The phone clipboard was empty here — pick a clip from the app shelf.');
+   }).catch(function(){openShelf(f,label,'This window would not let the app read the phone clipboard — pick a clip from the app shelf, or long-press the field and tap Paste.');});
+  }else openShelf(f,label,'This window has no phone-clipboard read — pick a clip from the app shelf, or long-press the field and tap Paste.');
+ }
+ function closeShelf(){var p=el('slyShelf');if(p)p.remove();}
+ function openShelf(f,label,note){
+  lastField=f||lastField;closeShelf();
+  var clips=slyClips();
+  var p=document.createElement('div');p.id='slyShelf';
+  p.innerHTML='<div class="sly-sheet"><div class="sly-head"><h3>Clipboard shelf</h3>'
+   +'<button type="button" class="sly-btn" data-sly-close="1">Close</button></div>'
+   +'<p class="sly-note">'+esc(note||('Clips you copied at any station, kept on this phone. '
+   +(lastField?'Insert puts one into '+(label||'the field you came from')+' at the cursor.':'Open the shelf from a writing field to insert one.')))+'</p>'
+   +(clips.length?clips.map(function(c){
+      return '<div class="sly-card"><p class="sly-meta">'+esc(c.from||'Clip')+' · '+esc(String(c.at||'').slice(0,16).replace('T',' '))+'</p>'
+       +'<pre class="sly-full">'+esc(c.text)+'</pre><div class="sly-row">'
+       +(lastField&&typeof lastField.value==='string'?'<button type="button" class="sly-btn sly-main" data-sly-insert="'+esc(c.id)+'">Insert here</button>'
+         +'<button type="button" class="sly-btn" data-sly-replace="'+esc(c.id)+'">Replace field</button>':'')
+       +'<button type="button" class="sly-btn" data-sly-copyclip="'+esc(c.id)+'">Copy</button>'
+       +'<button type="button" class="sly-btn" data-sly-delclip="'+esc(c.id)+'">Delete clip</button>'
+       +'</div></div>';
+     }).join('')
+     :'<p class="sly-note">No clips yet. Tap Copy under any writing field and the words will be kept here for every other station.</p>')
+   +(clips.length?'<div class="sly-row"><button type="button" class="sly-btn" data-sly-clear="1">Clear the whole shelf</button></div>':'')
+   +'</div>';
+  document.body.appendChild(p);
+  p.addEventListener('click',function(e){
+   var b=e.target.closest?e.target.closest('button'):null;
+   if(e.target===p){closeShelf();return;}
+   if(!b)return;
+   function clip(id){return slyClips().find(function(c){return c.id===id;});}
+   if(b.dataset.slyClose)closeShelf();
+   else if(b.dataset.slyInsert){var c=clip(b.dataset.slyInsert);if(c&&insertInto(lastField,c.text,false)){closeShelf();toast('Inserted.');}}
+   else if(b.dataset.slyReplace){var c2=clip(b.dataset.slyReplace);if(c2&&insertInto(lastField,c2.text,true)){closeShelf();toast('Field replaced with the clip.');}}
+   else if(b.dataset.slyCopyclip){var c3=clip(b.dataset.slyCopyclip);if(c3)phoneCopy(c3.text).then(function(ok){toast(ok?'Copied to the phone clipboard.':'This window would not let the app use the phone clipboard — the clip stays safe on the shelf.');});}
+   else if(b.dataset.slyDelclip){slyDeleteClip(b.dataset.slyDelclip);openShelf(lastField,label,'Clip deleted.');}
+   else if(b.dataset.slyClear){if(typeof confirm!=='function'||confirm('Clear every clip off the shelf?')){slyClearClips();openShelf(lastField,label,'Shelf cleared.');}}
+  });
+ }
+ function renderStyleLibraries(){
+  document.querySelectorAll('.sly-lib').forEach(function(box){
+   var target=el(box.dataset.slyTarget),list=box.querySelector('.sly-lib-list');
+   if(!list)return;
+   var styles=slyStyles();
+   list.innerHTML=styles.length?styles.map(function(s){
+    return '<div class="sly-card"><p class="sly-meta"><b>'+esc(s.name)+'</b></p>'
+     +'<pre class="sly-full">'+esc(s.text)+'</pre><div class="sly-row">'
+     +'<button type="button" class="sly-btn sly-main" data-sly-load="'+esc(s.id)+'">Load here</button>'
+     +'<button type="button" class="sly-btn" data-sly-copystyle="'+esc(s.id)+'">Copy</button>'
+     +'<button type="button" class="sly-btn" data-sly-editstyle="'+esc(s.id)+'">Edit</button>'
+     +'<button type="button" class="sly-btn" data-sly-renamestyle="'+esc(s.id)+'">Rename</button>'
+     +'<button type="button" class="sly-btn" data-sly-delstyle="'+esc(s.id)+'">Delete</button>'
+     +'</div></div>';
+   }).join(''):'<p class="sly-note">No saved styles yet. The prompt starts open and blank — write a style, name it, and save it here to paste into other projects.</p>';
+   list.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+     function st(id){return slyStyles().find(function(s){return s.id===id;});}
+     var status=box.querySelector('.sly-lib-status');
+     if(b.dataset.slyLoad){var s=st(b.dataset.slyLoad);if(s&&target){insertInto(target,s.text,true);box.dataset.slyEditing='';if(status)status.textContent='Loaded "'+s.name+'" into the style prompt. Edit it freely — the saved style does not change until you save again.';}}
+     else if(b.dataset.slyCopystyle){var s2=st(b.dataset.slyCopystyle);if(s2){slyAddClip(s2.text,'Style: '+s2.name);phoneCopy(s2.text).then(function(ok){toast(ok?'Style copied — clipboard shelf and phone clipboard.':'Style saved to the app clipboard shelf. This window would not let the app use the phone clipboard.');});}}
+     else if(b.dataset.slyEditstyle){var s3=st(b.dataset.slyEditstyle);if(s3&&target){insertInto(target,s3.text,true);box.dataset.slyEditing=s3.id;var n=box.querySelector('.sly-lib-name');if(n)n.value=s3.name;if(status)status.textContent='Editing "'+s3.name+'" — change the words above, then tap Save style to update it.';}}
+     else if(b.dataset.slyRenamestyle){var s4=st(b.dataset.slyRenamestyle);if(s4){var name=typeof prompt==='function'?prompt('New name for this style',s4.name):null;if(name&&name.trim()){slyRenameStyle(s4.id,name);renderStyleLibraries();toast('Renamed to "'+name.trim()+'".');}}}
+     else if(b.dataset.slyDelstyle){var s5=st(b.dataset.slyDelstyle);if(s5&&(typeof confirm!=='function'||confirm('Delete the saved style "'+s5.name+'"? The words in the prompt stay.'))){slyDeleteStyle(s5.id);renderStyleLibraries();toast('Saved style deleted.');}}
+    });
+   });
+  });
+ }
+ function addStyleLibrary(fieldId,label){
+  var f=el(fieldId);
+  if(!f||el('slyLib-'+fieldId))return;
+  var box=document.createElement('div');
+  box.className='sly-lib';box.id='slyLib-'+fieldId;box.dataset.slyTarget=fieldId;box.dataset.slyEditing='';
+  box.innerHTML='<h4>Style Library</h4>'
+   +'<p class="sly-note">Your own styles, saved on this phone. Load one into this prompt or copy it into any other project. Saving a name you already used updates that style.</p>'
+   +'<label>Style name <input type="text" class="sly-lib-name" placeholder="Name this style (blank names it from its first words)"></label>'
+   +'<div class="sly-row"><button type="button" class="sly-btn sly-main" data-sly-savestyle="1">Save style</button>'
+   +'<button type="button" class="sly-btn" data-sly-blankstyle="1">Blank the prompt</button></div>'
+   +'<p class="sly-note sly-lib-status"></p><div class="sly-lib-list"></div>';
+  var row=el('slyRow-'+fieldId);
+  if(row&&row.parentNode)row.parentNode.insertBefore(box,row.nextSibling);
+  else if(f.parentNode)f.parentNode.insertBefore(box,f.nextSibling);
+  box.querySelector('[data-sly-savestyle]').addEventListener('click',function(){
+   var name=box.querySelector('.sly-lib-name'),status=box.querySelector('.sly-lib-status');
+   var r=slySaveStyle(name?name.value:'',f.value,box.dataset.slyEditing||'');
+   if(!r.ok){if(status)status.textContent=r.error;toast(r.error);return;}
+   box.dataset.slyEditing='';if(name)name.value='';
+   renderStyleLibraries();
+   var st=box.querySelector('.sly-lib-status');
+   if(st)st.textContent='Saved "'+r.style.name+'" to the Style Library — it is at every style station now.';
+   toast('Style saved: '+r.style.name);
+  });
+  box.querySelector('[data-sly-blankstyle]').addEventListener('click',function(){
+   f.value='';box.dataset.slyEditing='';
+   f.dispatchEvent(new Event('input',{bubbles:true}));
+   var status=box.querySelector('.sly-lib-status');
+   if(status)status.textContent='Prompt is open and blank. Saved styles are untouched.';
+  });
+ }
+ function addRow(id,label,readonly){
+  var f=el(id);
+  if(!f||el('slyRow-'+id))return;
+  if(f.type==='password')return;
+  var row=document.createElement('div');
+  row.className='sly-row sly-fieldrow';row.id='slyRow-'+id;
+  row.innerHTML='<span class="sly-tag">Clipboard</span>'
+   +'<button type="button" class="sly-btn" data-sly-act="copy">Copy</button>'
+   +(readonly?'':'<button type="button" class="sly-btn" data-sly-act="paste">Paste</button>')
+   +'<button type="button" class="sly-btn" data-sly-act="shelf">Clipboard shelf</button>';
+  /* Under the field, never squeezed inside its button row (the Bryar bar
+     stays full width) and never covering anything written. */
+  var host=f;
+  if(f.parentNode&&f.parentNode.tagName==='LABEL')host=f.parentNode;
+  else if(f.parentNode&&f.parentNode.classList&&(f.parentNode.classList.contains('row')||f.parentNode.classList.contains('tt-row')))host=f.parentNode;
+  if(host.parentNode)host.parentNode.insertBefore(row,host.nextSibling);
+  f.addEventListener('focus',function(){lastField=f;});
+  row.addEventListener('click',function(e){
+   var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
+   e.preventDefault();
+   if(b.dataset.slyAct==='copy')copyFrom(f,label);
+   else if(b.dataset.slyAct==='paste')pasteInto(f,label);
+   else if(b.dataset.slyAct==='shelf')openShelf(readonly?lastField:f,label);
+  });
+ }
+ function init(){
+  if(!el('slyStyle')){
+   var s=document.createElement('style');s.id='slyStyle';
+   s.textContent='.sly-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}'
+    +'.sly-fieldrow{margin:2px 0 10px}'
+    +'.sly-tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;font-weight:800}'
+    +'.sly-btn{border:1px solid rgba(150,140,200,.55);background:rgba(90,75,160,.18);color:inherit;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer}'
+    +'.sly-main{background:#e6b94f;color:#171106;border-color:#e6b94f}'
+    +'.sly-note{font-size:13px;opacity:.85;margin:6px 0}'
+    +'.sly-meta{font-size:12px;opacity:.75;margin:0 0 4px}'
+    +'.sly-full{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:14px;margin:0 0 6px;max-height:38vh;overflow:auto}'
+    +'.sly-card{border:1px solid rgba(150,140,200,.4);border-radius:14px;padding:10px 12px;margin:8px 0}'
+    +'.sly-lib{border:1px solid rgba(230,185,79,.55);border-radius:16px;padding:12px;margin:10px 0 14px}'
+    +'.sly-lib h4{margin:0 0 4px}'
+    +'.sly-lib-list{max-height:60vh;overflow:auto}'
+    +'#slyShelf{position:fixed;inset:0;z-index:9998;background:rgba(4,2,14,.72);overflow:auto;padding:14px;box-sizing:border-box}'
+    +'.sly-sheet{max-width:640px;margin:24px auto;background:#17102e;color:#f2eefc;border:1px solid #4c3a9e;border-radius:20px;padding:16px;box-sizing:border-box}'
+    +'.sly-head{display:flex;justify-content:space-between;align-items:center;gap:10px}'
+    +'.sly-head h3{margin:0}'
+    +'#slyToast{position:fixed;left:14px;right:14px;bottom:86px;z-index:9999;display:none;background:#17102e;color:#f2eefc;border:1px solid #e6b94f;border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.45)}';
+   document.head.appendChild(s);
+  }
+  Object.keys(FIELDS).forEach(function(id){addRow(id,FIELDS[id],false);});
+  Object.keys(READONLY).forEach(function(id){addRow(id,READONLY[id],true);});
+  addStyleLibrary('songStyle','Song style');
+  addStyleLibrary('instStyle','Instrumental style');
+  renderStyleLibraries();
+ }
+ window.slyOpenClipboardShelf=function(){openShelf(lastField,'');};
+ window.slyRefreshStations=init;
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+ else init();
+ /* Stations built after this block (the singing lyrics window, the Bryar
+    bar) get their clipboard too, without disturbing anything typed. */
+ [400,1500,4000].forEach(function(ms){setTimeout(init,ms);});
+})();
+</script>
+
+<script>
 const tracks=["Kick","Snare","Hat","Bass","Banjo","Piano","ElectricGuitar","AcousticGuitar","BootStomp","Drums","Saxophone","Tuba","Fiddle","Violin","Flute","Harmonica","SlideGuitar"];
 const instLabels={Kick:'Kick',Snare:'Snare',Hat:'Hat',Bass:'Bass',Banjo:'Banjo',Piano:'Piano',ElectricGuitar:'Electric guitar',AcousticGuitar:'Acoustic guitar',BootStomp:'Boot stomp',Drums:'Drums',Saxophone:'Saxophone',Tuba:'Tuba',Fiddle:'Fiddle',Violin:'Violin',Flute:'Flute',Harmonica:'Harmonica',SlideGuitar:'Slide guitar'};
 const instDefaults={Kick:[0,8],Snare:[4,12],Hat:[0,2,4,6,8,10,12,14],Bass:[0,8],Banjo:[0,4,8,12],Piano:[0,8],ElectricGuitar:[0,6,8,14],AcousticGuitar:[0,4,8,12],BootStomp:[0,8],Drums:[0,4,8,12],Saxophone:[4,12],Tuba:[0,8],Fiddle:[2,6,10,14],Violin:[0,8],Flute:[6,14],Harmonica:[4,12],SlideGuitar:[6,14]};
@@ -431,7 +822,7 @@ const steps=16;
 let pattern={};
 let volumes={Kick:.9,Snare:.8,Hat:.55,Bass:.85,Banjo:.8,Piano:.75,ElectricGuitar:.55,AcousticGuitar:.6,BootStomp:.9,Drums:.8,Saxophone:.55,Tuba:.7,Fiddle:.5,Violin:.45,Flute:.45,Harmonica:.5,SlideGuitar:.55};
 let muted={};
-let ctx=null,masterGain=null,masterComp=null,trackGains={},playing=false,currentStep=0,nextTime=0,timer=null,instKeyShift=0;
+let ctx=null,masterGain=null,masterComp=null,finalLimiter=null,trackGains={},playing=false,currentStep=0,nextTime=0,timer=null,instKeyShift=0;
 let instMasterMutedForVideo=false;
 const chords=[
  {root:110.00,notes:[220,261.63,329.63],name:"Am"},
@@ -440,6 +831,8 @@ const chords=[
  {root:98.00,notes:[196,246.94,293.66],name:"G"}
 ];
 const presets={
+ /* Open: a plain, playable band with no house style, for a blank prompt. */
+ open:{Kick:[0,8],Snare:[4,12],Hat:[0,2,4,6,8,10,12,14],Bass:[0,8],Banjo:[],Piano:[0,8],AcousticGuitar:[0,4,8,12],ElectricGuitar:[],BootStomp:[],Drums:[],Saxophone:[],Tuba:[],Fiddle:[],Violin:[0,8],Flute:[],Harmonica:[],SlideGuitar:[]},
  southern:{Kick:[0,4,8,12],Snare:[4,12],Hat:[0,2,4,6,8,10,12,14],Bass:[0,4,8,12],Banjo:[0,3,6,8,11,14],Piano:[0,8]},
  porch:{Kick:[0,6,8,14],Snare:[4,12],Hat:[2,6,10,14],Bass:[0,6,8,14],Banjo:[0,2,4,6,8,10,12,14],Piano:[4,12]},
  gospel:{Kick:[0,4,8,12],Snare:[4,12],Hat:[0,4,8,12],Bass:[0,8],Banjo:[2,6,10,14],Piano:[0,4,8,12]},
@@ -453,7 +846,8 @@ function ensureAudio(){
  if(ctx)return;
  ctx=new (window.AudioContext||window.webkitAudioContext)();
  masterGain=ctx.createGain();masterGain.gain.value=instMasterMutedForVideo?0:document.getElementById('master').value/100;
- masterComp=ctx.createDynamicsCompressor();masterComp.threshold.value=-16;masterComp.ratio.value=6;masterComp.connect(ctx.destination);
+ finalLimiter=ctx.createDynamicsCompressor();finalLimiter.threshold.value=-4;finalLimiter.knee.value=3;finalLimiter.ratio.value=12;finalLimiter.attack.value=.002;finalLimiter.release.value=.18;finalLimiter.connect(ctx.destination);
+ masterComp=ctx.createDynamicsCompressor();masterComp.threshold.value=-16;masterComp.ratio.value=6;masterComp.connect(finalLimiter);
  if(!instMasterMutedForVideo)masterGain.connect(masterComp);
  tracks.forEach(t=>{const g=ctx.createGain();g.gain.value=volumes[t];g.connect(masterGain);trackGains[t]=g;});
 }
@@ -508,7 +902,7 @@ function instStyleMood(){
  try{if(typeof bryarLastBuild!=='undefined'&&bryarLastBuild){style=bryarLastBuild.style;mood=bryarLastBuild.mood;}}catch(e){}
  if(!style&&typeof document!=='undefined'){const e=document.getElementById('instStyleSelect');if(e)style=e.value;}
  if(!mood&&typeof document!=='undefined'){const e=document.getElementById('instMood');if(e)mood=e.value||null;}
- return {style:style||'southern',mood:mood||null};
+ return {style:style||'open',mood:mood||null};
 }
 // [semitones above tonic, quality] — tonic is A minor, shifted by key.
 const instProgressions={
@@ -522,11 +916,12 @@ const instProgressions={
  porch:[[0,'min'],[10,'maj'],[0,'min'],[7,'maj']],
  hiphop:[[0,'min'],[5,'min'],[8,'maj'],[5,'min']],
  southern:[[0,'min'],[8,'maj'],[10,'maj'],[0,'min']],
- empty:[[0,'min'],[8,'maj'],[3,'maj'],[10,'maj']]
+ empty:[[0,'min'],[8,'maj'],[3,'maj'],[10,'maj']],
+ open:[[0,'min'],[8,'maj'],[3,'maj'],[10,'maj']]
 };
 function instProgression(){
  const sm=instStyleMood();
- return instProgressions[sm.mood]||instProgressions[sm.style]||instProgressions.southern;
+ return instProgressions[sm.mood]||instProgressions[sm.style]||instProgressions.open;
 }
 function instChordAt(bar){
  const prog=instProgression();
@@ -741,6 +1136,7 @@ function hardStopInstrumentalForVideo(){
  // unless the instrumental opt-in box was explicitly checked.
  if(timer){clearInterval(timer);timer=null;}
  playing=false;currentStep=0;
+ if(typeof singStopVoice==='function')singStopVoice();
  if(typeof bryarSongQueue!=='undefined')bryarSongQueue=[];
  if(typeof bryarSongActive!=='undefined')bryarSongActive=false;
  const pb=document.getElementById('instPlayBtn');if(pb)pb.textContent='▶ Play instrumental';
@@ -760,7 +1156,7 @@ function noteButtons(elId,notes,fn){
 }
 document.getElementById('preset').onchange=e=>loadPreset(e.target.value);
 document.getElementById('bpm').oninput=e=>document.getElementById('bpmVal').textContent=e.target.value;
-document.getElementById('master').oninput=e=>{if(masterGain&&!instMasterMutedForVideo)masterGain.gain.value=e.target.value/100;};
+document.getElementById('master').oninput=e=>{if(masterGain&&!instMasterMutedForVideo)masterGain.gain.value=e.target.value/100*(window._singDuck||1);};
 loadPreset('empty');document.getElementById('preset').value='empty';
 
 
@@ -771,7 +1167,7 @@ function createInstrumental(){
  const styleSel=document.getElementById('instStyleSelect').value;
  const mood=document.getElementById('instMood').value;
  const desc=(mood?mood+' ':'')+(styleSel==='hiphop'?'hip-hop':styleSel);
- const built=bryarMusicBuild(desc);built.style=styleSel;built.mood=mood||built.mood;
+ const built=bryarMusicBuild(desc);built.style=styleSel||'open';built.mood=mood||built.mood;
  built.bpm=+document.getElementById('bpm').value||built.bpm;
  instKeyShift=+document.getElementById('instKey').value||0;
  bryarMusicApply(built);
@@ -788,12 +1184,12 @@ function createInstrumental(){
  const title=document.getElementById('instTitle').value.trim()||((mood?mood+' ':'')+built.styleLabel+' instrumental');
  document.getElementById('instTitle').value=title;
  const st=document.getElementById('songTitle');if(st)st.value=title;
- const ss=document.getElementById('songStyle');if(ss)ss.value=document.getElementById('instStyle').value;
+ const ss=document.getElementById('songStyle');if(ss&&!ss.value.trim())ss.value=document.getElementById('instStyle').value; /* your typed song style is never overwritten; a blank prompt stays blank unless you wrote one here */
  instStatus('Created "'+title+'" — '+built.styleLabel+', '+built.bpm+' BPM, chords '+instProgressionNames().join(' – ')+' (full chords on every instrument), sections: '+bryarSongQueue.map(x=>x.name).join(', ')+'. On-device arrangement, not Suno AI. Tap Play instrumental, Save, Export WAV, or Copy Suno sheet.');
  return built;
 }
 function startInstrumental(){if(!bryarLastBuild)createInstrumental();ensureAudio();ctx.resume();if(!playing)togglePlay();instStatus('Playing your instrumental.');}
-function stopInstrumental(){bryarSongQueue=[];bryarSongActive=false;bryarMelody=[];if(typeof bryarStopVocals==='function')bryarStopVocals(true);if(playing)togglePlay();instStatus('Instrumental stopped.');var _br=document.getElementById('bryarBarReply');if(_br)_br.textContent='Bryar is with you on every page.';}
+function stopInstrumental(){if(typeof singStopVoice==='function')singStopVoice();bryarSongQueue=[];bryarSongActive=false;bryarMelody=[];if(typeof bryarStopVocals==='function')bryarStopVocals(true);if(playing)togglePlay();instStatus('Instrumental stopped.');var _br=document.getElementById('bryarBarReply');if(_br)_br.textContent='Bryar is with you on every page.';}
 function instChosen(){return [...document.querySelectorAll('#instInstruments input[data-inst]:checked')].map(x=>instLabels[x.dataset.inst]||x.dataset.inst);}
 function instrumentalSheet(){
  const title=document.getElementById('instTitle').value.trim()||'Untitled instrumental';
@@ -1002,26 +1398,14 @@ function topic(){return document.getElementById('aiTopic').value.trim()||'my sto
 document.getElementById('aiScriptBtn').onclick=()=>{aiOut.textContent=`VIDEO SCRIPT — ${topic()}\n\nOpening (0:00): "This is ${topic()}."\nScene 1: Show the strongest picture first. Say what it is and why it matters.\nScene 2: Tell the hard part plainly — what happened, in order.\nScene 3: Show the turning point. One clear sentence.\nClosing: End with the lesson and one line people will remember.\n\nTip: record the voiceover, add your music low under it, export.`;};
 document.getElementById('aiSongBtn').onclick=()=>{aiOut.textContent=`SONG LINES — ${topic()}\n\nVerse: I walked through ${topic()} with nothing in my hands\nChorus: But I am still standing, and I know where I stand\nBridge: Every scar tells the truth, every step was planned\nOutro: hum the chorus soft and let it fade.`;};
 document.getElementById('aiPlanBtn').onclick=()=>{aiOut.textContent=`EDIT PLAN — ${topic()}\n\n1. Put your best clip first (2 seconds hook).\n2. Trim every clip to only the good part.\n3. Photos: 4 seconds each.\n4. Music low under the voice; instrumental only where there is no talking.\n5. Title on the video: short, big, plain.\n6. Export wide for YouTube, tall for phone feeds.`;};
-const BRYAR_FLOOR='Bryar floor: harmony with Scripture and JW.org teaching; Jehovah is God, Jesus is His Son and mediator, no Trinity; Jesus died on a tree, a stake — never call it a cross; do not celebrate birthdays or holidays; true biblical symbols are not withheld, corrupted pagan teaching is named plainly; never invent citations; no closing year is printed, final epoch written 1914 - ??; public credit the man born in the mud.';
-function aiProvider(){const el=document.getElementById('aiProvider');return el?el.value:'muse';}
-function aiProviderStatusText(){return aiProvider()==='gemini'?'AI provider: Gemini — works inside the app with your key on this device only. Bryar floor applies.':'AI provider: Muse — works through your Muse chat/server, no key in the app. Ask copies your request to paste into Muse. Bryar floor applies.';}
-function aiRefreshProvider(){const st=document.getElementById('aiProviderStatus');if(st)st.textContent=aiProviderStatusText();const mn=document.getElementById('aiMuseNote');if(mn)mn.style.display=aiProvider()==='muse'?'':'none';const gn=document.getElementById('aiGeminiNote');if(gn)gn.style.display=aiProvider()==='gemini'?'':'none';localStorage.setItem('seraphiym_ai_provider',aiProvider());}
-function aiSetProvider(v){const el=document.getElementById('aiProvider');if(el&&(v==='muse'||v==='gemini')){el.value=v;aiRefreshProvider();}return aiProviderStatusText();}
+// Online providers (Gemini/DeepSeek/Claude/custom/Muse/offline) live in the Bryar online module at the end of this file.}return aiProviderStatusText();}
 function aiMuseRequest(){return 'Muse, work inside My Music Seraphiym on this: '+topic()+'. '+BRYAR_FLOOR;}
 async function aiCopyForMuse(){const txt=aiMuseRequest();try{await navigator.clipboard.writeText(txt);aiOut.textContent='Copied for Muse. Paste it into your Muse chat — Muse works there and on its server, not inside this phone app, and no key goes in the app.\n\n'+txt;}catch(e){aiOut.textContent='Copy this into your Muse chat:\n\n'+txt;}}
 document.getElementById('aiProvider').onchange=aiRefreshProvider;
 document.getElementById('aiCopyMuseBtn').onclick=()=>{aiSetProvider('muse');aiCopyForMuse();};
 document.getElementById('aiAskBtn').onclick=async()=>{
  if(aiProvider()==='muse'){await aiCopyForMuse();return;}
- const key=document.getElementById('aiKey').value.trim();const model=document.getElementById('aiModel').value.trim();
- if(!key){aiOut.textContent='Paste your Gemini key in the box above first — it stays on this device only, never send it in chat. Or choose Muse above.';return;}
- localStorage.setItem('seraphiym_ai_key',key);localStorage.setItem('seraphiym_ai_model',model);
- aiOut.textContent='Asking Gemini…';
- try{
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:model,messages:[{role:'system',content:BRYAR_FLOOR},{role:'user',content:'Help me with this music/video project: '+topic()+'. Give a short script, song lines, or edit plan as fits. Plain words.'}]})});
-  const j=await r.json();
-  aiOut.textContent=(j.choices&&j.choices[0]&&j.choices[0].message.content)||JSON.stringify(j).slice(0,500);
- }catch(err){aiOut.textContent='Gemini call failed: '+err.message;}
+ await aiBryarFallback(cmd);
 };
 const savedKey=localStorage.getItem('seraphiym_ai_key');if(savedKey)document.getElementById('aiKey').value=savedKey;
 const savedModel=localStorage.getItem('seraphiym_ai_model');if(savedModel)document.getElementById('aiModel').value=savedModel;
@@ -1049,6 +1433,7 @@ let bryarVocal={mode:'none',notes:[]};
 let bryarChantTimers=[];
 let bryarExpectVocalRecord=false;
 const bryarMusicStyles={
+ open:{preset:'open',bpm:92,label:'Open'},
  southern:{preset:'southern',bpm:92,label:'Southern Groove'},
  porch:{preset:'porch',bpm:84,label:'Porch Stomp'},
  gospel:{preset:'gospel',bpm:104,label:'Gospel Lift'},
@@ -1085,8 +1470,9 @@ function bryarMakeMelody(mood){
 function bryarMusicParse(text){
  const t=' '+text.toLowerCase().replace(/[^a-z0-9 ]/g,' ')+' ';
  const has=w=>t.indexOf(' '+w+' ')>=0;
- let style='southern';
- if(has('porch'))style='porch';
+ let style='open'; /* no house style: a preset only when the words ask for one */
+ if(has('southern')||has('gothic'))style='southern';
+ else if(has('porch'))style='porch';
  else if(has('gospel'))style='gospel';
  else if(has('hiphop')||has('hip')||has('hop'))style='hiphop';
  else if(has('empty'))style='empty';
@@ -1158,7 +1544,7 @@ function bryarSongBar(){
  bryarSay('Now the '+bryarSongQueue[0].name+'.');
 }
 function bryarBuildFullSong(text,longSong){
- const built=bryarMusicBuild(text||'southern');
+ const built=bryarMusicBuild(text||'');
  const chorusVols=Object.assign({},built.volumes);
  ['Piano','Banjo','Hat'].forEach(t=>{chorusVols[t]=Math.min(1,(chorusVols[t]||0)+0.1);});
  const vb=longSong?4:2,cb=longSong?4:2;
@@ -1187,7 +1573,7 @@ function bryarFullSongSeconds(built,bpm,longSong){
 let verifiedVoice=null;
 let verifiedVoiceBuf=null;
 try{verifiedVoice=JSON.parse(localStorage.getItem('seraphiym_verified_voice_v1')||'null');}catch(e){verifiedVoice=null;}
-const bryarVocalLabels={none:'No vocals',device:'Device voice chant (live only)',verified:'Verified voice — your own recording, reshaped to the melody',recorded:'Your recorded voice'};
+const bryarVocalLabels={none:'No vocals',device:'Device voice chant (live only)',verified:'Verified voice — your own recording, reshaped to the melody',recorded:'Your recorded voice','synth-bryar':"Bryar singing",'synth-myvoice':'My Voice (my samples)','synth-deep':'Synth singer — deep male','synth-high':'Synth singer — higher male','synth-female':'Synth singer — female'};
 function bryarLyricWords(){
  const t=document.getElementById('songLyrics').value||'';
  return t.split('\n').filter(l=>!l.trim().startsWith('[')).join(' ').split(/\s+/).filter(Boolean);
@@ -1341,10 +1727,10 @@ function bryarAct(cmd){
   if(c.includes('what can you do')||c==='help'||c.includes('show commands')||c.includes('list commands')){return 'Here is everything I can run, in plain words.\nInstrumental (I have full access to the music maker): create an instrumental, play/stop/save instrumental, export WAV, copy Suno sheet, music setup, set style southern/porch/gospel/hip-hop, set mood sad/joyful/solemn/triumphant/calm/driving, tempo 120, key D minor, length short/standard/long, sections intro verse chorus outro. Instruments I can add or remove: kick, snare, hat, bass, banjo, piano, electric guitar, acoustic guitar, boot stomp, drums, saxophone, tuba, fiddle, violin, flute, harmonica, slide guitar — say: add saxophone, remove the fiddle, turn the tuba up.\nMusic: make it sad / joyful / solemn / triumphant / calm / driving, slow down, speed up, play a melody, build the full song, make a song about ..., save this song, stop the music.\nVocals: sing my song, sing the lyrics, sing it higher / lower / slower / faster, verify my voice, sing it in my voice, record my vocals over this instrumental, play the vocals with the instrumental, stop the vocals, make the Suno sheet for real sung vocals.\nSong: write lyrics, set the title to ..., set the lyrics to ..., create song, build style, choose a song file, choose a lyrics file, browse files, use file title, search songs for ..., search lyrics for ..., play my song, make a script, make song lines, make an edit plan, ask the AI ..., use Muse, use Gemini, ai provider\nVideo: play my video, export my video, stop the video, add clips, wide video, tall video, set the video title to ..., video brighter, video darker, add my instrumental under the video, music volume 60.\nPicture: load a picture, brighter, darker, crop square / tall / wide, black and white, turn the picture, flip the picture, warmer, cooler, more color, less color, more contrast, less contrast, put words on the picture ..., save picture.\nVoice: speak ..., record my voice, stop recording, hear my recording, voice volume 90.\nVaults and tasks: file ..., open vaults, safe harbor, task ..., show my tasks, note ..., notes.\nAEGIS: scan, show the ledger, show storage.\nBrowser: browse ..., open browser, go back, go forward, reload the page.\nShare: share this app, copy the app link, share my profile, share the latest post, share now, share on Facebook / TikTok / Instagram / YouTube / Messenger, open the 5880 page, open TikTok.\nAccounts: who am I signed in as, am I signed in, sign out, open accounts, save the server address.\nFeed: open the feed, open the studio, show my profile, show my inbox, show my friends, publish my post, like the first post, save the first post, edit my latest post, delete my latest post.\nTabs: open AI Tools, Song, Video, Picture, Documents, Voice, Vaults, AEGIS, Browser, Share, Account.';}
   if(c.includes('use muse')||c.includes('choose muse')||c.includes('select muse')||c==='muse'){bryarGo('AI Tools');return aiSetProvider('muse');}
   if(c.includes('use gemini')||c.includes('choose gemini')||c.includes('select gemini')||c==='gemini'){bryarGo('AI Tools');return aiSetProvider('gemini')+' Paste your Gemini key in AI Tools — on this device only, never in chat.';}
-  if(c.includes('ai provider')||c.includes('which ai')||c.includes('ai status')||c.includes('who is the ai')){bryarGo('AI Tools');return aiProviderStatusText()+' Say: use Muse, or use Gemini.';}
+  if(c.includes('ai provider')||c.includes('which ai')||c.includes('ai status')||c.includes('who is the ai')){bryarGo('AI Tools');return aiProviderStatusText()+' Say: use Gemini, use DeepSeek, use Claude, use Muse, or use offline.';}
   if(c.includes('music setup')||c.includes('what instruments')||c.includes('current setup')||c.includes('instrument list')){bryarGo('AI Tools');return bryarMusicSetup();}
   if(c.includes('export wav')||c.includes('export the wav')||c.includes('export instrumental')){bryarGo('AI Tools');exportInstrumentalWav().catch(e=>instStatus('WAV export failed: '+e.message));return 'Exporting your instrumental as WAV — check Downloads.';}
-  if(c.startsWith('set style')||c.startsWith('style ')){const st=c.includes('porch')?'porch':c.includes('gospel')?'gospel':c.includes('hip')?'hiphop':'southern';bryarSet('instStyleSelect',st);bryarGo('AI Tools');return 'Style set to '+document.getElementById('instStyleSelect').selectedOptions[0].textContent+'. Say: create an instrumental.';}
+  if(c.startsWith('set style')||c.startsWith('style ')){const st=(c.includes('open')||c.includes('blank')||c.includes('none')||c.includes('no preset'))?'':c.includes('porch')?'porch':c.includes('gospel')?'gospel':c.includes('hip')?'hiphop':(c.includes('southern')||c.includes('gothic'))?'southern':null;if(st===null)return 'Presets: open (no preset), southern, porch, gospel, hip-hop. Your style prompt stays your own words either way.';bryarSet('instStyleSelect',st);bryarGo('AI Tools');return 'Style set to '+document.getElementById('instStyleSelect').selectedOptions[0].textContent+'. Say: create an instrumental.';}
   if(c.startsWith('set mood')||c.startsWith('mood ')){const mw=['sad','joyful','solemn','triumphant','calm','driving'].find(m=>c.includes(m));if(!mw)return 'I do not know that mood. Moods: sad, joyful, solemn, triumphant, calm, driving.';bryarSet('instMood',mw);bryarGo('AI Tools');return 'Mood set to '+mw+'. Say: create an instrumental.';}
   const keyCmd=c.match(/key\s+([a-g])\s*minor/);
   if(keyCmd){const km={a:'0',b:'2',c:'3',d:'5',e:'7',f:'8',g:'10'};bryarSet('instKey',km[keyCmd[1]]);bryarGo('AI Tools');return 'Key set to '+document.getElementById('instKey').selectedOptions[0].textContent+'.';}
@@ -1429,11 +1815,9 @@ function bryarAct(cmd){
   if(c.includes('save this song')||c.includes('save the song')){
     if(bryarLastBuild){
       if(!(bryarEl('songTitle').value||'').trim())bryarSet('songTitle',(bryarLastBuild.mood?bryarLastBuild.mood+' ':'')+bryarLastBuild.styleLabel+' instrumental');
-      const secs=bryarSongActive?bryarFullSongSeconds(bryarLastBuild,+bryarEl('bpm').value,false):+document.getElementById('songLen').value||30;
-      bryarEl('songLen').value=Math.max(8,Math.min(120,secs));
     }
     bryarGo('Song');bryarClick('renderSongBtn');
-    return 'Recording your song now — title, style, and lyrics save with it.';
+    return 'Singing your song now — Bryar sets the length from the lyrics, and title, style, and lyrics save with it.';
   }
   // vocals
   if(c.includes('verify my voice')||c.includes('verify voice')){
@@ -1589,7 +1973,7 @@ function bryarAct(cmd){
   if(c.includes('make song lines')){bryarGo('AI Tools');bryarClick('aiSongBtn');return 'Your song lines are in AI Tools.';}
   if(c.includes('make an edit plan')){bryarGo('AI Tools');bryarClick('aiPlanBtn');return 'Your edit plan is in AI Tools.';}
   if(c.startsWith('ask the ai ')||c.startsWith('ask ai ')){const q=restAfter(c.startsWith('ask the ai ')?'ask the ai ':'ask ai ');if(q)bryarSet('aiTopic',q);bryarGo('AI Tools');bryarClick('aiAskBtn');return 'Asking the AI.';}
-  if(c.includes('create song')||c.includes('make song')||c.includes('render song')){bryarGo('Song');bryarClick('renderSongBtn');return 'Creating your song from the instrumental, style, and lyrics.';}
+  if(c.includes('create song')||c.includes('make song')||c.includes('render song')){bryarGo('Song');bryarClick('renderSongBtn');return 'Singing your song — band and voice together, length set from the lyrics.';}
   if(c.includes('build style')||c.includes('style')){bryarGo('Song');bryarClick('styleBtn');return 'Style built and tempo set.';}
   if(c.startsWith('set the title to ')){bryarGo('Song');bryarSet('songTitle',restAfter('set the title to '));return 'Song title set.';}
   if(c.startsWith('song title ')){bryarGo('Song');bryarSet('songTitle',restAfter('song title '));return 'Song title set.';}
@@ -1644,10 +2028,21 @@ document.getElementById('lyricsBtn').onclick=()=>{
  songStatus('Lyrics written. Edit any line, then tap Create song.');
 };
 document.getElementById('styleBtn').onclick=()=>{
- const mood=(document.getElementById('songTitle').value||'').toLowerCase();
- const tempo=mood.includes('fast')?120:mood.includes('slow')?76:92;
+ /* Explicit tap only. There is no locked house style any more: Bryar drafts
+    an editable starting line from the preset and mood YOU picked (open and
+    as-written stay plain), and never touches words you already wrote. */
+ const box=document.getElementById('songStyle');
+ const title=(document.getElementById('songTitle').value||'').toLowerCase();
+ const tempo=title.includes('fast')?120:title.includes('slow')?76:92;
  document.getElementById('bpm').value=tempo;document.getElementById('bpmVal').textContent=tempo;
- songStatus('Style set from your locked sound. Tempo '+tempo+' BPM.');
+ if(box.value.trim()){songStatus('Your style words stay exactly as you wrote them. Tempo '+tempo+' BPM. Save it in the Style Library below if you want it for other projects.');return;}
+ const sel=document.getElementById('instStyleSelect'),moodEl=document.getElementById('instMood');
+ const preset=sel&&sel.value?sel.selectedOptions[0].textContent.toLowerCase():'';
+ const mood=moodEl&&moodEl.value?moodEl.value:'';
+ const band=(typeof instChosen==='function'?instChosen():[]).join(', ').toLowerCase();
+ box.value=[preset,mood?(mood+' mood'):'',band?('band: '+band):'',tempo+' BPM','sparse verses opening into a broad chorus'].filter(Boolean).join(', ')+'.';
+ box.dispatchEvent(new Event('input',{bubbles:true}));
+ songStatus('A starting style drafted from what you picked — every word is yours to change, blank it, or save it in the Style Library. Tempo '+tempo+' BPM.');
 };
 // Songs are stored on this device with their title, style, and lyrics —
 // the audio render records the instrumental, and the words ride with the entry.
@@ -1665,23 +2060,12 @@ function drawSongList(){
  });
 }
 drawSongList();
+// One clear path (2026-12-11): the Song tab sings through the singing engine
+// (singSongFromStudio, defined with the engine below). The old fixed-seconds
+// MediaRecorder renderer is retired -- it only ever recorded the instrumental.
 document.getElementById('renderSongBtn').onclick=()=>{
- ensureStreamAudio();
- const title=document.getElementById('songTitle').value.trim()||'Untitled song';
- const style=document.getElementById('songStyle').value.trim();
- const lyrics=document.getElementById('songLyrics').value.trim();
- const secs=Math.min(120,Math.max(8,+document.getElementById('songLen').value||30));
- mySongs.unshift({title,style,lyrics,len:secs,vocal:bryarVocalMode||'none',created:new Date().toISOString()});
- mySongs=mySongs.slice(0,20);
- try{localStorage.setItem('seraphiym_songs_v1',JSON.stringify(mySongs));}catch(e){}
- drawSongList();
- const rec=new MediaRecorder(streamDest.stream);const chunks=[];
- rec.ondataavailable=e=>chunks.push(e.data);
- rec.onstop=()=>{try{voiceEl.pause();}catch(e){}saveBlob(new Blob(chunks,{type:'audio/webm'}),title+'.webm');songStatus('Song saved: "'+title+'" — style and lyrics stored with it. Audio file downloaded.'+(bryarVocalMode==='device'?' The device-voice chant is live only — it is not in the recording.':(bryarVocalMode==='verified'||bryarVocalMode==='recorded')?' Your vocals are in the recording.':''));if(playing)togglePlay();};
- if(!playing)togglePlay();
- if(voiceURL&&bryarVocalMode==='recorded'){try{voiceEl.currentTime=0;voiceEl.play();}catch(e){}}
- rec.start(500);songStatus('Creating your song… '+secs+' seconds.');
- setTimeout(()=>rec.stop(),secs*1000);
+ if(typeof singSongFromStudio==='function')singSongFromStudio();
+ else songStatus('The singing voice is still loading — tap again in a moment.');
 };
 
 // ===== Song files, browsing, and cloud search =====
@@ -2014,7 +2398,21 @@ function ttCommentsHtml(post){
 }
 // Live video addresses, kept in memory only (a blob: address dies when the app restarts).
 const ttLiveMedia={};
-function ttSeed(){let p=ttLoadPosts();if(!p.length){p=[{id:'wheels',creator:'@man.born.in.the.mud',title:'Wheels in the Sky',text:'A song about the wheels that keep time.',tags:'#TeachingTime #BibleStudy',likes:25,views:102,comments:[],saved:false},{id:'temple',creator:'@man.born.in.the.mud',title:'The Temple Stones',text:'The center of the wheel, counted in the open.',tags:'#CenterOfTheWheel #WheelOfTime',likes:76,views:259,comments:[],saved:false},{id:'testimony',creator:'@man.born.in.the.mud',title:'Born in the Mud',text:'Songs and testimony from the man born in the mud.',tags:'#Testimony #PraiseJah',likes:59,views:214,comments:[],saved:false}];ttSavePosts(p)}return p}
+/* Starter posts have fixed ids and are planted once only: when this phone
+   has never held a feed at all. An emptied feed stays empty, and anything
+   in the deleted-post memory (starter, phone or server post) is filtered
+   out here, so no reload, login or sync can render it again. */
+const ttSeedIds=['wheels','temple','testimony'];
+function ttSeed(){
+ let p=ttLoadPosts();
+ if(!p.length&&localStorage.getItem(ttPostsKey)===null){
+  p=[{id:'wheels',creator:'@man.born.in.the.mud',title:'Wheels in the Sky',text:'A song about the wheels that keep time.',tags:'#TeachingTime #BibleStudy',likes:25,views:102,comments:[],saved:false},{id:'temple',creator:'@man.born.in.the.mud',title:'The Temple Stones',text:'The center of the wheel, counted in the open.',tags:'#CenterOfTheWheel #WheelOfTime',likes:76,views:259,comments:[],saved:false},{id:'testimony',creator:'@man.born.in.the.mud',title:'Born in the Mud',text:'Songs and testimony from the man born in the mud.',tags:'#Testimony #PraiseJah',likes:59,views:214,comments:[],saved:false}];
+  ttSavePosts(p);
+ }
+ const alive=slyFilterDeleted(p,'feed');
+ if(alive.length!==p.length)ttSavePosts(alive);
+ return alive;
+}
 function ttEscAttr(s){return String(s||'').replace(/"/g,'%22');}
 function ttResolveMediaUrl(u){
  if(!u||typeof u!=='string')return '';
@@ -2031,7 +2429,7 @@ function ttMediaHtml(post){
  if(kind==='video')return `<div class="tt-media"><video src="${ttEscAttr(url)}" controls playsinline webkit-playsinline preload="metadata" style="width:100%;max-height:42vh;background:#000"></video></div>`;
  return `<div class="tt-media"><img src="${ttEscAttr(url)}" alt=""></div>`;
 }
-function ttCard(post){return `<article class="tt-card">${ttMediaHtml(post)}<div class="tt-caption"><h3>${post.creator}</h3><p><b>${post.title}</b></p><p>${post.text}</p><p>${post.tags||''}</p><p>Bryar checked · love · wisdom · justice · power · ${post.views||0} views</p>${ttCommentsHtml(post)}</div>${ttOwnPost(post)?`<div class="tt-row"><button data-tt-edit="${post.id}">✎ Edit</button><button data-tt-del="${post.id}">🗑 Delete</button></div>`:''}<div class="tt-rail"><button data-tt-follow="${post.creator}">+</button><span>Follow</span><button data-tt-like="${post.id}">♥</button><span>${post.likes||0}</span><button data-tt-comment="${post.id}">💬</button><span>${(post.comments||[]).length}</span><button data-tt-save="${post.id}">▣</button><span>Save</span><button data-tt-share="${post.id}">↗</button><span>Share</span><div class="tt-disc"></div></div></article>`}
+function ttCard(post){return `<article class="tt-card">${ttMediaHtml(post)}<div class="tt-caption"><h3>${post.creator}</h3><p><b>${post.title}</b></p><p>${post.text}</p><p>${post.tags||''}</p><p>Bryar checked · love · wisdom · justice · power · ${post.views||0} views</p>${ttCommentsHtml(post)}</div>${(ttOwnPost(post)||ttCanDelete(post))?`<div class="tt-row">${ttOwnPost(post)?`<button data-tt-edit="${post.id}">✎ Edit</button>`:''}${ttCanDelete(post)?`<button data-tt-del="${post.id}">🗑 Delete</button>`:''}</div>`:''}<div class="tt-rail"><button data-tt-follow="${post.creator}">+</button><span>Follow</span><button data-tt-like="${post.id}">♥</button><span>${post.likes||0}</span><button data-tt-comment="${post.id}">💬</button><span>${(post.comments||[]).length}</span><button data-tt-save="${post.id}">▣</button><span>Save</span><button data-tt-share="${post.id}">↗</button><span>Share</span><div class="tt-disc"></div></div></article>`}
 function ttFollowing(){try{return JSON.parse(localStorage.getItem('seraphiym_following_v1')||'[]');}catch(e){return[];}}
 function ttLikedIds(){try{return JSON.parse(localStorage.getItem('seraphiym_liked_v1')||'[]');}catch(e){return[];}}
 function ttDrafts(){
@@ -2042,12 +2440,15 @@ function ttDrafts(){
  return [{id:'draft',creator:a?a.handle:'@man.born.in.the.mud',title:t||'Untitled draft',text:x||'(no words yet)',tags:'',likes:0,views:0,comments:[],saved:false,draft:true}];
 }
 function ttOwnPost(post){const a=(typeof currentAccount==='function')?currentAccount():null;if(!a)return true;return post.creator===a.handle;}
+/* Starter posts and phone-only posts are always deletable on this phone,
+   whatever handle is signed in; a server post is its author's to delete. */
+function ttCanDelete(post){return ttOwnPost(post)||ttSeedIds.includes(post.id)||!post.serverId;}
 let ttProfileFilter='all';
 function ttProfileCell(p){
  const mu=ttMediaUrl(p);
  const thumb=mu?((p.mediaKind==='video'||/\.(mp4|webm|mov|mkv|3gp)(\?|#|$)/i.test(mu))?`<video src="${ttEscAttr(mu)}" controls playsinline webkit-playsinline preload="metadata" style="width:100%;height:90px;object-fit:cover;background:#000;border-radius:6px"></video>`:`<img src="${ttEscAttr(mu)}" style="width:100%;height:90px;object-fit:cover;border-radius:6px">`):'';
  const own=ttOwnPost(p)&&!p.draft;
- const btns=own?`<br><button data-tt-edit="${p.id}">✎ Edit</button> <button data-tt-del="${p.id}">🗑 Delete</button>`:'';
+ const btns=(own||(ttCanDelete(p)&&!p.draft))?`<br>${own?`<button data-tt-edit="${p.id}">✎ Edit</button> `:''}${ttCanDelete(p)?`<button data-tt-del="${p.id}">🗑 Delete</button>`:''}`:'';
  return `<div>${thumb}<b>${p.title}</b><br>▶ ${p.views||0} · ♥ ${p.likes||0}${btns}</div>`;
 }
 function ttRenderProfile(){
@@ -2091,8 +2492,8 @@ document.getElementById('ttSearchBtn').onclick=()=>{
 };
 document.querySelectorAll('[data-tt-create]').forEach(b=>b.onclick=()=>{
  const kind=b.dataset.ttCreate;
- if(kind==='15s'||kind==='60s'){document.getElementById('songLen').value=kind==='15s'?15:60;document.getElementById('ttStatus').textContent='Song length set to '+kind+'.';}
- else if(kind==='10m'){document.getElementById('songLen').value=120;document.getElementById('ttStatus').textContent='10 minutes is longer than a song render — set to the 120-second max.';}
+ if(kind==='15s'||kind==='60s'){if(typeof singSetFeel==='function')singSetFeel('tight');document.getElementById('ttStatus').textContent='Bryar sets song length from the lyrics now — Tight feel is on for a short take. Fewer lyric lines make a shorter song.';}
+ else if(kind==='10m'){if(typeof singSetFeel==='function')singSetFeel('roomy');document.getElementById('ttStatus').textContent='Bryar sets song length from the lyrics now — Roomy feel is on for a long take.';}
  else if(kind==='PHOTO'){document.getElementById('ttPostFile').click();document.getElementById('ttStatus').textContent='Choose a photo, video, or audio file to attach.';}
  else if(kind==='TEXT'){document.getElementById('ttPostText').focus();document.getElementById('ttStatus').textContent='Type your words below, then tap Publish.';}
 });
@@ -2189,12 +2590,17 @@ function ttEditPost(id){
 function ttCancelEdit(){ttEditingId=null;ttPendingMedia=null;document.getElementById('ttPublish').textContent='Publish to Seraphiym feed';const pv=document.getElementById('ttPostPreview');if(pv)pv.innerHTML='';}
 async function ttDeletePost(id,alreadyConfirmed){
  const posts=ttSeed();const p=posts.find(x=>x.id===id);if(!p)return false;
- if(!alreadyConfirmed&&typeof confirm==='function'&&!confirm('Delete this post?'))return false;
+ if(!alreadyConfirmed&&typeof confirm==='function'&&!confirm('Delete this post for good? It will not come back when you close the app or sign in again.'))return false;
+ /* Write the delete down FIRST (phone id + server id + handle), so no
+    reload, login, sync or starter re-seed can bring this post back, even
+    if the server never answers this try. */
+ const _a=(typeof currentAccount==='function')?currentAccount():null;
+ slyTombstonePost(p,'feed',_a?_a.handle:'');
  ttSavePosts(posts.filter(x=>x.id!==id));if(p.localMediaId||p.mediaStored)mediaDelete(p.localMediaId||p.id);delete ttLiveMedia[id];ttRender();
  ttInbox('Deleted: '+p.title);
  if(p.serverId&&typeof sendDeleteToServer==='function'){
   const ok=await sendDeleteToServer(p);
-  if(!ok)ttInbox('Deleted on this phone. The server copy will go when the server answers.');
+  ttInbox(ok?'Deleted here and on the server. It will not come back.':'Deleted on this phone for good — it will not come back here. The server copy delete is written down and retried next time the server answers.');
  }
  return true;
 }
@@ -2318,9 +2724,11 @@ async function loadServerPosts(attempt){
   if(d.posts&&d.posts.length){
    // Merge, never replace: a post that only lives on this phone (posted while
    // signed out, or while the server was asleep) must survive a server reply.
-   const local=ttLoadPosts();const byId={};
+   const local=slyFilterDeleted(ttLoadPosts(),'feed');const byId={};
    local.forEach(p=>{byId[p.id]=p;});
-   d.posts.forEach(sp=>{
+   /* A deleted post never merges back in, even while its server copy is
+      still waiting for a delete retry to land. */
+   slyFilterDeleted(d.posts,'feed').forEach(sp=>{
     // A post already sent to the server keeps its server id on the phone copy:
     // merge the server copy into it and keep one card, not two.
     const localKey=Object.keys(byId).find(k=>byId[k]&&byId[k].serverId===sp.id);
@@ -2344,8 +2752,8 @@ async function loadServerPosts(attempt){
    });
    const merged=Object.keys(byId).map(k=>byId[k]);
    merged.sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')));
-   ttSavePosts(merged);ttRender();hydratePostMedia();retryPendingComments();retryPendingUploads();
-  }else retry();
+   ttSavePosts(slyFilterDeleted(merged,'feed'));ttRender();hydratePostMedia();retryPendingComments();retryPendingUploads();retryPendingDeletes();
+  }else if(d.posts){retryPendingDeletes();}else retry();
  }catch(e){retry();}
 }
 const acctCreateLocal=document.getElementById('acctCreateBtn').onclick;
@@ -2474,8 +2882,27 @@ async function sendEditToServer(post){
 }
 async function sendDeleteToServer(post){
  if(!post||!post.serverId)return false;
- const r=await serverEngage('DELETE','/posts/'+post.serverId,null);
- return !!(r&&r.ok);
+ if(!localStorage.getItem('seraphiym_token')||!serverBase())return false;
+ /* 60 seconds, not 30: the free server can take about a minute to wake,
+    and the old single short try is how deletes used to be lost. */
+ const r=await serverCall('DELETE','/posts/'+encodeURIComponent(post.serverId),null,true,60000);
+ const ok=!!(r&&(r.ok||r.error==='post not found'));
+ if(ok)slyMarkServerDeleted(post.serverId);
+ return ok;
+}
+/* Every server delete that did not land is still written down. When the
+   server answers a sync, finish the job for the signed-in handle. */
+let _deletesRetrying=false;
+async function retryPendingDeletes(){
+ if(_deletesRetrying||!localStorage.getItem('seraphiym_token')||!serverBase())return;
+ const a=(typeof currentAccount==='function')?currentAccount():null;
+ if(!a)return;
+ _deletesRetrying=true;
+ try{
+  for(const t of slyPendingServerDeletes(a.handle)){
+   await sendDeleteToServer({serverId:t.serverId});
+  }
+ }finally{_deletesRetrying=false;}
 }
 async function retryPendingComments(){
  if(!localStorage.getItem('seraphiym_token')||!serverBase())return;
@@ -2501,6 +2928,14 @@ async function sendPostToServer(post){
  if(r&&r.ok){
   // Remember which server post this is, so the next server sync merges the
   // server copy into this one instead of showing it twice.
+  if(r.post&&r.post.id&&slyIsDeleted(post,'feed')){
+   /* Deleted while it was still uploading: write the new server id into
+      the deleted-post memory too, and delete the server copy now. */
+   const _a2=(typeof currentAccount==='function')?currentAccount():null;
+   slyTombstonePost({id:post.id,serverId:r.post.id,creator:post.creator},'feed',_a2?_a2.handle:'');
+   sendDeleteToServer({serverId:r.post.id});
+   return r;
+  }
   if(r.post&&r.post.id){const posts=ttLoadPosts();const mine=posts.find(x=>x.id===post.id);if(mine){mine.serverId=r.post.id;mine.server=true;(mine.comments||[]).forEach(c=>{if(c&&typeof c==='object'&&c.text)c.pending=true;});ttSavePosts(posts);}}
   loadServerPosts();return r;
  }
@@ -2579,6 +3014,7 @@ document.getElementById('acctShareAllBtn').onclick=()=>shareToAccount('public ho
 
 // ===== Sensible instrument defaults per style (2026-12-11) =====
 const INST_STYLE_DEFAULTS={
+ open:['Kick','Snare','Hat','Bass','Piano','AcousticGuitar','Violin'],
  southern:['Kick','Snare','Hat','Bass','Banjo','Piano','AcousticGuitar','BootStomp','Harmonica','SlideGuitar'],
  porch:['Snare','Hat','Bass','Banjo','AcousticGuitar','BootStomp','Fiddle','Harmonica'],
  gospel:['Kick','Snare','Hat','Bass','Piano','ElectricGuitar','Drums','Violin'],
@@ -2586,7 +3022,7 @@ const INST_STYLE_DEFAULTS={
 };
 function applyInstStyleDefaults(){
  const sel=document.getElementById('instStyleSelect'); if(!sel) return;
- const on=INST_STYLE_DEFAULTS[sel.value]||INST_STYLE_DEFAULTS.southern;
+ const on=INST_STYLE_DEFAULTS[sel.value||'open']||INST_STYLE_DEFAULTS.open;
  document.querySelectorAll('#instInstruments input[data-inst]').forEach(cb=>{cb.checked=on.includes(cb.dataset.inst);});
  return on;
 }
@@ -2666,17 +3102,22 @@ function singParse(text){
  if(cur.lines.length)sections.push(cur);
  return sections;
 }
-function singBuildPlan(){
- const text=document.getElementById('singLyrics').value.trim();
+const SING_FEELS={tight:{syl:10,intro:1,outro:1,label:'Tight'},natural:{syl:8,intro:2,outro:2,label:'Natural'},roomy:{syl:6,intro:4,outro:4,label:'Roomy'}};
+function singFeel(){const e=document.getElementById('singFeel');return (e&&SING_FEELS[e.value])?e.value:'natural';}
+function singFmtLen(sec){const m=Math.floor(sec/60),x=Math.round(sec-m*60);return x===60?(m+1)+':00':m+':'+String(x).padStart(2,'0');}
+function singPlanSummary(plan){return 'Bryar set this song at '+singFmtLen(plan.seconds)+' — '+plan.totalBars+' bars at '+plan.bpm+' BPM ('+SING_FEELS[plan.feel].label+' feel, '+plan.introBars+' intro + '+plan.outroBars+' outro bars, '+plan.lines.length+' lines).';}
+function singBuildPlan(textOverride){
+ const text=(textOverride!=null?textOverride:document.getElementById('singLyrics').value).trim();
  const sections=singParse(text); if(!sections.length)return null;
  const bpm=+document.getElementById('bpm').value||92, barDur=4*60/bpm;
  const shift=+document.getElementById('instKey').value||0;
  const voice=document.getElementById('singVoice').value;
- const base=(voice==='female'?60:voice==='high'?53:48)+shift;
+ const base=(voice==='female'?62:voice==='high'?55:51)+shift; // deep raised C3->Eb3 so a phone speaker can carry it
  const rng=singRng(singHash(text+'|take'+singTake));
  const scale=[0,3,5,7,10,12,15];
- let bar=1; // 1 intro bar
- const plan={sections:[],notes:[],lines:[],barDur:barDur,bpm:bpm,totalBars:1};
+ const feel=singFeel(),F=SING_FEELS[feel];
+ let bar=F.intro; // intro bars before the first sung line
+ const plan={sections:[],notes:[],lines:[],barDur:barDur,bpm:bpm,totalBars:F.intro,feel:feel,introBars:F.intro,outroBars:F.outro,base:base};
  sections.forEach(sec=>{
   const isChorus=/chorus|hook/i.test(sec.name), isOutro=/outro/i.test(sec.name);
   let secBars=0; const secStart=bar;
@@ -2684,7 +3125,7 @@ function singBuildPlan(){
    const syl=[]; line.split(/\s+/).forEach(w=>singSyllables(w).forEach(s=>syl.push(s)));
    if(!syl.length)return;
    const spoken=/^the man born in the mud\.?$/i.test(line)||/will be arriving soon/i.test(line);
-   const bars=Math.max(1,Math.ceil(syl.length/8)); secBars+=bars;
+   const bars=Math.max(1,Math.ceil(syl.length/F.syl)); secBars+=bars;
    const lineStart=bar*barDur, span=bars*barDur*.92;
    plan.lines.push({text:line,section:sec.name,start:lineStart,end:lineStart+bars*barDur});
    let deg=isChorus?3:2, prev=null;
@@ -2702,57 +3143,83 @@ function singBuildPlan(){
    });
    bar+=bars;
   });
-  plan.sections.push({name:sec.name,engine:isChorus?'Chorus':isOutro?'Outro':'Verse',bars:Math.max(1,secBars),startBar:secStart});
+  if(secBars>0)plan.sections.push({name:sec.name,engine:isChorus?'Chorus':isOutro?'Outro':'Verse',bars:secBars,startBar:secStart});
  });
- plan.totalBars=bar; plan.seconds=bar*barDur;
+ plan.sungBars=bar; plan.totalBars=bar+F.outro; plan.seconds=plan.totalBars*barDur; // outro tail: the last line is never cut off
  singPlan=plan; return plan;
 }
 function singNote(ac,dest,n,t0,voice){
  const t=t0+n.t, freq=instMidiFreq(n.midi);
  const formantShift=voice==='female'?1.18:voice==='high'?1.07:.94;
- const o=ac.createOscillator(), sub=ac.createOscillator(), g=ac.createGain();
+ const o=ac.createOscillator(), sub=ac.createOscillator(), body=ac.createOscillator(), g=ac.createGain();
  try{o.setPeriodicWave(bankWave(ac,'Voice'));}catch(e){o.type='sawtooth';}
- sub.type='sine';
+ sub.type='sine'; body.type='sine';
  const from=n.prev?instMidiFreq(n.prev):freq;
  o.frequency.setValueAtTime(n.spoken?freq:from,t);
  o.frequency.exponentialRampToValueAtTime(freq,t+Math.min(.07,n.dur*.3));
  sub.frequency.value=freq/2;
+ body.frequency.setValueAtTime(n.spoken?freq:from,t); body.frequency.exponentialRampToValueAtTime(freq,t+Math.min(.07,n.dur*.3)); // body slides with the voice
  if(!n.spoken&&n.dur>.22){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(freq*.008,t+.18);l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+n.dur+.05);}
- const mix=ac.createGain(); mix.gain.value=.9;
+ // Audible on a phone speaker: strong dry fundamental, wide formants (the old
+ // Q 4/7 slits threw most of the wave away), fundamental body sine, presence
+ // lift. mix .5 only looks lower -- everything feeding it is far hotter now.
+ const mix=ac.createGain(); mix.gain.value=.5;
  (SOUND_BANK.formants[n.vowel]||SOUND_BANK.formants.a).forEach((fc,i)=>{
-  const f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value=fc*formantShift; f.Q.value=i?7:4;
-  const fg=ac.createGain(); fg.gain.value=[1,.55,.25][i]; o.connect(f); f.connect(fg); fg.connect(mix);
+  const f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value=fc*formantShift; f.Q.value=[1.1,1.6,2.2][i];
+  const fg=ac.createGain(); fg.gain.value=[1.15,.8,.5][i]; o.connect(f); f.connect(fg); fg.connect(mix);
  });
- const dry=ac.createGain(); dry.gain.value=.18; o.connect(dry); dry.connect(mix);
- const sg=ac.createGain(); sg.gain.value=.25; sub.connect(sg); sg.connect(mix);
- g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(n.spoken?.5:.75,t+.035);
- g.gain.setValueAtTime(n.spoken?.5:.75,t+Math.max(.05,n.dur-.06)); g.gain.exponentialRampToValueAtTime(.001,t+n.dur);
- mix.connect(g); g.connect(dest); o.start(t); sub.start(t); o.stop(t+n.dur+.05); sub.stop(t+n.dur+.05);
+ const dryLP=ac.createBiquadFilter(); dryLP.type='lowpass'; dryLP.frequency.value=4200; dryLP.Q.value=.707;
+ const dry=ac.createGain(); dry.gain.value=.55; o.connect(dryLP); dryLP.connect(dry); dry.connect(mix);
+ const sg=ac.createGain(); sg.gain.value=.12; sub.connect(sg); sg.connect(mix); // sub kept low: full-range export only, a phone cannot play it
+ const bg=ac.createGain(); bg.gain.value=.30; body.connect(bg); bg.connect(mix);
+ const pres=ac.createBiquadFilter(); pres.type='peaking'; pres.frequency.value=2800; pres.Q.value=.8; pres.gain.value=5;
+ g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(n.spoken?.85:1,t+.035);
+ g.gain.setValueAtTime(n.spoken?.85:1,t+Math.max(.05,n.dur-.06)); g.gain.exponentialRampToValueAtTime(.001,t+n.dur);
+ mix.connect(pres); pres.connect(g); g.connect(dest); o.start(t); sub.start(t); body.start(t); o.stop(t+n.dur+.05); sub.stop(t+n.dur+.05); body.stop(t+n.dur+.05);
  if(/[stkpchf]/.test(n.cons)){
   const len=Math.floor(ac.sampleRate*.06), b=ac.createBuffer(1,len,ac.sampleRate), d=b.getChannelData(0);
   for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
   const src=ac.createBufferSource(); src.buffer=b;
   const f=ac.createBiquadFilter(); f.type='highpass'; f.frequency.value=/[s]/.test(n.cons)?5500:2200;
-  const ng=ac.createGain(); ng.gain.value=.12; src.connect(f); f.connect(ng); ng.connect(dest); src.start(Math.max(t0,t-.015));
+  const ng=ac.createGain(); ng.gain.value=.28; src.connect(f); f.connect(ng); ng.connect(dest); src.start(Math.max(t0,t-.015));
  }
 }
-function singStatus(t){const e=document.getElementById('singStatus');if(e)e.textContent=t;}
-function singStopVoice(){singTimers.forEach(clearTimeout);singTimers=[];if(singGain){try{singGain.disconnect();}catch(e){}singGain=null;}}
+function singStatus(t){['singStatus','songStatus'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=t;});}
+// The voice gets its OWN gentle compressor + makeup into the final limiter.
+// It used to share the band compressor (-16, 6:1), so every kick ducked it.
+function singVoiceBus(ac,dest){
+ const input=ac.createGain();
+ const comp=ac.createDynamicsCompressor(); comp.threshold.value=-12; comp.knee.value=18; comp.ratio.value=3; comp.attack.value=.004; comp.release.value=.18;
+ const makeup=ac.createGain(); makeup.gain.value=1.25;
+ input.connect(comp); comp.connect(makeup); makeup.connect(dest);
+ return input;
+}
+function singDuckBand(on){
+ window._singDuck=on?.5:1; // band steps back about 6 dB while Bryar sings
+ if(masterGain&&!instMasterMutedForVideo)masterGain.gain.value=document.getElementById('master').value/100*window._singDuck;
+}
+function singStopVoice(){singTimers.forEach(clearTimeout);singTimers=[];if(singGain){try{singGain.disconnect();}catch(e){}singGain=null;}singDuckBand(false);}
 function singPlay(){
- const plan=singBuildPlan(); if(!plan){singStatus('Paste lyrics first — sections like [Verse] and [Chorus] are understood.');return;}
+ ensureAudio(); ctx.resume(); // first thing, inside the tap: Android WebView keeps a late resume suspended
+ const plan=singBuildPlan(); if(!plan){singStatus('Paste lyrics first — sections like [Verse] and [Chorus] are understood.');return null;}
  if(playing)stopInstrumental(); singStopVoice();
- createInstrumental(); ensureAudio(); ctx.resume();
+ const _st=document.getElementById('songTitle'),_ss=document.getElementById('songStyle'),_it=document.getElementById('instTitle');
+ const _keepT=_st?_st.value:'',_keepS=_ss?_ss.value:'';
+ if(_keepT.trim()&&_it)_it.value=_keepT; // the song title names the song, not the instrumental maker
+ createInstrumental(); // note: it rewrites songTitle/songStyle -- put Earl's words back
+ if(_st&&_keepT)_st.value=_keepT; if(_ss)_ss.value=_keepS; /* blank stays blank */
  const built=bryarLastBuild;
- bryarSongQueue=[{name:'Intro',pattern:built.pattern,volumes:built.volumes,melody:[],bars:1}]
-  .concat(plan.sections.map(s=>({name:s.engine||s.name,pattern:built.pattern,volumes:built.volumes,melody:[],bars:s.bars})));
+ bryarSongQueue=[{name:'Intro',pattern:built.pattern,volumes:built.volumes,melody:[],bars:plan.introBars}]
+  .concat(plan.sections.map(s=>({name:s.engine||s.name,pattern:built.pattern,volumes:built.volumes,melody:[],bars:s.bars})))
+  .concat([{name:'Outro',pattern:built.pattern,volumes:built.volumes,melody:[],bars:plan.outroBars}]);
  bryarSongActive=true; bryarSongApply(bryarSongQueue[0]);
  const box=document.getElementById('singLines');
  box.innerHTML=plan.lines.map((l,i)=>'<div id="singLine'+i+'" style="padding:3px 6px;border-radius:6px;opacity:.55">'+l.text.replace(/</g,'&lt;')+'</div>').join('');
  togglePlay();
  const t0=nextTime; // first instrumental step time
- singGain=ctx.createGain();
+ singDuckBand(true);
+ singGain=singVoiceBus(ctx,finalLimiter||ctx.destination);
  singGain.gain.value=document.getElementById('singMute').checked?0:+document.getElementById('singVol').value/100;
- singGain.connect(masterComp||ctx.destination);
  const voice=document.getElementById('singVoice').value;
  plan.notes.forEach(n=>singNote(ctx,singGain,n,t0,voice));
  plan.lines.forEach((l,i)=>{
@@ -2761,7 +3228,10 @@ function singPlay(){
    const e=document.getElementById('singLine'+i); if(e)e.scrollIntoView({block:'nearest'});
   },Math.max(0,(t0+l.start-ctx.currentTime)*1000)));
  });
- singStatus('Singing take '+singTake+' — '+plan.lines.length+' lines, '+plan.notes.length+' syllables, '+plan.totalBars+' bars at '+plan.bpm+' BPM, voice in time with the chords. Synthesized voice, not a human.');
+ singTimers.push(setTimeout(()=>{singDuckBand(false);singStatus('Song finished — '+singPlanSummary(plan)+' Tap ⬇ Export song WAV to keep the audio file.');},Math.max(0,(t0+plan.seconds-ctx.currentTime)*1000)+300));
+ singStatus('Singing take '+singTake+' — '+singPlanSummary(plan)+' '+plan.notes.length+' syllables, voice in time with the chords, band stepped back so the voice carries.'+
+  (voice==='bryar'&&typeof bvSamples!=='undefined'&&!Object.keys(bvSamples).length?" Bryar's voice pack is not loaded yet, so the synth singer is carrying it — synthesized, not a human.":voice==='myvoice'||voice==='bryar'?' Sampled voice, on this phone.':' Synthesized voice, not a human.'));
+ return plan;
 }
 async function singExportWav(){
  const plan=singBuildPlan(); if(!plan){singStatus('Paste lyrics first.');return;}
@@ -2769,11 +3239,12 @@ async function singExportWav(){
  singStatus('Rendering the full song WAV on this phone…');
  const bpm=plan.bpm, stepDur=60/bpm/4, dur=Math.min(420,plan.seconds+1.5);
  const oc=new OfflineAudioContext(2,Math.ceil(44100*dur),44100);
- const master=oc.createGain(); master.gain.value=.8;
+ const limiter=oc.createDynamicsCompressor(); limiter.threshold.value=-4; limiter.knee.value=3; limiter.ratio.value=12; limiter.attack.value=.002; limiter.release.value=.18; limiter.connect(oc.destination);
+ const master=oc.createGain(); master.gain.value=.4; // band ducked about 6 dB under the voice, same as live
  const comp=oc.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=6;
- master.connect(comp); comp.connect(oc.destination);
+ master.connect(comp); comp.connect(limiter);
  const gains={}; tracks.forEach(t=>{const g=oc.createGain();g.gain.value=muted[t]?0:(volumes[t]||.7);g.connect(master);gains[t]=g;});
- const queue=[{name:'Intro',bars:1}].concat(plan.sections);
+ const queue=[{name:'Intro',bars:plan.introBars}].concat(plan.sections).concat([{name:'Outro',engine:'Outro',bars:plan.outroBars}]);
  let bar=0;
  queue.forEach(sec=>{for(let b=0;b<sec.bars;b++){
   const saved=instBarInSection; instBarInSection=b;
@@ -2788,12 +3259,12 @@ async function singExportWav(){
   }
   instBarInSection=saved; bar++;
  }});
- const vg=oc.createGain(); vg.gain.value=document.getElementById('singMute').checked?0:+document.getElementById('singVol').value/100; vg.connect(master);
+ const vg=singVoiceBus(oc,limiter); vg.gain.value=document.getElementById('singMute').checked?0:+document.getElementById('singVol').value/100;
  if(typeof mvSamples!=='undefined'){const _v=document.getElementById('singVoice').value;if(_v==='myvoice'){if(!Object.keys(mvSamples).length)await mvLoadAll();for(const k of Object.keys(mvSamples))await mvDecode(oc,k);}if(_v==='bryar'){if(!Object.keys(bvSamples).length)await bvLoadPack();for(const k of Object.keys(bvSamples))await mvDecode(oc,k,bvSamples);}}
  plan.notes.forEach(n=>singNote(oc,vg,n,0,document.getElementById('singVoice').value));
  const buf=await oc.startRendering();
  saveBlob(new Blob([audioBufferToWav(buf)],{type:'audio/wav'}),(document.getElementById('instTitle').value.trim()||'song')+'-sung-take'+singTake+'.wav',singStatus);
- singStatus('Song WAV exported — instrumental and singing voice together. Check Downloads.');
+ singStatus('Song WAV exported — '+singPlanSummary(plan)+' Instrumental and singing voice together. Check Downloads.'+(plan.seconds+1.5>420?' Plain truth: this song runs past the 7-minute export cap, so the file stops at 7:00.':''));
 }
 (function(){
  const anchor=document.getElementById('instStatus'); if(!anchor)return;
@@ -2803,12 +3274,14 @@ async function singExportWav(){
  '<label>Lyrics to sing <textarea id="singLyrics" rows="9" placeholder="[Verse]\nYour lines here\n[Chorus]\n..."></textarea></label>'+
  '<div class="row"><button class="secondary" id="singFromSong">Use Song Studio lyrics</button>'+
  '<label>Voice <select id="singVoice"><option value="deep">Deep male</option><option value="high">Higher male</option><option value="female">Female</option></select></label>'+
- '<label>Voice volume <input id="singVol" type="range" min="0" max="120" value="90"></label>'+
+ '<label>Feel <select id="singFeel"><option value="tight">Tight</option><option value="natural" selected>Natural</option><option value="roomy">Roomy</option></select></label>'+
+ '<label>Voice volume <input id="singVol" type="range" min="0" max="120" value="100"></label>'+
  '<label><input id="singMute" type="checkbox"> Mute voice</label></div>'+
  '<div class="row"><button id="singPlayBtn">\u25B6 Sing it</button><button class="secondary" id="singStopBtn">Stop</button>'+
  '<button class="secondary" id="singTakeBtn">Another take</button><button class="secondary" id="singSaveBtn">Save to My Songs</button>'+
  '<button class="secondary" id="singExportBtn">\u2B07 Export song WAV</button></div>'+
- '<p class="small" id="singStatus">No song sung yet. Create an instrumental, paste lyrics, tap Sing it.</p>'+
+ '<p class="small" id="singLenInfo">Bryar sets the length from the lyrics — it will show here.</p>'+
+ '<p class="small" id="singStatus">No song sung yet. Paste lyrics, tap Sing it — or sing straight from the Song tab.</p>'+
  '<div id="singLines" style="max-height:240px;overflow-y:auto"></div>'+
  '<h3>Sound Bank — the resource the AI draws off of</h3>'+
  '<p class="small" id="soundBankInfo"></p>'+
@@ -2816,7 +3289,7 @@ async function singExportWav(){
  anchor.after(d);
  document.getElementById('soundBankInfo').textContent='In the bank: '+soundBankSummary()+'. Waves: '+Object.keys(SOUND_BANK.waves).join(', ')+'. Grooves: '+SOUND_BANK.grooves.join(', ')+'.';
  document.getElementById('singFromSong').onclick=()=>{const s=document.getElementById('songLyrics');if(s&&s.value.trim()){document.getElementById('singLyrics').value=s.value;singStatus('Lyrics brought over from Song Studio.');}else singStatus('Song Studio lyrics are empty — paste lyrics here.');};
- document.getElementById('singPlayBtn').onclick=singPlay;
+ document.getElementById('singPlayBtn').onclick=()=>singPlay();
  document.getElementById('singStopBtn').onclick=()=>{singStopVoice();stopInstrumental();singStatus('Stopped.');};
  document.getElementById('singTakeBtn').onclick=()=>{singTake++;singStatus('Take '+singTake+' — same song, a different melody. Tap Sing it.');};
  document.getElementById('singVol').oninput=e=>{if(singGain&&!document.getElementById('singMute').checked)singGain.gain.value=+e.target.value/100;};
@@ -2944,9 +3417,9 @@ singNote=function(ac,dest,n,t0,voice){
 // Pre-decode samples before live play / export so the first notes are his
 const _singPlayBase=singPlay;
 singPlay=async function(){
+ ensureAudio(); ctx.resume(); // synchronous, inside the tap, before any await below
  const _v=document.getElementById('singVoice').value;
  if(_v==='myvoice'||_v==='bryar'){
-  ensureAudio();
   if(_v==='myvoice'){if(!Object.keys(mvSamples).length)await mvLoadAll();
    for(const k of Object.keys(mvSamples))await mvDecode(ctx,k);
    if(!Object.keys(mvSamples).length)singStatus('No voice samples yet — record your vowels in My Voice below first. Singing with the synth singer this time.');}
@@ -2957,7 +3430,7 @@ singPlay=async function(){
 };
 (function(){
  const sel=document.getElementById('singVoice');
- if(sel){const o=document.createElement('option');o.value='myvoice';o.textContent='My Voice (my samples)';sel.appendChild(o);const b=document.createElement('option');b.value='bryar';b.textContent='Bryar';sel.insertBefore(b,sel.firstChild);}
+ if(sel){const o=document.createElement('option');o.value='myvoice';o.textContent='My Voice (my samples)';sel.appendChild(o);const b=document.createElement('option');b.value='bryar';b.textContent='Bryar';sel.insertBefore(b,sel.firstChild);sel.value='bryar';}
  const anchor=document.getElementById('soundBankInfo'); if(!anchor)return;
  const d=document.createElement('div');
  let rows='';
@@ -3034,7 +3507,357 @@ singPlay=async function(){
  };
  mvLoadAll(); bvLoadPack();
 })();
+
+// ===== Song tab = the singing engine (2026-12-11) =====
+// One clear path: lyrics on the Song tab -> Bryar sets the length -> band and
+// voice together -> saved to My Songs -> WAV when asked. The Song tab voice /
+// feel / volume controls proxy the singing panel's, so there is one state.
+function singSetFeel(f){
+ ['singFeel','songFeel'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=f;});
+ singRefreshLength();
+}
+function singRefreshLength(){
+ const sl=document.getElementById('songLyrics'),si=document.getElementById('songLenInfo');
+ if(si){
+  const t=sl?sl.value.trim():'';
+  const p=t?singBuildPlan(t):null;
+  si.textContent=p?singPlanSummary(p):'Bryar sets the length from your lyrics — paste lyrics above and the length will show here. No fixed 30 seconds.';
+ }
+ const gl=document.getElementById('singLyrics'),gi=document.getElementById('singLenInfo');
+ if(gi){
+  const t=gl?gl.value.trim():'';
+  const p=t?singBuildPlan(t):null;
+  gi.textContent=p?singPlanSummary(p):'Bryar sets the length from the lyrics — it will show here.';
+ }
+}
+async function singSongFromStudio(){
+ ensureAudio(); ctx.resume(); // inside the tap, before anything async
+ const lyrics=document.getElementById('songLyrics').value.trim();
+ if(!lyrics){songStatus('Paste your lyrics first — sections like [Verse] and [Chorus] are understood. Then tap ▶ Sing my song (Bryar).');return;}
+ document.getElementById('singLyrics').value=document.getElementById('songLyrics').value;
+ const plan=singBuildPlan();
+ if(!plan){songStatus('No singable lines found in those lyrics yet — add a [Verse] with lines under it.');return;}
+ const title=document.getElementById('songTitle').value.trim()||'Untitled song';
+ const voice=document.getElementById('singVoice').value;
+ try{
+  mySongs=mySongs.filter(x=>!(x.title===title&&x.lyrics===lyrics&&x.vocal==='synth-'+voice));
+  mySongs.unshift({title:title,style:document.getElementById('songStyle').value.trim(),lyrics:lyrics,len:Math.round(plan.seconds),vocal:'synth-'+voice,created:new Date().toISOString()});
+  mySongs=mySongs.slice(0,20); localStorage.setItem('seraphiym_songs_v1',JSON.stringify(mySongs)); drawSongList();
+ }catch(e){}
+ singRefreshLength();
+ const played=await singPlay();
+ if(played)songStatus('Bryar is singing "'+title+'" — '+singPlanSummary(played)+' Saved to My Songs. Band stepped back so the voice carries.'+
+  (voice==='bryar'&&typeof bvSamples!=='undefined'&&!Object.keys(bvSamples).length?" Bryar's voice pack is not loaded yet, so the synth singer is carrying it.":''));
+}
+async function singTestVoice(){
+ ensureAudio(); ctx.resume(); // synchronous, inside the tap, before any sample loading below
+ if(playing)stopInstrumental(); singStopVoice();
+ const voice=document.getElementById('singVoice').value;
+ if(voice==='bryar'||voice==='myvoice'){
+  const set=voice==='bryar'?bvSamples:mvSamples;
+  if(!Object.keys(set).length){if(voice==='bryar')await bvLoadPack();else await mvLoadAll();}
+  const loaded=voice==='bryar'?bvSamples:mvSamples;
+  for(const k of Object.keys(loaded))await mvDecode(ctx,k,loaded);
+ }
+ const shift=+document.getElementById('instKey').value||0;
+ const base=(voice==='female'?62:voice==='high'?55:51)+shift;
+ singGain=singVoiceBus(ctx,finalLimiter||ctx.destination);
+ singGain.gain.value=Math.max(.9,+document.getElementById('singVol').value/100); // a test you can hear, mute box or not
+ const t0=ctx.currentTime+.05;
+ // "The man born in the mud" -- six sung notes, voice alone, no band
+ const line=[['e','th',5],['a','m',7],['o','b',10],['i','',7],['e','th',5],['u','m',3]];
+ let prev=null;
+ line.forEach((n,i)=>{
+  const midi=base+n[2];
+  singNote(ctx,singGain,{t:i*.44,dur:i===line.length-1?1.2:.46,midi:midi,vowel:n[0],cons:n[1],spoken:false,prev:prev,line:0},t0,voice);
+  prev=midi;
+ });
+ const _sampleSet=voice==='bryar'?bvSamples:voice==='myvoice'?mvSamples:null;
+ singStatus('Test: "The man born in the mud" sung voice-alone ('+(_sampleSet&&!Object.keys(_sampleSet).length?'synth singer — no '+(voice==='bryar'?'Bryar pack':'My Voice samples')+' loaded yet':voice)+'). If you hear nothing, check the phone media volume and tap again.');
+}
+(function(){
+ const sv=document.getElementById('singVoice'),pv=document.getElementById('songVoiceSel');
+ if(sv&&pv){
+  pv.innerHTML=sv.innerHTML; pv.value=sv.value;
+  pv.onchange=()=>{sv.value=pv.value;singRefreshLength();};
+  sv.addEventListener('change',()=>{pv.value=sv.value;singRefreshLength();});
+ }
+ const svol=document.getElementById('singVol'),pvol=document.getElementById('songVoiceVol');
+ if(svol&&pvol){
+  pvol.value=svol.value;
+  pvol.oninput=()=>{svol.value=pvol.value;svol.dispatchEvent(new Event('input'));};
+  svol.addEventListener('input',()=>{if(pvol.value!==svol.value)pvol.value=svol.value;});
+ }
+ ['singFeel','songFeel'].forEach(id=>{const e=document.getElementById(id);if(e)e.onchange=()=>singSetFeel(e.value);});
+ ['songLyrics','singLyrics'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener('input',singRefreshLength);});
+ const bpm=document.getElementById('bpm'); if(bpm)bpm.addEventListener('input',singRefreshLength);
+ const stop=document.getElementById('songStopBtn');
+ if(stop)stop.onclick=()=>{singStopVoice();stopInstrumental();singStatus('Stopped.');};
+ const exp=document.getElementById('songExportWavBtn');
+ if(exp)exp.onclick=()=>{
+  ensureAudio(); ctx.resume();
+  const lyrics=document.getElementById('songLyrics').value.trim();
+  if(!lyrics){songStatus('Paste your lyrics first, then export — the WAV is the whole song, band and voice.');return;}
+  document.getElementById('singLyrics').value=document.getElementById('songLyrics').value;
+  const t=document.getElementById('songTitle').value.trim(),it=document.getElementById('instTitle');
+  if(t&&it)it.value=t;
+  singExportWav().catch(e=>singStatus('WAV export failed: '+e.message));
+ };
+ const tst=document.getElementById('songTestVoiceBtn'); if(tst)tst.onclick=singTestVoice;
+ singRefreshLength();
+})();
+
 </script>
 
+<script>
+// ===== Bryar online: real AI providers with the user's own keys =====
+// Keys live ONLY in this phone's localStorage. They are never written into
+// the app code, never sent anywhere except to that provider's own API, and
+// never shown in chat or logs. Provider replies can only run the fixed
+// action whitelist below -- no arbitrary code, no key or settings access.
+// On Android the call goes through the app's token-gated native HTTPS
+// bridge (AndroidAi) because some providers refuse browser (CORS) calls
+// from a file:// page; in a plain browser it falls back to fetch.
+const BRYAR_FLOOR="Bryar floor: harmony with Scripture and JW.org teaching; Jehovah is God, Jesus is His Son and mediator, no Trinity; Jesus died on a tree, a stake — never call it a cross; do not celebrate birthdays or holidays; true biblical symbols are not withheld, corrupted pagan teaching is named plainly; never invent citations; no closing year is printed, final epoch written 1914 - ??; public credit the man born in the mud.";
+const AI_MUSIC_TAB="AI Tools";
+const AI_PROVIDERS={
+ gemini:{label:'Gemini',kind:'openai',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',model:'gemini-2.5-flash',needsKey:true,
+  cost:'Gemini has a free tier — a key from Google AI Studio costs nothing to start, with daily free limits. Heavy use past the free limits is billed by Google, not by this app.',
+  keyUrl:'https://aistudio.google.com/apikey',keyWhere:'Google AI Studio (aistudio.google.com/apikey)'},
+ deepseek:{label:'DeepSeek',kind:'openai',url:'https://api.deepseek.com/chat/completions',model:'deepseek-chat',needsKey:true,
+  cost:'DeepSeek is pay-as-you-go and cheap — ordinary questions cost pennies. You load a small balance on their site first; there is no free tier to speak of.',
+  keyUrl:'https://platform.deepseek.com/api_keys',keyWhere:'platform.deepseek.com'},
+ claude:{label:'Claude',kind:'anthropic',url:'https://api.anthropic.com/v1/messages',model:'claude-sonnet-4-5',needsKey:true,
+  cost:'Claude API is paid, and it is separate money from a claude.ai subscription — a claude.ai plan does not include API credit. You buy API credit on the Anthropic console.',
+  keyUrl:'https://console.anthropic.com/settings/keys',keyWhere:'console.anthropic.com'},
+ custom:{label:'Custom (OpenAI-compatible)',kind:'openai',url:'',model:'',needsKey:true,
+  cost:'Any OpenAI-compatible service you point this at. Cost is whatever that service charges — check their pricing before you paste a key.',
+  keyUrl:'',keyWhere:'that service’s own site'},
+ muse:{label:'Muse (copy to chat)',kind:'muse',needsKey:false,
+  cost:'Honest truth: there is no Muse API key for this app, and Muse cannot run inside the phone app or remote-control it — Android does not grant that to anyone. Muse builds and updates the app; Gemini, DeepSeek, or Claude run inside it with your key. Pick Muse and your request is copied ready to paste into your Muse chat.'},
+ offline:{label:'Built-in helper (offline)',kind:'offline',needsKey:false,
+  cost:'The built-in offline helper: no key, no internet, no cost. It runs Bryar’s plain-word studio commands and the script / song-lines / edit-plan buttons on this phone only. It cannot answer open questions — that takes an online provider above.'}
+};
+const AI_ACTIONS=['set_style','set_mood','set_tempo','set_key','set_length','set_instruments','set_title','set_style_prompt','write_lyrics','create_instrumental','play_instrumental','sing_song','stop','navigate','export_instrumental_wav','export_song_wav','add_task'];
+function aiSystemPrompt(){
+ return 'You are Bryar, host of My Music Seraphiym, a music studio app. Plain words, brief, warm. '+BRYAR_FLOOR+'\n'+
+ 'You can work the app, not just talk. When the user asks you to DO something in the app (make or change music, write lyrics into the Song tab, sing, stop, open a tab, export), end your reply with exactly one fenced block:\n'+
+ '```bryar-actions\n{"actions":[{"do":"set_mood","mood":"solemn"}]}\n```\n'+
+ 'Allowed actions, nothing else exists: '+
+ '{"do":"set_style","style":"open|southern|porch|gospel|hiphop"} (open = no preset, the starting point; the style prompt starts blank and belongs to the user — only set_style_prompt when asked), '+
+ '{"do":"set_mood","mood":"sad|joyful|solemn|triumphant|calm|driving"}, '+
+ '{"do":"set_tempo","bpm":60-160}, '+
+ '{"do":"set_key","key":"A|B|C|D|E|F|G"} (minor keys), '+
+ '{"do":"set_length","length":"short|standard|long"}, '+
+ '{"do":"set_instruments","on":["Kick","Snare","Hat","Bass","Banjo","Piano","ElectricGuitar","AcousticGuitar","BootStomp","Drums","Saxophone","Tuba","Fiddle","Violin","Flute","Harmonica","SlideGuitar"],"off":[]}, '+
+ '{"do":"set_title","title":"..."}, {"do":"set_style_prompt","text":"..."}, '+
+ '{"do":"write_lyrics","lyrics":"full lyrics with [Verse] [Chorus] section lines"}, '+
+ '{"do":"create_instrumental"}, {"do":"play_instrumental"}, {"do":"sing_song"}, {"do":"stop"}, '+
+ '{"do":"navigate","tab":"one of the app tabs"}, {"do":"export_instrumental_wav"}, {"do":"export_song_wav"}, {"do":"add_task","text":"..."}.\n'+
+ 'Order matters: set things up first, then create or sing last. For a plain question, just answer in words with no action block. Never claim you did something you did not put in the action block. You cannot see or change API keys or settings, and you must never ask for a key.';
+}
+function aiEl(id){return document.getElementById(id);}
+function aiProvider(){const el=aiEl('aiProvider');return (el&&AI_PROVIDERS[el.value])?el.value:'offline';}
+function aiStore(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
+function aiLoad(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+function aiKeyOf(p){const el=aiEl('aiKey_'+p);return el?el.value.trim():aiLoad('seraphiym_ai_key_'+p);}
+function aiModelOf(p){const el=aiEl('aiModel_'+p);const v=el?el.value.trim():aiLoad('seraphiym_ai_model_'+p);return v||AI_PROVIDERS[p].model||'';}
+function aiUrlOf(p){
+ if(p!=='custom')return AI_PROVIDERS[p].url;
+ const el=aiEl('aiBase_custom');let u=(el?el.value.trim():aiLoad('seraphiym_ai_base_custom')).replace(/\/+$/,'');
+ if(u&&!/\/chat\/completions$/.test(u))u+='/chat/completions';
+ return u;
+}
+// One request shape per provider kind. Pure function so it can be tested.
+function aiBuildRequest(p,key,model,url,system,user,maxTokens){
+ if(AI_PROVIDERS[p].kind==='anthropic'){
+  return {url:url,headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+   body:{model:model,max_tokens:maxTokens||1500,system:system,messages:[{role:'user',content:user}]}};
+ }
+ return {url:url,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+  body:{model:model,messages:[{role:'system',content:system},{role:'user',content:user}],max_tokens:maxTokens||1500}};
+}
+function aiExtractText(p,j){
+ try{
+  if(AI_PROVIDERS[p].kind==='anthropic')return (j.content||[]).filter(b=>b&&b.type==='text').map(b=>b.text).join('\n').trim();
+  return ((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').trim();
+ }catch(e){return '';}
+}
+function aiPlainError(p,status,bodyText){
+ const name=AI_PROVIDERS[p].label;let detail='';
+ try{const j=JSON.parse(bodyText||'{}');detail=(j.error&&(j.error.message||j.error.type))||j.message||'';}catch(e){}
+ if(status===401||status===403)return name+' refused the key ('+status+'). The key is wrong, revoked, or not an API key for '+name+'. Check it at '+AI_PROVIDERS[p].keyWhere+', then paste it again.'+(detail?' They said: '+detail:'');
+ if(status===402)return name+' says the account has no balance (402). Add credit on their site, then try again.';
+ if(status===429)return name+' says slow down (429) — the free limit or rate limit is hit for now. Wait a bit, or check your quota on their site.'+(detail?' They said: '+detail:'');
+ if(status===400||status===404)return name+' did not accept the request ('+status+') — most often the model name is wrong. Check the model box; the app default is '+(AI_PROVIDERS[p].model||'(none — type your service’s model)')+'.'+(detail?' They said: '+detail:'');
+ if(status>=500)return name+' had a server problem ('+status+'). That is on their side — try again in a few minutes.';
+ if(!status)return 'Could not reach '+name+'. Check the phone’s internet, then try again.'+(detail?' ('+detail+')':'');
+ return name+' answered '+status+'.'+(detail?' They said: '+detail:'');
+}
+// Transport: native Android bridge when present (no CORS wall), else fetch.
+let aiNativeSeq=0;const aiNativeWaiters={};
+window.__aiNativeDone=function(id,resultJson){const w=aiNativeWaiters[id];if(w){delete aiNativeWaiters[id];w(resultJson);}};
+function aiSend(req){
+ if(window.AndroidAi&&window.__seraphiymBridgeToken){
+  return new Promise(resolve=>{
+   const id='ai'+(++aiNativeSeq)+Date.now();
+   const timer=setTimeout(()=>{delete aiNativeWaiters[id];resolve({status:0,body:JSON.stringify({message:'timed out after 120 seconds'})});},120000);
+   aiNativeWaiters[id]=r=>{clearTimeout(timer);try{resolve(JSON.parse(r));}catch(e){resolve({status:0,body:''});}};
+   try{AndroidAi.postJson(window.__seraphiymBridgeToken,id,req.url,JSON.stringify(req.headers),JSON.stringify(req.body));}
+   catch(e){clearTimeout(timer);delete aiNativeWaiters[id];resolve({status:0,body:JSON.stringify({message:String(e&&e.message||e)})});}
+  });
+ }
+ return fetch(req.url,{method:'POST',headers:req.headers,body:JSON.stringify(req.body)})
+  .then(async r=>({status:r.status,body:await r.text()}))
+  .catch(e=>({status:0,body:JSON.stringify({message:'network or browser block: '+(e&&e.message||e)})}));
+}
+async function aiCall(p,system,user,maxTokens){
+ const key=aiKeyOf(p),model=aiModelOf(p),url=aiUrlOf(p);
+ if(!key)return {error:'No '+AI_PROVIDERS[p].label+' key yet. Paste your key in AI Tools — it stays on this phone only, never in chat.'};
+ if(!url)return {error:'Type the custom service base URL in AI Tools first (https://…/v1).'};
+ if(!/^https:\/\//i.test(url))return {error:'That address is not https, so the key will not be sent to it. Use an https:// address.'};
+ if(!model)return {error:'Type a model name for '+AI_PROVIDERS[p].label+' in AI Tools first.'};
+ aiStore('seraphiym_ai_key_'+p,key);aiStore('seraphiym_ai_model_'+p,model);
+ if(p==='custom'){const el=aiEl('aiBase_custom');if(el)aiStore('seraphiym_ai_base_custom',el.value.trim());}
+ const res=await aiSend(aiBuildRequest(p,key,model,url,system,user,maxTokens));
+ if(res.status<200||res.status>=300)return {error:aiPlainError(p,res.status,res.body)};
+ let j;try{j=JSON.parse(res.body);}catch(e){return {error:AI_PROVIDERS[p].label+' answered, but not in a form the app can read.'};}
+ const text=aiExtractText(p,j);
+ if(!text)return {error:AI_PROVIDERS[p].label+' answered with no words in it. Try again, or check the model name.'};
+ return {text:text};
+}
+// ---- Action whitelist: the ONLY things a provider reply can make happen ----
+function aiParseActions(text){
+ const out={words:String(text||''),actions:[],bad:0};
+ const m=out.words.match(/```bryar-actions\s*([\s\S]*?)```/)||out.words.match(/```json\s*(\{[\s\S]*?"actions"[\s\S]*?\})\s*```/);
+ if(!m)return out;
+ let parsed=null;try{parsed=JSON.parse(m[1].trim());}catch(e){out.bad=1;return out;}
+ const list=Array.isArray(parsed)?parsed:(parsed&&Array.isArray(parsed.actions)?parsed.actions:null);
+ if(!list){out.bad=1;return out;}
+ out.words=out.words.replace(m[0],'').trim();
+ list.slice(0,12).forEach(a=>{
+  if(a&&typeof a==='object'&&AI_ACTIONS.includes(a.do))out.actions.push(a);else out.bad++;
+ });
+ return out;
+}
+function aiSetSelect(id,v){const e=aiEl(id);if(!e)return false;if(![...e.options].some(o=>o.value===String(v)))return false;e.value=String(v);e.dispatchEvent(new Event('change',{bubbles:true}));return true;}
+function aiRunAction(a){
+ const s=v=>typeof v==='string'?v:'';
+ switch(a.do){
+  case 'set_style':return aiSetSelect('instStyleSelect',s(a.style).toLowerCase()==='open'?'':s(a.style).toLowerCase())?'Style set to '+aiEl('instStyleSelect').selectedOptions[0].textContent+'.':'Style "'+s(a.style)+'" is not one of mine — left as it was.';
+  case 'set_mood':return aiSetSelect('instMood',s(a.mood).toLowerCase())?'Mood set to '+s(a.mood).toLowerCase()+'.':'Mood "'+s(a.mood)+'" is not one of mine — left as it was.';
+  case 'set_length':return aiSetSelect('instLength',s(a.length).toLowerCase())?'Length set to '+s(a.length).toLowerCase()+'.':'Length "'+s(a.length)+'" is not short, standard, or long — left as it was.';
+  case 'set_tempo':{const n=Math.round(Number(a.bpm));if(!isFinite(n))return 'Tempo was not a number — left as it was.';const v=Math.max(60,Math.min(160,n));aiEl('bpm').value=v;aiEl('bpmVal').textContent=v;aiEl('bpm').dispatchEvent(new Event('input',{bubbles:true}));return 'Tempo set to '+v+' BPM.';}
+  case 'set_key':{const km={a:'0',b:'2',c:'3',d:'5',e:'7',f:'8',g:'10'};const k=s(a.key).trim().toLowerCase().charAt(0);if(!(k in km))return 'Key "'+s(a.key)+'" is not A–G minor — left as it was.';aiSetSelect('instKey',km[k]);return 'Key set to '+aiEl('instKey').selectedOptions[0].textContent+'.';}
+  case 'set_instruments':{
+   const known=[...document.querySelectorAll('#instInstruments input[data-inst]')].map(cb=>cb.dataset.inst);
+   const pick=v=>(Array.isArray(v)?v:[]).filter(x=>known.includes(x));
+   const on=pick(a.on),off=pick(a.off);
+   if(!on.length&&!off.length)return 'No instruments I know were named — band left as it was.';
+   on.forEach(t=>{if(typeof bryarSetInstrument==='function')bryarSetInstrument(t,true);});
+   off.forEach(t=>{if(typeof bryarSetInstrument==='function')bryarSetInstrument(t,false);});
+   return 'Band changed'+(on.length?' — in: '+on.join(', '):'')+(off.length?' — out: '+off.join(', '):'')+'.';}
+  case 'set_title':{const t=s(a.title).slice(0,200);if(!t)return 'Title was empty — left as it was.';aiEl('songTitle').value=t;const it=aiEl('instTitle');if(it)it.value=t;return 'Title set: '+t;}
+  case 'set_style_prompt':{const t=s(a.text).slice(0,2000);if(!t)return 'Style prompt was empty — left as it was.';aiEl('songStyle').value=t;const ip=aiEl('instStyle');if(ip)ip.value=t;return 'Style prompt written into the Song tab.';}
+  case 'write_lyrics':{const t=s(a.lyrics).slice(0,20000);if(!t.trim())return 'Lyrics were empty — nothing written.';aiEl('songLyrics').value=t;aiEl('songLyrics').dispatchEvent(new Event('input',{bubbles:true}));if(typeof singRefreshLength==='function')try{singRefreshLength();}catch(e){}bryarGo('Song');return 'Lyrics written into the Song tab ('+t.split(/\n/).filter(x=>x.trim()).length+' lines). Read them before you sing — they are the AI’s draft, yours to rule on.';}
+  case 'create_instrumental':{bryarGo(AI_MUSIC_TAB);createInstrumental();startInstrumental();return 'Instrumental created and playing — on-device WebAudio, not Suno.';}
+  case 'play_instrumental':{bryarGo(AI_MUSIC_TAB);startInstrumental();return 'Playing the instrumental.';}
+  case 'sing_song':{if(!aiEl('songLyrics').value.trim())return 'No lyrics in the Song tab yet, so there is nothing to sing.';bryarGo('Song');if(typeof singSongFromStudio==='function'){singSongFromStudio();return 'Singing the song from the Song tab.';}return 'The singing voice is still loading — try again in a moment.';}
+  case 'stop':{stopInstrumental();return 'Stopped.';}
+  case 'navigate':{const t=s(a.tab);const def=(typeof tabDefs!=='undefined'?tabDefs:[]).find(d=>d[0].toLowerCase()===t.toLowerCase()||d[1].toLowerCase()===t.toLowerCase());if(!def)return 'There is no tab called "'+t+'" — stayed put.';bryarGo(def[0]);return def[0]+' is open.';}
+  case 'export_instrumental_wav':{exportInstrumentalWav().catch(e=>{if(typeof instStatus==='function')instStatus('WAV export failed: '+e.message);});return 'Exporting the instrumental WAV — check Downloads.';}
+  case 'export_song_wav':{const b=aiEl('songExportWavBtn');if(!aiEl('songLyrics').value.trim())return 'No lyrics yet, so there is no song to export.';if(b)b.click();return 'Exporting the whole song as WAV — check Downloads.';}
+  case 'add_task':{const t=s(a.text).slice(0,500);if(!t)return 'Task was empty.';bryarTasks.push({text:t,done:false});aiStore('bryar_tasks',JSON.stringify(bryarTasks));drawBryarTasks();return 'Task added: '+t;}
+ }
+ return 'That action is not on my list — skipped.';
+}
+function aiRunReply(text){
+ const r=aiParseActions(text);const done=[];
+ r.actions.forEach(a=>{try{done.push('✓ '+aiRunAction(a));}catch(e){done.push('✗ '+a.do+' hit a snag: '+(e&&e.message||e));}});
+ if(r.bad)done.push('(' +r.bad+' thing(s) in the AI’s action block were not on my allowed list or would not read — skipped, nothing run.)');
+ return {words:r.words,done:done};
+}
+// ---- Asking, from AI Tools and from Bryar's ask bar ----
+async function aiAskOnline(userText){
+ const p=aiProvider();
+ const res=await aiCall(p,aiSystemPrompt(),userText,1800);
+ if(res.error)return {error:res.error};
+ const r=aiRunReply(res.text);
+ return {text:(r.words||'Done.')+(r.done.length?'\n\n'+r.done.join('\n'):'')};
+}
+function aiMuseRequest(text){return 'Muse, work on this for My Music Seraphiym: '+text+'\n\n'+BRYAR_FLOOR;}
+async function aiCopyForMuse(text){
+ const txt=aiMuseRequest(text||(typeof topic==='function'?topic():''));
+ try{await navigator.clipboard.writeText(txt);return 'Copied for Muse. Paste it into your Muse chat — Muse builds and updates the app from there; it has no API key and cannot run inside or remote-control this phone app.\n\n'+txt;}
+ catch(e){return 'Copy this into your Muse chat:\n\n'+txt;}
+}
+function aiProviderStatusText(){
+ const p=aiProvider(),d=AI_PROVIDERS[p];
+ if(p==='muse')return 'AI provider: Muse — copy-to-chat only, honestly. No Muse API key exists for this app.';
+ if(p==='offline')return 'AI provider: built-in helper (offline) — studio commands on this phone, no internet, no open questions.';
+ return 'AI provider: '+d.label+' — runs inside the app with your key, which stays on this phone only. Model: '+(aiModelOf(p)||'(not typed yet)')+'. '+(aiKeyOf(p)?'Key is saved on this phone.':'No key saved yet — paste one below.');
+}
+function aiRefreshProvider(){
+ const p=aiProvider();aiStore('seraphiym_ai_provider',p);
+ const st=aiEl('aiProviderStatus');if(st)st.textContent=aiProviderStatusText();
+ Object.keys(AI_PROVIDERS).forEach(k=>{const box=aiEl('aiBox_'+k);if(box)box.style.display=(k===p)?'':'none';});
+}
+function aiSetProvider(v){const el=aiEl('aiProvider');if(el&&AI_PROVIDERS[v]){el.value=v;aiRefreshProvider();}return aiProviderStatusText();}
+// Bryar's fallback when no plain-word command matched: chosen provider.
+async function aiBryarFallback(cmd){
+ const c=String(cmd||'').toLowerCase();
+ const sw=[['deepseek','deepseek'],['claude','claude'],['gemini','gemini'],['custom','custom'],['offline','offline'],['muse','muse']].find(([w])=>c.includes('use '+w)||c.includes('choose '+w)||c.includes('select '+w)||c.includes('switch to '+w));
+ if(sw){bryarGo('AI Tools');bryarSay(aiSetProvider(sw[1])+(AI_PROVIDERS[sw[1]].needsKey?' Paste your key in AI Tools — it stays on this phone only, never in chat — then tap Test connection.':''));return;}
+ if(c.includes('ai provider')||c.includes('which ai')||c.includes('ai status')||c.includes('who is the ai')||c.includes('are you online')){bryarGo('AI Tools');bryarSay(aiProviderStatusText()+' Say: use Gemini, use DeepSeek, use Claude, use Muse, or use offline.');return;}
+ const p=aiProvider();
+ if(p==='offline'){bryarSay('I am on the built-in offline helper, so I can only run studio commands. Try: create an instrumental, write lyrics, sing my song, open the feed, share this app — or say: what can you do? Pick Gemini, DeepSeek, or Claude in AI Tools with your key and I can answer and build from plain talk.');return;}
+ if(p==='muse'){bryarSay(await aiCopyForMuse(cmd));return;}
+ bryarSay('Asking '+AI_PROVIDERS[p].label+'…');
+ const r=await aiAskOnline(cmd);
+ bryarSay(r.error?r.error:r.text);
+}
+(function aiInit(){
+ // Migrate the old single Gemini key/model boxes, once.
+ const oldKey=aiLoad('seraphiym_ai_key'),oldModel=aiLoad('seraphiym_ai_model');
+ if(oldKey&&!aiLoad('seraphiym_ai_key_gemini'))aiStore('seraphiym_ai_key_gemini',oldKey);
+ if(oldModel&&!aiLoad('seraphiym_ai_model_gemini'))aiStore('seraphiym_ai_model_gemini',oldModel);
+ // A model name Google does not sell only ever errors; put the real default back.
+ if(aiLoad('seraphiym_ai_model_gemini')==='gemini-3.8-flash')aiStore('seraphiym_ai_model_gemini','gemini-2.5-flash');
+ Object.keys(AI_PROVIDERS).forEach(p=>{
+  const k=aiEl('aiKey_'+p);if(k){k.value=aiLoad('seraphiym_ai_key_'+p);k.addEventListener('change',()=>{aiStore('seraphiym_ai_key_'+p,k.value.trim());aiRefreshProvider();});}
+  const m=aiEl('aiModel_'+p);if(m){m.value=aiLoad('seraphiym_ai_model_'+p)||AI_PROVIDERS[p].model||'';m.addEventListener('change',()=>{aiStore('seraphiym_ai_model_'+p,m.value.trim());aiRefreshProvider();});}
+  const show=aiEl('aiShow_'+p);if(show&&k)show.onclick=()=>{k.type=(k.type==='password')?'text':'password';show.textContent=(k.type==='password')?'Show key':'Hide key';};
+  const del=aiEl('aiDelete_'+p);if(del)del.onclick=()=>{if(k)k.value='';aiStore('seraphiym_ai_key_'+p,'');if(p==='gemini')aiStore('seraphiym_ai_key','');const o=aiEl('aiTestOut_'+p);if(o)o.textContent=AI_PROVIDERS[p].label+' key deleted from this phone.';aiRefreshProvider();};
+  const get=aiEl('aiGetKey_'+p);if(get&&AI_PROVIDERS[p].keyUrl)get.onclick=()=>{if(typeof window.openExternal==='function')window.openExternal(AI_PROVIDERS[p].keyUrl);else window.open(AI_PROVIDERS[p].keyUrl,'_blank');};
+  const test=aiEl('aiTest_'+p);
+  if(test)test.onclick=async()=>{
+   const o=aiEl('aiTestOut_'+p);if(o)o.textContent='Testing '+AI_PROVIDERS[p].label+' with your key — one tiny real call…';
+   const r=await aiCall(p,'You are Bryar. Answer in five words or fewer.','Say: Bryar is online.',40);
+   if(o)o.textContent=r.error?('✗ '+r.error):('✓ '+AI_PROVIDERS[p].label+' answered with your key: “'+r.text.slice(0,120)+'” Bryar is online through '+AI_PROVIDERS[p].label+'.');
+   aiRefreshProvider();
+  };
+ });
+ const base=aiEl('aiBase_custom');if(base){base.value=aiLoad('seraphiym_ai_base_custom');base.addEventListener('change',()=>aiStore('seraphiym_ai_base_custom',base.value.trim()));}
+ const saved=aiLoad('seraphiym_ai_provider');
+ if(aiEl('aiProvider'))aiEl('aiProvider').value=AI_PROVIDERS[saved]?saved:(aiLoad('seraphiym_ai_key_gemini')?'gemini':'offline');
+ if(aiEl('aiProvider'))aiEl('aiProvider').onchange=aiRefreshProvider;
+ const ask=aiEl('aiAskBtn');
+ if(ask)ask.onclick=async()=>{
+  const t=(aiEl('aiTopic')&&aiEl('aiTopic').value.trim())||'';
+  const out=aiEl('aiOut');
+  if(!t){out.textContent='Type what you want first — a question, or a command like: write a solemn song about the road home, set it in D minor at 84, and sing it.';return;}
+  const p=aiProvider();
+  if(p==='muse'){out.textContent=await aiCopyForMuse(t);return;}
+  if(p==='offline'){out.textContent='The built-in offline helper cannot answer open questions. Use the script / song-lines / edit-plan buttons, tell Bryar a studio command, or pick Gemini, DeepSeek, or Claude above with your key.';return;}
+  out.textContent='Asking '+AI_PROVIDERS[p].label+'…';
+  const r=await aiAskOnline(t);
+  out.textContent=r.error?r.error:r.text;
+ };
+ const copy=aiEl('aiCopyMuseBtn');
+ if(copy)copy.onclick=async()=>{aiSetProvider('muse');aiEl('aiOut').textContent=await aiCopyForMuse((aiEl('aiTopic')&&aiEl('aiTopic').value.trim())||'');};
+ aiRefreshProvider();
+})();
+
+</script>
 </body>
 </html>

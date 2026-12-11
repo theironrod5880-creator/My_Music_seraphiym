@@ -605,6 +605,11 @@ const server = http.createServer(async (req, res) => {
       if (!rateLimit('act:' + h, 30, 60 * 1000)) return send(res, 429, { error: 'too many requests' });
       const id = decodeURIComponent(postIdMatch[1]);
       const existing = await findPostById(id);
+      // A delete that already landed is a success, not an error: the phone
+      // writes deletes down and retries them until the server confirms, so
+      // DELETE must be safe to repeat. PATCH still 404s. Login is still
+      // required above, and an existing post is still owner-only below.
+      if (!existing && req.method === 'DELETE') return send(res, 200, { ok: true, deleted: id, alreadyGone: true });
       if (!existing) return send(res, 404, { error: 'post not found' });
       if (existing.author !== h) return send(res, 403, { error: 'not your post' });
       if (req.method === 'DELETE') {
