@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Music Seraphiym — Studio + Public Feed</title>
+<title>My Music Seraphiym Admin</title>
 <style>
 :root{--bg:#10131c;--panel:#1b2133;--panel2:#232c45;--gold:#e6b94f;--cream:#f5efe0;--muted:#aab3c5;--line:#39415e;--on:#e6b94f;--off:#2b3350;--now:#7dd3fc}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--cream)}
@@ -148,9 +148,9 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
   <p style="color:#a99bd8;font-size:13px">Google, Facebook, TikTok, and GitHub sign-in turn on after their provider apps are set up on the server.</p>
  </div>
 </div>
-<div id="ttApp" aria-label="Seraphiym public feed">
-  <div class="tt-top"><b>LIVE</b><button data-tt-mode="following">Following</button><button data-tt-mode="foryou" class="active">For You</button><button data-tt-mode="friends">Friends</button><button class="tt-studio-door" data-studio-tab="Instrumental">Make music</button><button class="tt-search" id="ttSearchBtn">⌕</button><button id="ttMenuBtn">☰</button></div>
-  <div class="tt-menu" id="ttMenu"><b>Assets</b><button data-studio-tab="Vaults">Balance / Vaults</button><b>Personal tools</b><button data-tt-screen="inbox">Activity center</button><button data-studio-tab="Vaults">Offline videos</button><button data-studio-tab="Browser">Your QR code / Browser</button><b>Creation & business tools</b><button id="openFullStudioBtn">Seraphiym Studio 7.0</button><button data-studio-tab="AI Tools">Settings and privacy</button><button id="ttClose">Open full studio</button></div>
+<div id="ttApp" aria-label="Seraphiym feed">
+  <div class="tt-top"><b>LIVE</b><button data-tt-mode="following">Following</button><button data-tt-mode="foryou" class="active">For You</button><button data-tt-mode="friends">Friends</button><button class="tt-studio-door" data-studio-tab="Instrumental">Make music</button><button class="tt-search" id="ttSearchBtn">⌕ Search</button><button id="ttMenuBtn">☰ Menu</button></div>
+  <div class="tt-menu" id="ttMenu"><b>Assets</b><button data-studio-tab="Vaults">Vaults</button><b>Personal tools</b><button data-tt-screen="inbox">Activity center</button><button data-studio-tab="Vaults">Vaults — filed work</button><button data-studio-tab="Browser">Browser</button><b>Creation & business tools</b><button id="openFullStudioBtn">Seraphiym Studio Admin</button><button data-studio-tab="AI Tools">AI Tools &amp; providers</button><button id="ttClose">Bryar &amp; the stations</button></div>
   <section class="tt-screen active" id="tt-home"><div class="tt-stories" id="ttStories"></div><div class="tt-feed" id="ttFeed"></div></section>
   <section class="tt-screen" id="tt-friends"><div class="tt-stories" id="ttFriendStories"></div><div class="tt-feed" id="ttFriendFeed"></div></section>
   <section class="tt-screen" id="tt-create"><div class="tt-camera"><button id="ttAddSound">♪ Add sound</button><div class="tt-row"><button data-tt-create="15s">15s</button><button data-tt-create="60s">60s</button><button data-tt-create="10m">10m</button><button data-tt-create="PHOTO">PHOTO</button><button data-tt-create="TEXT">TEXT</button></div><button class="tt-shutter" id="ttShutter" aria-label="Create"></button><b>CAMERA · TRENDS · LIVE</b></div><div class="tt-panel"><h3>Add to Story</h3><div class="tt-row"><button data-studio-tab="Song">Text / Song</button><button data-studio-tab="Video">Drafts / Video</button><button id="ttPickPicture">Media</button><button data-studio-tab="AI Tools">AI Tools</button></div><input class="tt-input" id="ttPostTitle" placeholder="Post title"><textarea class="tt-input" id="ttPostText" placeholder="Write your testimony, song note, or study note"></textarea><input class="tt-input" id="ttPostFile" type="file" accept="image/*,video/*,audio/*"><div id="ttPostPreview"></div><button id="ttPublish">Publish to Seraphiym feed</button><p id="ttStatus"></p></div></section>
@@ -161,7 +161,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 <button id="ttOpen" style="background:#f43f5e;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:900">Open Feed</button>
 
 <header>
-<h1>My Music Seraphiym</h1>
+<h1>My Music Seraphiym<span class="uni-badge">ADMIN</span></h1>
 <p class="sub">Bryar hosts this studio — instrumentals, video, voiceovers, tasks, and AI help in one home.</p>
 </header>
 <div id="previewWrap"></div>
@@ -361,21 +361,21 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 <p class="small">Free tier: a key from Google AI Studio costs nothing to start, with daily free limits. Past those limits Google bills you, not this app.</p>
 <p class="small"><b>Your key stays on this phone only</b> — saved in this app on this device, never in the app code, never sent anywhere except to Gemini itself. Never paste a key in chat.</p>
 <label>Gemini key (on this phone only) <input id="aiKey_gemini" type="password" autocomplete="off" placeholder="Paste your Gemini key here — never in chat"></label>
-<label>Model (you can change this) <input id="aiModel_gemini" type="text" value="gemini-2.5-flash" placeholder="gemini-2.5-flash"></label>
+<label>Model (you can change this) <input id="aiModel_gemini" type="text" value="gemini-3.8-flash" placeholder="gemini-3.8-flash"></label>
 <div class="row"><button id="aiTest_gemini">Test connection</button><button class="secondary" id="aiShow_gemini">Show key</button><button class="secondary" id="aiDelete_gemini">Delete key</button><button class="secondary" id="aiGetKey_gemini">Get a free Gemini key (Google AI Studio)</button></div>
 <p class="small" id="aiTestOut_gemini">Not tested yet. Test connection makes one tiny real call with your key.</p></div>
 <div class="panel" id="aiBox_deepseek" style="margin-top:10px"><h3>DeepSeek</h3>
 <p class="small">Pay-as-you-go and cheap — ordinary questions cost pennies. You load a small balance on their site first; no real free tier.</p>
 <p class="small"><b>Your key stays on this phone only</b> — saved in this app on this device, never in the app code, never sent anywhere except to DeepSeek itself. Never paste a key in chat.</p>
 <label>DeepSeek key (on this phone only) <input id="aiKey_deepseek" type="password" autocomplete="off" placeholder="Paste your DeepSeek key here — never in chat"></label>
-<label>Model (you can change this) <input id="aiModel_deepseek" type="text" value="deepseek-chat" placeholder="deepseek-chat"></label>
+<label>Model (you can change this) <input id="aiModel_deepseek" type="text" value="deepseek-flash" placeholder="deepseek-flash"></label>
 <div class="row"><button id="aiTest_deepseek">Test connection</button><button class="secondary" id="aiShow_deepseek">Show key</button><button class="secondary" id="aiDelete_deepseek">Delete key</button><button class="secondary" id="aiGetKey_deepseek">Get a DeepSeek key (platform.deepseek.com)</button></div>
 <p class="small" id="aiTestOut_deepseek">Not tested yet. Test connection makes one tiny real call with your key.</p></div>
 <div class="panel" id="aiBox_claude" style="margin-top:10px"><h3>Claude</h3>
 <p class="small">Paid API, and it is separate money from a claude.ai subscription — a claude.ai plan does not include API credit. You buy API credit on the Anthropic console.</p>
 <p class="small"><b>Your key stays on this phone only</b> — saved in this app on this device, never in the app code, never sent anywhere except to Claude itself. Never paste a key in chat.</p>
 <label>Claude key (on this phone only) <input id="aiKey_claude" type="password" autocomplete="off" placeholder="Paste your Claude key here — never in chat"></label>
-<label>Model (you can change this) <input id="aiModel_claude" type="text" value="claude-sonnet-4-5" placeholder="claude-sonnet-4-5"></label>
+<label>Model (you can change this) <input id="aiModel_claude" type="text" value="claude-sonnet-5-5" placeholder="claude-sonnet-5-5"></label>
 <div class="row"><button id="aiTest_claude">Test connection</button><button class="secondary" id="aiShow_claude">Show key</button><button class="secondary" id="aiDelete_claude">Delete key</button><button class="secondary" id="aiGetKey_claude">Get a Claude API key (console.anthropic.com)</button></div>
 <p class="small" id="aiTestOut_claude">Not tested yet. Test connection makes one tiny real call with your key.</p></div>
 <div class="panel" id="aiBox_custom" style="margin-top:10px"><h3>Custom (OpenAI-compatible)</h3>
@@ -399,7 +399,10 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 </div>
 <pre class="out" id="aiOut">Your AI Tools results will appear here.</pre>
 
-<h3>Instrumental creation</h3>
+</section>
+
+<section class="panel">
+<h2>Instrumental Studio</h2>
 <p class="small">Suno-style instrumental creation: describe the sound, pick mood, instruments, tempo, key, and sections, then Create. Every instrument plays full chords and voicings like a master musician — piano two hands, strummed guitar chords, banjo rolls, harmony lines, walking bass — over a real chord progression for your key, style, and mood. This creates an arrangement on this phone with WebAudio instruments — it is not Suno AI itself. Copy the Suno sheet to generate the real Suno version.</p>
 <label>Title <input id="instTitle" type="text" placeholder="Instrumental title"></label>
 <label>Style prompt <textarea id="instStyle" rows="4" placeholder="Open and blank — describe this instrumental in your own words, or load a saved style below"></textarea></label>
@@ -1401,16 +1404,16 @@ document.getElementById('aiPlanBtn').onclick=()=>{aiOut.textContent=`EDIT PLAN �
 // Online providers (Gemini/DeepSeek/Claude/custom/Muse/offline) live in the Bryar online module at the end of this file.}return aiProviderStatusText();}
 function aiMuseRequest(){return 'Muse, work inside My Music Seraphiym on this: '+topic()+'. '+BRYAR_FLOOR;}
 async function aiCopyForMuse(){const txt=aiMuseRequest();try{await navigator.clipboard.writeText(txt);aiOut.textContent='Copied for Muse. Paste it into your Muse chat — Muse works there and on its server, not inside this phone app, and no key goes in the app.\n\n'+txt;}catch(e){aiOut.textContent='Copy this into your Muse chat:\n\n'+txt;}}
-document.getElementById('aiProvider').onchange=aiRefreshProvider;
+document.getElementById('aiProvider').onchange=()=>{if(typeof aiRefreshProvider==='function')aiRefreshProvider();}; // provider module loads at the end of the file; a bare reference here halted this whole script
 document.getElementById('aiCopyMuseBtn').onclick=()=>{aiSetProvider('muse');aiCopyForMuse();};
 document.getElementById('aiAskBtn').onclick=async()=>{
  if(aiProvider()==='muse'){await aiCopyForMuse();return;}
  await aiBryarFallback(cmd);
 };
-const savedKey=localStorage.getItem('seraphiym_ai_key');if(savedKey)document.getElementById('aiKey').value=savedKey;
-const savedModel=localStorage.getItem('seraphiym_ai_model');if(savedModel)document.getElementById('aiModel').value=savedModel;
+const savedKey=localStorage.getItem('seraphiym_ai_key');if(savedKey&&document.getElementById('aiKey'))document.getElementById('aiKey').value=savedKey;
+const savedModel=localStorage.getItem('seraphiym_ai_model');if(savedModel&&document.getElementById('aiModel'))document.getElementById('aiModel').value=savedModel;
 const savedProvider=localStorage.getItem('seraphiym_ai_provider');if(savedProvider==='muse'||savedProvider==='gemini')document.getElementById('aiProvider').value=savedProvider;
-aiRefreshProvider();
+if(typeof aiRefreshProvider==='function')aiRefreshProvider();
 
 // ===== Bryar music builder — plain words build real music =====
 // Earl describes music in plain words and Bryar builds it with the instrumental
@@ -1889,7 +1892,7 @@ function bryarAct(cmd){
   if(c.includes('show my profile')){document.body.classList.add('tt-open');ttRender();ttScreen('profile');return 'Your profile is open.';}
   if(c.includes('show my inbox')){document.body.classList.add('tt-open');ttRender();ttScreen('inbox');return 'Your inbox is open.';}
   if(c.includes('show my friends')){document.body.classList.add('tt-open');ttRender();ttScreen('friends');return 'Friends is open.';}
-  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')||c.includes('open seraphiym studio')){window.location.href='studio.html?v=58';return 'Seraphiym Studio is open.';}
+  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')||c.includes('open seraphiym studio')){window.location.href='studio.html?v=69';return 'Seraphiym Studio is open.';}
   if(c.includes('publish my post')||c.includes('publish this post')||c.includes('publish the post')){bryarClick('ttPublish');return 'Published to the feed.';}
   if(c.includes('edit my latest post')||c.includes('edit the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';ttEditPost(p.id);return 'Editing your latest post: '+p.title+'.';}
   if(c.includes('delete my latest post')||c.includes('delete the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';if(typeof confirm==='function'&&!confirm('Delete "'+p.title+'"?'))return 'Left it alone.';ttDeletePost(p.id,true);return 'Deleted your latest post: '+p.title+'.';}
@@ -2193,11 +2196,12 @@ document.getElementById('tplSave').onclick=()=>{
 const previewWrap=document.getElementById('previewWrap');
 previewWrap.appendChild(stage);previewWrap.appendChild(picCanvas);
 document.getElementById('pinPic')?.remove();document.getElementById('pinStage')?.remove();
-const tabDefs=[['Bryar','Bryar — your host'],['AI Tools','AI Tools'],['Song','Song Studio'],['Video','Video Studio'],['Picture','Picture Editor'],['Documents','Document Tools'],['Voice','Voiceover'],['Vaults','Archival Vaults'],['AEGIS','AEGIS'],['Browser','Internet Browser'],['Share','Share'],['Account','Accounts']];
+const tabDefs=[['Bryar','Bryar — your host'],['AI Tools','AI Tools'],['Instrumental','Instrumental Studio'],['Song','Song Studio'],['Video','Video Studio'],['Picture','Picture Editor'],['Documents','Document Tools'],['Voice','Voiceover'],['Vaults','Archival Vaults'],['AEGIS','AEGIS'],['Browser','Internet Browser'],['Share','Share'],['Account','Accounts']];
 const sections=[...document.querySelectorAll('main section.panel')];
 function sectionFor(head){return sections.find(sec=>{const h=sec.querySelector('h2');return h&&h.textContent.trim()===head;});}
 const tabBar=document.getElementById('tabBar');
 function showTab(name){
+ if(!tabDefs.some(d=>d[0]===name)){return false;} // unknown station: stay put, never a blank screen
  sections.forEach(sec=>{
   const h=sec.querySelector('h2');const head=h?h.textContent.trim():'';
   const def=tabDefs.find(d=>d[0]===name);const show=def&&head===def[1];
@@ -2479,7 +2483,7 @@ document.getElementById('ttApp').addEventListener('click',e=>{if(!ttTapShouldTog
 function ttScreen(name){ttShowTabs();document.querySelectorAll('.tt-screen').forEach(x=>x.classList.toggle('active',x.id==='tt-'+name));document.querySelectorAll('[data-tt-screen]').forEach(b=>b.classList.toggle('active',b.dataset.ttScreen===name));document.getElementById('ttMenu').classList.remove('open')}
 document.getElementById('ttOpen').onclick=()=>{ttShowTabs();document.body.classList.add('tt-open');ttRender()};
 document.getElementById('ttClose').onclick=()=>{ttShowTabs();document.body.classList.remove('tt-open')};
-document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=58';};
+document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=69';};
 document.getElementById('ttMenuBtn').onclick=()=>{ttShowTabs();document.getElementById('ttMenu').classList.toggle('open')};
 document.getElementById('ttSearchBtn').onclick=()=>{
  const q=prompt('Search the feed for:');
@@ -3000,7 +3004,7 @@ loadServerPosts();
 
 // ===== Public account sharing =====
 const PUBLIC_HOME='https://theironrod5880-creator.github.io/My_Music_seraphiym/';
-function shareToAccount(name){doShare('My Music Seraphiym','Seraphiym is live — songs, testimony, and Bible study in one public feed. '+name,PUBLIC_HOME)}
+function shareToAccount(name){doShare('My Music Seraphiym','Seraphiym is live — songs, testimony, and Bible study in one feed. '+name,PUBLIC_HOME)}
 document.getElementById('shareFacebookBtn').onclick=()=>{window.openExternal('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(PUBLIC_HOME));shareOut('Facebook share opened in the Facebook app.')};
 document.getElementById('shareTikTokBtn').onclick=()=>shareToAccount('TikTok @man.born.in.the.mud');
 document.getElementById('shareInstagramBtn').onclick=()=>shareToAccount('Instagram');
@@ -3621,13 +3625,13 @@ async function singTestVoice(){
 const BRYAR_FLOOR="Bryar floor: harmony with Scripture and JW.org teaching; Jehovah is God, Jesus is His Son and mediator, no Trinity; Jesus died on a tree, a stake — never call it a cross; do not celebrate birthdays or holidays; true biblical symbols are not withheld, corrupted pagan teaching is named plainly; never invent citations; no closing year is printed, final epoch written 1914 - ??; public credit the man born in the mud.";
 const AI_MUSIC_TAB="AI Tools";
 const AI_PROVIDERS={
- gemini:{label:'Gemini',kind:'openai',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',model:'gemini-2.5-flash',needsKey:true,
+ gemini:{label:'Gemini',kind:'openai',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',model:'gemini-3.8-flash',needsKey:true,
   cost:'Gemini has a free tier — a key from Google AI Studio costs nothing to start, with daily free limits. Heavy use past the free limits is billed by Google, not by this app.',
   keyUrl:'https://aistudio.google.com/apikey',keyWhere:'Google AI Studio (aistudio.google.com/apikey)'},
- deepseek:{label:'DeepSeek',kind:'openai',url:'https://api.deepseek.com/chat/completions',model:'deepseek-chat',needsKey:true,
+ deepseek:{label:'DeepSeek',kind:'openai',url:'https://api.deepseek.com/chat/completions',model:'deepseek-flash',needsKey:true,
   cost:'DeepSeek is pay-as-you-go and cheap — ordinary questions cost pennies. You load a small balance on their site first; there is no free tier to speak of.',
   keyUrl:'https://platform.deepseek.com/api_keys',keyWhere:'platform.deepseek.com'},
- claude:{label:'Claude',kind:'anthropic',url:'https://api.anthropic.com/v1/messages',model:'claude-sonnet-4-5',needsKey:true,
+ claude:{label:'Claude',kind:'anthropic',url:'https://api.anthropic.com/v1/messages',model:'claude-sonnet-5-5',needsKey:true,
   cost:'Claude API is paid, and it is separate money from a claude.ai subscription — a claude.ai plan does not include API credit. You buy API credit on the Anthropic console.',
   keyUrl:'https://console.anthropic.com/settings/keys',keyWhere:'console.anthropic.com'},
  custom:{label:'Custom (OpenAI-compatible)',kind:'openai',url:'',model:'',needsKey:true,
@@ -3661,7 +3665,168 @@ function aiProvider(){const el=aiEl('aiProvider');return (el&&AI_PROVIDERS[el.va
 function aiStore(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
 function aiLoad(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
 function aiKeyOf(p){const el=aiEl('aiKey_'+p);return el?el.value.trim():aiLoad('seraphiym_ai_key_'+p);}
-function aiModelOf(p){const el=aiEl('aiModel_'+p);const v=el?el.value.trim():aiLoad('seraphiym_ai_model_'+p);return v||AI_PROVIDERS[p].model||'';}
+/* Model boxes are dropdowns, not free text (2026-12-11). A free-text box
+   let "Gemini API Key" be saved as a model name, and an earlier build
+   wrongly "corrected" gemini-3.8-flash to gemini-2.5-flash — 3.8 Flash
+   is real and stable in Google's own docs, and 2.5 now 404s on some
+   keys. Lists checked against the providers' own docs 2026-12-11;
+   "Find my models" replaces Gemini's list with what Google says THIS
+   key can use. Invalid saved values heal to the default with a plain
+   notice, and the bad value is never echoed back (it might be a key). */
+const AI_MODELS={
+ gemini:[['gemini-3.8-flash','Gemini 3.8 Flash, stable (default)'],['gemini-flash-latest','Flash latest — Google moves this alias'],['gemini-4-hydrogen','Gemini 4 Hydrogen'],['gemini-3.6-flash','Gemini 3.6 Flash'],['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite, cheapest'],['gemini-3.1-flash-lite','Gemini 3.1 Flash-Lite']],
+ deepseek:[['deepseek-flash','DeepSeek Flash (default)'],['deepseek-v4-pro','DeepSeek V4 Pro, costs more']],
+ claude:[['claude-sonnet-5-5','Claude Sonnet 5.5 (default)'],['claude-haiku-5-5','Claude Haiku 5.5, fastest and cheapest'],['claude-opus-5-5','Claude Opus 5.5, costs more'],['claude-sonnet-5','Claude Sonnet 5'],['claude-sonnet-4-6','Claude Sonnet 4.6']],
+ custom:[]};
+function aiModelShaped(p,v){
+ v=String(v||'').trim();
+ if(!/^[A-Za-z0-9][A-Za-z0-9._:\/-]{1,99}$/.test(v))return false;
+ if(p==='gemini')return /^(gemini|gemma)-/.test(v);
+ if(p==='deepseek')return /^deepseek-/.test(v);
+ if(p==='claude')return /^claude-/.test(v);
+ return true;
+}
+/* Returns [model, why] — why is '' when nothing had to change. */
+function aiCleanModel(p,v){
+ v=String(v||'').trim().replace(/^models\//,'');
+ const def=AI_PROVIDERS[p].model||'';
+ if(!v)return [def,''];
+ if(p==='deepseek'&&(v==='deepseek-chat'||v==='deepseek-reasoner'))return ['deepseek-flash','retired'];
+ if(p==='gemini'&&v==='gemini-2.5-flash'&&!aiLoad('seraphiym_ai_model_gemini_25_moved')){
+  aiStore('seraphiym_ai_model_gemini_25_moved','1');return [def,'migrated'];}
+ if(!aiModelShaped(p,v))return [def,'invalid'];
+ return [v,''];
+}
+function aiModelFixedWords(p,model,why){
+ if(why==='invalid')return model?('That model box did not hold a model name, so Bryar put back '+model+'. Your key was not touched.')
+  :'That model box did not hold a model name, so it was cleared — type the service’s model name.';
+ if(why==='retired')return 'DeepSeek retired that model name in July 2026, so Bryar moved you to '+model+'.';
+ if(why==='migrated')return 'An earlier build of this app wrongly changed your Gemini model to gemini-2.5-flash, which Google now answers 404 on some keys. Bryar put back '+model+' — or tap Find my models and Google will list what your key can really use.';
+ return '';
+}
+function aiModelSay(p,t){const n=aiEl('aiModelNote_'+p);if(n)n.textContent=t||'';}
+function aiModelList(p){
+ if(p==='gemini'){try{const f=JSON.parse(aiLoad('seraphiym_ai_models_gemini')||'[]');
+  const ok=(Array.isArray(f)?f:[]).filter(x=>Array.isArray(x)&&aiModelShaped(p,x[0]));
+  if(ok.length)return ok;}catch(e){}}
+ return AI_MODELS[p]||[];
+}
+function aiFillModelSelect(p){
+ const sel=aiEl('aiModel_'+p);if(!sel||sel.tagName!=='SELECT')return;
+ sel.innerHTML='';
+ aiModelList(p).forEach(([id,label])=>{const o=document.createElement('option');o.value=id;o.textContent=label?(id+' — '+label):id;sel.appendChild(o);});
+ const c=document.createElement('option');c.value='__custom';c.textContent=AI_MODELS[p]&&AI_MODELS[p].length?'Another model — type it myself':'Type the service’s model name';sel.appendChild(c);
+}
+function aiSetModelField(p,v){
+ const sel=aiEl('aiModel_'+p);if(!sel)return;
+ if(sel.tagName!=='SELECT'){sel.value=v||'';return;}
+ const cust=aiEl('aiModelCustom_'+p);
+ if(v&&[...sel.options].some(o=>o.value===v)){sel.value=v;if(cust)cust.style.display='none';}
+ else{sel.value='__custom';if(cust){cust.value=v||'';cust.style.display='';}}
+}
+function aiSetupModelField(p){
+ const old=aiEl('aiModel_'+p);if(!old)return;
+ if(old.tagName!=='SELECT'){
+  const sel=document.createElement('select');sel.id='aiModel_'+p;
+  old.replaceWith(sel);
+  const anchor=sel.closest('label')||sel;
+  const cust=document.createElement('input');cust.id='aiModelCustom_'+p;cust.type='text';
+  cust.placeholder='Exact model name, like '+(AI_PROVIDERS[p].model||'the-service-model');cust.style.display='none';
+  const note=document.createElement('p');note.id='aiModelNote_'+p;note.className='small';
+  anchor.after(note);anchor.after(cust);
+  if(p==='gemini'){
+   const b=document.createElement('button');b.type='button';b.className='secondary';b.id='aiFindModels_gemini';
+   b.textContent='Find my models (ask Google what my key can use)';
+   note.after(b);b.onclick=()=>aiFindGeminiModels();
+  }
+  aiFillModelSelect(p);
+  sel.addEventListener('change',()=>{
+   const c=aiEl('aiModelCustom_'+p);
+   if(sel.value==='__custom'){if(c){c.style.display='';c.focus();}return;}
+   if(c)c.style.display='none';
+   aiStore('seraphiym_ai_model_'+p,sel.value);aiModelSay(p,'');
+   if(typeof aiRefreshProvider==='function')aiRefreshProvider();});
+  cust.addEventListener('change',()=>{aiModelOf(p);if(typeof aiRefreshProvider==='function')aiRefreshProvider();});
+ }
+ const raw=aiLoad('seraphiym_ai_model_'+p)||(p==='gemini'?aiLoad('seraphiym_ai_model'):'')||AI_PROVIDERS[p].model||'';
+ const [model,why]=aiCleanModel(p,raw);
+ if(why){aiStore('seraphiym_ai_model_'+p,model);aiModelSay(p,aiModelFixedWords(p,model,why));}
+ aiSetModelField(p,model);
+}
+function aiModelOf(p){
+ const el=aiEl('aiModel_'+p);let raw='';
+ if(el&&el.tagName==='SELECT'){
+  if(el.value==='__custom'){const c=aiEl('aiModelCustom_'+p);raw=c?c.value.trim():'';if(!raw)return '';}
+  else raw=el.value;
+ }else if(el)raw=el.value.trim();
+ if(!raw)raw=aiLoad('seraphiym_ai_model_'+p)||(p==='gemini'?aiLoad('seraphiym_ai_model'):'');
+ const [model,why]=aiCleanModel(p,raw);
+ if(why){aiStore('seraphiym_ai_model_'+p,model);aiSetModelField(p,model);aiModelSay(p,aiModelFixedWords(p,model,why));}
+ return model;
+}
+/* The provider's OWN words. Google sometimes wraps its error in an
+   array — the old parser missed that and showed no reason at all. */
+function aiErrorDetail(bodyText){
+ const t=String(bodyText||'').trim();if(!t)return '';
+ let d='';
+ try{let j=JSON.parse(t);
+  if(Array.isArray(j))j=j.find(x=>x&&(x.error||x.message))||j[0]||{};
+  d=(j.error&&(j.error.message||j.error.status||j.error.type))||j.message||j.detail||'';
+  if(d&&typeof d!=='string')d=JSON.stringify(d);
+ }catch(e){d=t;}
+ return String(d).replace(/AIza[0-9A-Za-z_-]{10,}/g,'[key hidden]').replace(/sk-[0-9A-Za-z_-]{10,}/g,'[key hidden]')
+  .replace(/([?&]key=)[^&\s"']+/g,'$1[key hidden]').slice(0,400);
+}
+function aiGet(url,headers){
+ if(window.AndroidAi&&AndroidAi.getJson&&window.__seraphiymBridgeToken){
+  return new Promise(resolve=>{
+   const id='ai'+(++aiNativeSeq)+Date.now();
+   const timer=setTimeout(()=>{delete aiNativeWaiters[id];resolve({status:0,body:JSON.stringify({message:'timed out after 60 seconds'})});},60000);
+   aiNativeWaiters[id]=r=>{clearTimeout(timer);try{resolve(JSON.parse(r));}catch(e){resolve({status:0,body:''});}};
+   try{AndroidAi.getJson(window.__seraphiymBridgeToken,id,url,JSON.stringify(headers));}
+   catch(e){clearTimeout(timer);delete aiNativeWaiters[id];resolve({status:0,body:JSON.stringify({message:String(e&&e.message||e)})});}
+  });
+ }
+ return fetch(url,{method:'GET',headers:headers})
+  .then(async r=>({status:r.status,body:await r.text()}))
+  .catch(e=>({status:0,body:JSON.stringify({message:'network or browser block: '+(e&&e.message||e)})}));
+}
+/* Reality over any list we ship: ask Google what THIS key can use.
+   The key goes in a header, only to Google's own address, never in a URL. */
+async function aiFindGeminiModels(){
+ const key=aiKeyOf('gemini');
+ if(!key){aiModelSay('gemini','Paste your Gemini key first — Google will only list models for a key. It stays on this phone and goes only to Google.');return;}
+ aiModelSay('gemini','Asking Google what your key can use…');
+ let all=[],token='';
+ for(let page=0;page<5;page++){
+  const url='https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000'+(token?'&pageToken='+encodeURIComponent(token):'');
+  const res=await aiGet(url,{'x-goog-api-key':key});
+  if(res.status<200||res.status>=300){
+   aiModelSay('gemini','Google did not list your models ('+(res.status||'no connection')+').'+(aiErrorDetail(res.body)?' Google said: '+aiErrorDetail(res.body):''));
+   return;}
+  let j;try{j=JSON.parse(res.body);}catch(e){aiModelSay('gemini','Google answered, but not in a form the app can read.');return;}
+  all=all.concat(j.models||[]);token=j.nextPageToken||'';if(!token)break;
+ }
+ const seen={},list=[];
+ all.forEach(m=>{
+  const id=String((m&&m.name)||'').replace(/^models\//,'');
+  const ways=(m&&m.supportedGenerationMethods)||[];
+  if(!id||seen[id]||!ways.includes('generateContent'))return;
+  if(/(tts|image|live|embedding|transcribe|nano-banana|omni|genie|veo|imagen|aqa|audio)/i.test(id))return;
+  seen[id]=1;list.push([id,String(m.displayName||'')]);
+ });
+ if(!list.length){aiModelSay('gemini','Google answered, but listed no chat models for this key. Nothing was changed.');return;}
+ aiStore('seraphiym_ai_models_gemini',JSON.stringify(list));
+ aiFillModelSelect('gemini');
+ const have=id=>list.some(x=>x[0]===id);
+ const before=aiLoad('seraphiym_ai_model_gemini');
+ const pick=(before&&have(before)&&before!=='gemini-2.5-flash')?before
+  :['gemini-3.8-flash','gemini-flash-latest','gemini-3.6-flash','gemini-4-hydrogen'].find(have)
+  ||(list.find(x=>/flash/.test(x[0]))||list[0])[0];
+ aiStore('seraphiym_ai_model_gemini',pick);aiSetModelField('gemini',pick);
+ aiModelSay('gemini','Google says your key can use '+list.length+' chat models — the dropdown is that real list now, kept on this phone. Bryar picked '+pick+'. Tap Test connection to prove it.');
+ if(typeof aiRefreshProvider==='function')aiRefreshProvider();
+}
 function aiUrlOf(p){
  if(p!=='custom')return AI_PROVIDERS[p].url;
  const el=aiEl('aiBase_custom');let u=(el?el.value.trim():aiLoad('seraphiym_ai_base_custom')).replace(/\/+$/,'');
@@ -3685,12 +3850,12 @@ function aiExtractText(p,j){
 }
 function aiPlainError(p,status,bodyText){
  const name=AI_PROVIDERS[p].label;let detail='';
- try{const j=JSON.parse(bodyText||'{}');detail=(j.error&&(j.error.message||j.error.type))||j.message||'';}catch(e){}
+ detail=aiErrorDetail(bodyText);
  if(status===401||status===403)return name+' refused the key ('+status+'). The key is wrong, revoked, or not an API key for '+name+'. Check it at '+AI_PROVIDERS[p].keyWhere+', then paste it again.'+(detail?' They said: '+detail:'');
- if(status===402)return name+' says the account has no balance (402). Add credit on their site, then try again.';
+ if(status===402)return name+' says the account has no balance (402). Add credit on their site, then try again.'+(detail?' They said: '+detail:'');
  if(status===429)return name+' says slow down (429) — the free limit or rate limit is hit for now. Wait a bit, or check your quota on their site.'+(detail?' They said: '+detail:'');
  if(status===400||status===404)return name+' did not accept the request ('+status+') — most often the model name is wrong. Check the model box; the app default is '+(AI_PROVIDERS[p].model||'(none — type your service’s model)')+'.'+(detail?' They said: '+detail:'');
- if(status>=500)return name+' had a server problem ('+status+'). That is on their side — try again in a few minutes.';
+ if(status>=500)return name+' had a server problem ('+status+'). That is on their side — try again in a few minutes.'+(detail?' They said: '+detail:'');
  if(!status)return 'Could not reach '+name+'. Check the phone’s internet, then try again.'+(detail?' ('+detail+')':'');
  return name+' answered '+status+'.'+(detail?' They said: '+detail:'');
 }
@@ -3821,11 +3986,9 @@ async function aiBryarFallback(cmd){
  const oldKey=aiLoad('seraphiym_ai_key'),oldModel=aiLoad('seraphiym_ai_model');
  if(oldKey&&!aiLoad('seraphiym_ai_key_gemini'))aiStore('seraphiym_ai_key_gemini',oldKey);
  if(oldModel&&!aiLoad('seraphiym_ai_model_gemini'))aiStore('seraphiym_ai_model_gemini',oldModel);
- // A model name Google does not sell only ever errors; put the real default back.
- if(aiLoad('seraphiym_ai_model_gemini')==='gemini-3.8-flash')aiStore('seraphiym_ai_model_gemini','gemini-2.5-flash');
  Object.keys(AI_PROVIDERS).forEach(p=>{
   const k=aiEl('aiKey_'+p);if(k){k.value=aiLoad('seraphiym_ai_key_'+p);k.addEventListener('change',()=>{aiStore('seraphiym_ai_key_'+p,k.value.trim());aiRefreshProvider();});}
-  const m=aiEl('aiModel_'+p);if(m){m.value=aiLoad('seraphiym_ai_model_'+p)||AI_PROVIDERS[p].model||'';m.addEventListener('change',()=>{aiStore('seraphiym_ai_model_'+p,m.value.trim());aiRefreshProvider();});}
+  aiSetupModelField(p);
   const show=aiEl('aiShow_'+p);if(show&&k)show.onclick=()=>{k.type=(k.type==='password')?'text':'password';show.textContent=(k.type==='password')?'Show key':'Hide key';};
   const del=aiEl('aiDelete_'+p);if(del)del.onclick=()=>{if(k)k.value='';aiStore('seraphiym_ai_key_'+p,'');if(p==='gemini')aiStore('seraphiym_ai_key','');const o=aiEl('aiTestOut_'+p);if(o)o.textContent=AI_PROVIDERS[p].label+' key deleted from this phone.';aiRefreshProvider();};
   const get=aiEl('aiGetKey_'+p);if(get&&AI_PROVIDERS[p].keyUrl)get.onclick=()=>{if(typeof window.openExternal==='function')window.openExternal(AI_PROVIDERS[p].keyUrl);else window.open(AI_PROVIDERS[p].keyUrl,'_blank');};
@@ -3857,6 +4020,707 @@ async function aiBryarFallback(cmd){
  if(copy)copy.onclick=async()=>{aiSetProvider('muse');aiEl('aiOut').textContent=await aiCopyForMuse((aiEl('aiTopic')&&aiEl('aiTopic').value.trim())||'');};
  aiRefreshProvider();
 })();
+
+</script>
+<style>
+/* ===== UNIFIED-SHELL v1 — one tab language (UNIFIED-DESIGN.md) ===== */
+:root{--uni-bg:#0d0b1d;--uni-panel:#171430;--uni-panel2:#201b42;--uni-line:#352f5c;
+--uni-cream:#f5efe0;--uni-muted:#b9b1d6;--uni-gold:#e6b94f;--uni-bryar:#b79cff;
+--uni-info:#7dd7ff;--uni-good:#8df0b2;--uni-bar:calc(74px + env(safe-area-inset-bottom))}
+#uniBar{position:fixed;left:0;right:0;bottom:0;z-index:900;display:grid;grid-template-columns:repeat(5,1fr);
+background:rgba(13,11,29,.99);border-top:1px solid var(--uni-line);
+padding:6px 2px calc(6px + env(safe-area-inset-bottom));box-sizing:border-box}
+#uniBar button{background:transparent;border:0;color:var(--uni-muted);display:flex;flex-direction:column;
+align-items:center;gap:2px;min-height:56px;padding:4px 2px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer}
+#uniBar button .uni-ic{font-size:22px;line-height:1}
+#uniBar button.on{color:var(--uni-gold);background:var(--uni-panel2)}
+#uniBar button[data-uni="create"] .uni-ic{background:var(--uni-gold);color:#171106;border-radius:999px;
+width:34px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:900}
+#uniBar button[data-uni="bryar"] .uni-ic{color:var(--uni-bryar);border:2px solid var(--uni-bryar);
+border-radius:999px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900}
+#uniBar.uni-vanish{display:none}
+#uniScreen{position:fixed;left:0;right:0;top:0;bottom:var(--uni-bar);z-index:850;display:none;
+overflow-y:auto;background:var(--uni-bg);color:var(--uni-cream);padding:calc(14px + env(safe-area-inset-top)) 14px 24px;box-sizing:border-box}
+#uniScreen.open{display:block}
+#uniScreen h2{margin:4px 0 2px;font-size:24px;color:var(--uni-cream)}
+#uniScreen h3{color:var(--uni-cream)}
+#uniScreen .uni-sub{color:var(--uni-muted);font-size:14px;margin:0 0 14px}
+#uniScreen .uni-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 18px}
+#uniScreen .uni-tile{background:var(--uni-panel);border:1px solid var(--uni-line);color:var(--uni-cream);
+border-radius:16px;padding:16px 12px;text-align:left;min-height:92px;cursor:pointer}
+#uniScreen .uni-tile .uni-ic{font-size:26px;color:var(--uni-gold);display:block}
+#uniScreen .uni-tile b{font-size:17px;display:block;margin:4px 0 2px}
+#uniScreen .uni-tile span{font-size:13px;color:var(--uni-muted);line-height:1.35;display:block}
+#uniScreen .uni-list{display:grid;gap:8px;margin:10px 0 18px}
+#uniScreen .uni-door{background:var(--uni-panel);border:1px solid var(--uni-line);color:var(--uni-cream);
+border-radius:12px;padding:13px 14px;text-align:left;font-size:16px;font-weight:700;min-height:52px;cursor:pointer}
+#uniScreen .uni-door span{display:block;font-size:13px;font-weight:400;color:var(--uni-muted);margin-top:2px}
+#uniScreen .uni-note{color:var(--uni-muted);font-size:13px;line-height:1.5;border:1px solid var(--uni-line);
+border-radius:12px;padding:12px;background:var(--uni-panel)}
+#uniScreen .uni-keybox{background:var(--uni-panel);border:1px solid var(--uni-line);border-radius:14px;padding:14px;margin:12px 0}
+.uni-badge{display:inline-block;background:var(--uni-gold);color:#171106;font-size:11px;font-weight:900;
+letter-spacing:1px;border-radius:999px;padding:2px 9px;vertical-align:middle;margin-left:8px}
+.uni-creation{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:12px;border:1px solid var(--uni-line);
+border-radius:14px;background:var(--uni-panel)}
+.uni-creation .uni-creation-h{flex:1 1 100%;font-size:13px;color:var(--uni-muted)}
+.uni-creation button{min-height:48px;font-size:15px}
+.uni-creation button.uni-post{background:var(--uni-gold);color:#171106;border:0;border-radius:10px;
+padding:11px 16px;font-weight:900;cursor:pointer}
+body{padding-bottom:0}
+main{padding-bottom:calc(20px + var(--uni-bar))!important}
+#ttApp{padding-bottom:var(--uni-bar);box-sizing:border-box}
+#ttBottom,#tabBar{display:none!important}
+
+</style>
+<script>
+window.UNI={"app": "main", "admin": true, "name": "My Music Seraphiym Admin", "version": "6.9", "v": 69};
+/* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
+   One key for every app. Canonical localStorage keys (never rename):
+   seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
+   seraphiym_ai_base_custom. Bundle: "SKB1."+b64(JSON{v:1,salt,iv,ct}),
+   PBKDF2-SHA256 310k -> AES-GCM 256. Keys never logged, never shown in full. */
+var SK_PROVIDERS={
+ gemini:{label:'Gemini',model:'gemini-3.8-flash',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'},
+ deepseek:{label:'DeepSeek',model:'deepseek-flash',url:'https://api.deepseek.com/chat/completions'},
+ claude:{label:'Claude',model:'claude-sonnet-5-5',url:'https://api.anthropic.com/v1/messages'},
+ custom:{label:'Custom',model:'',url:''}};
+function skLoad(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+function skStore(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
+/* Model names heal here too (2026-12-11): a box that did not hold a
+   model name, a retired DeepSeek name, or the gemini-2.5-flash an
+   earlier build wrongly wrote over gemini-3.8-flash. The bad value is
+   never echoed — it might be a key. */
+var skModelFixed={};
+function skModelShaped(p,v){
+ v=String(v||'').trim();
+ if(!/^[A-Za-z0-9][A-Za-z0-9._:\/-]{1,99}$/.test(v))return false;
+ if(p==='gemini')return /^(gemini|gemma)-/.test(v);
+ if(p==='deepseek')return /^deepseek-/.test(v);
+ if(p==='claude')return /^claude-/.test(v);
+ return true;
+}
+function skCleanModel(p,v){
+ v=String(v||'').trim().replace(/^models\//,'');
+ var def=SK_PROVIDERS[p].model||'';
+ if(!v)return [def,''];
+ if(p==='deepseek'&&(v==='deepseek-chat'||v==='deepseek-reasoner'))return ['deepseek-flash','retired'];
+ if(p==='gemini'&&v==='gemini-2.5-flash'&&!skLoad('seraphiym_ai_model_gemini_25_moved')){
+  skStore('seraphiym_ai_model_gemini_25_moved','1');return [def,'migrated'];}
+ if(!skModelShaped(p,v))return [def,'invalid'];
+ return [v,''];
+}
+function skModelOf(p){
+ var r=skCleanModel(p,skLoad('seraphiym_ai_model_'+p)||(p==='gemini'?skLoad('seraphiym_ai_model'):''));
+ if(r[1]){skStore('seraphiym_ai_model_'+p,r[0]);
+  skModelFixed[p]=r[1]==='invalid'?(r[0]?'the saved model box did not hold a model name, so Bryar put back '+r[0]+'; your key was not touched':'the saved model box did not hold a model name, so it was cleared')
+   :r[1]==='retired'?'DeepSeek retired that model name, so Bryar moved you to '+r[0]
+   :'an earlier build wrongly wrote gemini-2.5-flash, which Google now answers 404 on some keys, so Bryar put back '+r[0];}
+ return r[0];
+}
+function skErrorDetail(bodyText){
+ var t=String(bodyText||'').trim();if(!t)return '';
+ var d='';
+ try{var j=JSON.parse(t);
+  if(Array.isArray(j))j=j.find(function(x){return x&&(x.error||x.message);})||j[0]||{};
+  d=(j.error&&(j.error.message||j.error.status||j.error.type))||j.message||j.detail||'';
+  if(d&&typeof d!=='string')d=JSON.stringify(d);
+ }catch(e){d=t;}
+ return String(d).replace(/AIza[0-9A-Za-z_-]{10,}/g,'[key hidden]').replace(/sk-[0-9A-Za-z_-]{10,}/g,'[key hidden]')
+  .replace(/([?&]key=)[^&\s"']+/g,'$1[key hidden]').slice(0,400);
+}
+function skB64(bytes){var s='';bytes.forEach(function(b){s+=String.fromCharCode(b);});return btoa(s);}
+function skUnb64(t){var s=atob(t),o=new Uint8Array(s.length);for(var i=0;i<s.length;i++)o[i]=s.charCodeAt(i);return o;}
+function skStatus(){
+ return Object.keys(SK_PROVIDERS).map(function(p){
+  var key=skLoad('seraphiym_ai_key_'+p);
+  return {id:p,label:SK_PROVIDERS[p].label,set:!!key,
+   tail:key?key.slice(-4):'',model:skModelOf(p),fixed:skModelFixed[p]||'',
+   chosen:skLoad('seraphiym_ai_provider')===p};
+ });
+}
+function skPlain(){
+ var providers={};
+ Object.keys(SK_PROVIDERS).forEach(function(p){
+  var key=skLoad('seraphiym_ai_key_'+p); if(!key)return;
+  providers[p]={key:key,model:skModelOf(p)};
+  if(p==='custom')providers[p].url=skLoad('seraphiym_ai_base_custom');
+ });
+ var handle='';
+ try{ if(typeof currentAccount==='function'){var a=currentAccount(); if(a&&a.handle)handle=a.handle;} }catch(e){}
+ return {handle:handle,providers:providers,provider:skLoad('seraphiym_ai_provider')||'',made:new Date().toISOString()};
+}
+async function skDerive(pass,salt){
+ var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function skMakeBundle(pass){
+ if(!window.crypto||!crypto.subtle)throw new Error('Encryption is not available in this view, so no bundle was made.');
+ var plain=skPlain();
+ if(!Object.keys(plain.providers).length)throw new Error('No provider keys are set in this app yet — there is nothing to put in a bundle.');
+ var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ var k=await skDerive(pass,salt);
+ var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify(plain)));
+ return {bundle:'SKB1.'+btoa(JSON.stringify({v:1,salt:skB64(salt),iv:skB64(iv),ct:skB64(new Uint8Array(ct))})),
+  count:Object.keys(plain.providers).length};
+}
+async function skOpenBundle(text,pass){
+ var t=String(text||'').replace(/\s+/g,'');
+ var at=t.indexOf('SKB1.');
+ if(at<0)throw new Error('That is not a Seraphiym Key bundle — a bundle starts with SKB1. Copy the whole bundle and try again.');
+ var obj;
+ try{obj=JSON.parse(atob(t.slice(at+5)));}catch(e){throw new Error('That bundle is damaged or cut short — copy it again, whole.');}
+ if(!obj||obj.v!==1||!obj.salt||!obj.iv||!obj.ct)throw new Error('That bundle is not a version 1 Seraphiym Key bundle.');
+ if(!window.crypto||!crypto.subtle)throw new Error('Encryption is not available in this view, so the bundle cannot be opened here.');
+ var k=await skDerive(pass,skUnb64(obj.salt)),pt;
+ try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:skUnb64(obj.iv)},k,skUnb64(obj.ct));}
+ catch(e){throw new Error('That passphrase did not open the bundle. Nothing was imported and nothing was changed.');}
+ var plain=JSON.parse(new TextDecoder().decode(pt));
+ if(!plain||typeof plain!=='object'||!plain.providers)throw new Error('The bundle opened but held no keys. Nothing was changed.');
+ return plain;
+}
+function skApply(plain){
+ var came=[];
+ Object.keys(SK_PROVIDERS).forEach(function(p){
+  var e=plain.providers[p]; if(!e||!e.key)return;
+  skStore('seraphiym_ai_key_'+p,String(e.key));
+  if(e.model)skStore('seraphiym_ai_model_'+p,skCleanModel(p,String(e.model))[0]);
+  if(p==='custom'&&e.url)skStore('seraphiym_ai_base_custom',String(e.url).replace(/\/+$/,''));
+  came.push(SK_PROVIDERS[p].label);
+ });
+ if(plain.provider&&plain.providers[plain.provider])skStore('seraphiym_ai_provider',plain.provider);
+ if(typeof window.skAfterKeysChange==='function'){try{window.skAfterKeysChange();}catch(e){}}
+ return came;
+}
+function skDeleteAll(){
+ Object.keys(SK_PROVIDERS).forEach(function(p){skStore('seraphiym_ai_key_'+p,'');});
+ skStore('seraphiym_ai_key','');
+ if(typeof window.skAfterKeysChange==='function'){try{window.skAfterKeysChange();}catch(e){}}
+}
+var skWaiters={},skSeq=0;
+if(typeof window!=='undefined'&&!window.__aiNativeDone){
+ window.__aiNativeDone=function(id,r){var w=skWaiters[id];if(w){delete skWaiters[id];w(r);}};
+}
+function skSend(url,headers,body){
+ if(window.AndroidAi&&window.__seraphiymBridgeToken&&typeof aiCall!=='function'){
+  return new Promise(function(resolve){
+   var id='sk'+(++skSeq)+Date.now();
+   var timer=setTimeout(function(){delete skWaiters[id];resolve({status:0,body:'{"message":"timed out"}'});},60000);
+   skWaiters[id]=function(r){clearTimeout(timer);try{resolve(JSON.parse(r));}catch(e){resolve({status:0,body:''});}};
+   try{AndroidAi.postJson(window.__seraphiymBridgeToken,id,url,JSON.stringify(headers),JSON.stringify(body));}
+   catch(e){clearTimeout(timer);delete skWaiters[id];resolve({status:0,body:JSON.stringify({message:String(e&&e.message||e)})});}
+  });
+ }
+ return fetch(url,{method:'POST',headers:headers,body:JSON.stringify(body)})
+  .then(async function(r){return {status:r.status,body:await r.text()};})
+  .catch(function(e){return {status:0,body:JSON.stringify({message:'network or browser block: '+(e&&e.message||e)})};});
+}
+async function skTestOne(p){
+ var key=skLoad('seraphiym_ai_key_'+p),label=SK_PROVIDERS[p].label;
+ if(!key)return label+': no key — skipped.';
+ if(typeof aiCall==='function'){ /* the app's own proven path (native bridge included) */
+  var r=await aiCall(p,'Answer with the single word: ready','Say ready.',16);
+  return r&&r.text?label+' answered. The key works.':label+': '+((r&&r.error)||'no answer.');
+ }
+ var model=skModelOf(p),url=SK_PROVIDERS[p].url;
+ if(p==='custom'){var b=skLoad('seraphiym_ai_base_custom').replace(/\/+$/,'');
+  if(!b)return label+': no service address set yet.';
+  url=/\/chat\/completions$/.test(b)?b:b+'/chat/completions';}
+ if(!/^https:\/\//i.test(url))return label+': that address is not https, so the key was not sent.';
+ if(!model)return label+': no model name set yet.';
+ var headers={'Content-Type':'application/json'},body;
+ if(p==='Muse'){headers['x-api-key']=key;headers['anthropic-version']='2023-06-01';
+  headers['anthropic-dangerous-direct-browser-access']='true';
+  body={model:model,max_tokens:16,messages:[{role:'user',content:'Say ready.'}]};}
+ else{headers['Authorization']='Bearer '+key;
+  body={model:model,max_tokens:16,messages:[{role:'user',content:'Say ready.'}]};}
+ var res=await skSend(url,headers,body);
+ if(res.status>=200&&res.status<300)return label+' answered. The key works.';
+ var msg=skErrorDetail(res.body);
+ return label+' did not accept it ('+(res.status||'no connection')+')'+(msg?': '+String(msg).slice(0,400):'.');
+}
+async function skTestAll(say){
+ var out=[];
+ for(var p of Object.keys(SK_PROVIDERS)){out.push(await skTestOne(p));if(say)say(out.join('\n'));}
+ return out;
+}
+function skMount(el){
+ if(!el)return;
+ el.innerHTML=
+ '<h3>Seraphiym Key — one key for every app</h3>'+
+ '<p class="small">Enter your provider keys once. Inside this app every room shares them live — music, Studio, and Family Studio read the same keys, nothing to transfer. Plain truth about separate apps: Android sandboxes every app, so no app can read another app\'s storage — anyone promising live sharing between separate apps is pretending. For a separate app or another phone, the bundle below is the one transfer: copy it here, paste it there, one passphrase, every key at once. Keys stay on this phone, are never shown in full, never logged, and go nowhere except each provider\'s own address.</p>'+
+ '<div id="skRows"></div>'+
+ '<h4>Copy my key bundle</h4>'+
+ '<label>Passphrase for the bundle (6+ characters, never stored) <input id="skPass1" type="password" autocomplete="new-password"></label>'+
+ '<label>Same passphrase again <input id="skPass2" type="password" autocomplete="new-password"></label>'+
+ '<div class="row"><button id="skCopy">Copy my key bundle</button></div>'+
+ '<label>Your bundle (also copied — you can copy it from here by hand) <textarea id="skBundleOut" rows="3" readonly></textarea></label>'+
+ '<h4>Paste key bundle</h4>'+
+ '<label>Bundle from the other app <textarea id="skBundleIn" rows="3" placeholder="SKB1.…"></textarea></label>'+
+ '<label>Its passphrase <input id="skPassIn" type="password" autocomplete="current-password"></label>'+
+ '<div class="row"><button id="skImport">Bring my keys in</button>'+
+ '<button class="secondary" id="skTest">Test all</button>'+
+ '<button class="secondary" id="skDelete">Delete all keys</button></div>'+
+ '<pre class="out" id="skStatus" style="white-space:pre-wrap"></pre>';
+ var $sk=function(id){return el.querySelector('#'+id);};
+ function say(t){$sk('skStatus').textContent=t;}
+ function rows(){
+  $sk('skRows').innerHTML=skStatus().map(function(r){
+   return '<p class="small"><b>'+r.label+'</b> — '+(r.set?'key set — ends ••••'+r.tail:'no key yet')+
+    (r.model?' · model '+r.model:'')+(r.chosen?' · chosen provider':'')+(r.fixed?'<br>'+r.fixed+'.':'')+'</p>';
+  }).join('');
+ }
+ rows();
+ $sk('skCopy').onclick=async function(){
+  var a=$sk('skPass1').value,b=$sk('skPass2').value;
+  if(a.length<6)return say('Choose a passphrase of at least 6 characters.');
+  if(a!==b)return say('The two passphrases do not match. No bundle was made.');
+  try{
+   var r=await skMakeBundle(a);
+   $sk('skBundleOut').value=r.bundle;
+   var copied=false;
+   try{await navigator.clipboard.writeText(r.bundle);copied=true;}catch(e){}
+   $sk('skPass1').value='';$sk('skPass2').value='';
+   say((copied?'Bundle copied. ':'Bundle made below — copy it by hand. ')+r.count+' key(s) inside, locked with your passphrase. Paste it into the other app\'s Seraphiym Key screen. Anyone with this bundle AND your passphrase has your keys — treat it so.');
+  }catch(e){say(e.message);}
+ };
+ $sk('skImport').onclick=async function(){
+  try{
+   var plain=await skOpenBundle($sk('skBundleIn').value,$sk('skPassIn').value);
+   var came=skApply(plain);
+   $sk('skBundleIn').value='';$sk('skPassIn').value='';rows();
+   say(came.length?('Keys brought in: '+came.join(', ')+'.'+(plain.made?' Bundle made '+String(plain.made).slice(0,10)+'.':'')+' They are live in every room of this app now. Tap Test all to prove them.'):'The bundle held no keys this app knows. Nothing was changed.');
+  }catch(e){say(e.message);}
+ };
+ $sk('skTest').onclick=async function(){say('Testing each key with one tiny real call…');await skTestAll(say);rows();};
+ var armed=false;
+ $sk('skDelete').onclick=function(){
+  if(!armed){armed=true;$sk('skDelete').textContent='Tap again — delete all keys for good';
+   say('This removes every provider key from THIS app only. Other apps keep theirs. Tap the button again to do it.');return;}
+  armed=false;$sk('skDelete').textContent='Delete all keys';skDeleteAll();rows();
+  say('All provider keys are gone from this app. Model names and your provider choice stayed — they are harmless without keys.');
+ };
+}
+/* ===== SERAPHYIM-KEY v1 END ===== */
+
+/* ===== UNIFIED-SHELL v1 START — Feed · Create · Bryar · Library · Profile =====
+   One tab language in My Music and Seraphiym Studio (UNIFIED-DESIGN.md).
+   Stations keep their own engines and storage keys; this shell only routes,
+   carries the song sheet between pages, and carries finished creations into
+   the real feed post. window.UNI = {app:'main'|'studio', admin, name, version, v} */
+(function(){
+var U=window.UNI||{app:'main',admin:false,name:'My Music Seraphiym',version:'',v:''};
+function el(id){return document.getElementById(id);}
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+var bar=document.createElement('nav');bar.id='uniBar';bar.setAttribute('aria-label','Seraphiym');
+bar.innerHTML=[['feed','⌂','Feed'],['create','＋','Create'],['bryar','B','Bryar'],
+ ['library','☰','Library'],['profile','◉','Profile']].map(function(t){
+  return '<button data-uni="'+t[0]+'"><span class="uni-ic">'+t[1]+'</span>'+t[2]+'</button>';}).join('');
+document.body.appendChild(bar);
+var scr=document.createElement('div');scr.id='uniScreen';document.body.appendChild(scr);
+function setOn(k){bar.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.uni===k);});}
+function closeHub(){scr.classList.remove('open');scr.innerHTML='';}
+window.uniCloseHub=closeHub;window.uniSetOn=setOn;
+
+/* ---- song sheet handoff between pages (same phone storage, no keys touched) ---- */
+function saveSheet(){
+ try{
+  var t=el('songTitle'),l=el('songLyrics'),s=el('songStyle');
+  if(!l||!l.value.trim())return;
+  localStorage.setItem('seraphiym_unify_sheet_v1',JSON.stringify(
+   {title:t?t.value:'',lyrics:l.value,style:s?s.value:'',at:Date.now()}));
+ }catch(e){}
+}
+function loadSheet(){
+ try{
+  var h=JSON.parse(localStorage.getItem('seraphiym_unify_sheet_v1')||'null');if(!h)return;
+  var l=el('songLyrics');if(!l||l.value.trim())return; /* never overwrite words already here */
+  l.value=h.lyrics||'';
+  if(el('songTitle')&&!el('songTitle').value)el('songTitle').value=h.title||'';
+  if(el('songStyle')&&!el('songStyle').value)el('songStyle').value=h.style||'';
+ }catch(e){}
+}
+window.uniSaveSheet=saveSheet;
+
+/* ---- pending creation blob, page to page (Studio visual -> the real feed) ---- */
+function uniDb(){return new Promise(function(res,rej){
+ var r=indexedDB.open('seraphiym_unify_v1',1);
+ r.onupgradeneeded=function(){r.result.createObjectStore('pending');};
+ r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+window.uniStash=async function(rec){
+ var db=await uniDb();
+ return new Promise(function(res,rej){
+  var tx=db.transaction('pending','readwrite');
+  tx.objectStore('pending').put(rec,'creation');
+  tx.oncomplete=function(){res(true);};tx.onerror=function(){rej(tx.error);};});};
+window.uniUnstash=async function(){
+ var db=await uniDb();
+ return new Promise(function(res){
+  var tx=db.transaction('pending','readwrite'),st=tx.objectStore('pending'),g=st.get('creation');
+  g.onsuccess=function(){var v=g.result||null;if(v)st.delete('creation');res(v);};
+  g.onerror=function(){res(null);};});};
+
+/* ---- hub screens ---- */
+function hub(tab,title,sub,blocks,note){
+ setOn(tab);scr.innerHTML='';scr.classList.add('open');scr.scrollTop=0;
+ var h=document.createElement('div');
+ h.innerHTML='<h2>'+esc(title)+(U.admin?'<span class="uni-badge">ADMIN</span>':'')+'</h2>'+
+  '<p class="uni-sub">'+esc(sub)+'</p>';
+ scr.appendChild(h);
+ blocks.forEach(function(b){
+  if(!b.items.length)return;
+  if(b.h){var x=document.createElement('h3');x.textContent=b.h;scr.appendChild(x);}
+  var wrap=document.createElement('div');wrap.className=b.tiles?'uni-grid':'uni-list';
+  b.items.forEach(function(it){
+   if(!it)return;
+   var btn=document.createElement('button');
+   btn.className=b.tiles?'uni-tile':'uni-door';
+   btn.innerHTML=(b.tiles?'<span class="uni-ic">'+esc(it[0])+'</span><b>'+esc(it[1])+'</b><span>'+esc(it[2]||'')+'</span>'
+     :esc(it[0]+'  '+it[1])+(it[2]?'<span>'+esc(it[2])+'</span>':''));
+   btn.onclick=it[3];wrap.appendChild(btn);
+  });
+  scr.appendChild(wrap);
+ });
+ if(note){var n=document.createElement('p');n.className='uni-note';n.textContent=note;scr.appendChild(n);}
+}
+function keyScreen(back){
+ setOn('profile');scr.innerHTML='';scr.classList.add('open');scr.scrollTop=0;
+ var top=document.createElement('div');
+ top.innerHTML='<h2>Seraphiym Key'+(U.admin?'<span class="uni-badge">ADMIN</span>':'')+'</h2>'+
+  '<p class="uni-sub">One key for every app.</p>';
+ scr.appendChild(top);
+ var box=document.createElement('div');box.className='uni-keybox';scr.appendChild(box);
+ skMount(box);
+ var b=document.createElement('button');b.className='uni-door';b.textContent='‹ Back to Profile';
+ b.onclick=back;var w=document.createElement('div');w.className='uni-list';w.appendChild(b);scr.appendChild(w);
+}
+window.uniHub=hub;window.uniKeyScreen=keyScreen;window.uniLoadSheet=loadSheet;
+
+var NOT_YET='Plain truth about this build: the five tabs, Create, Post on finished creations, and the Seraphiym Key are unified and working. Not merged yet, and not pretended: Studio\'s beat grid and the main band are still two engines; Studio\'s local feed room is still on-phone only (the Feed tab is the real feed); the mini player lives in Studio; My Songs lists in the two pages still read their own stores — your song sheet itself now travels with you. Nothing you saved was moved or deleted.';
+
+if(U.app==='main'){
+ /* ============ MY MUSIC ============ */
+ function feed(screen){closeHub();setOn(screen==='profile'||screen==='inbox'?'profile':'feed');
+  document.body.classList.add('tt-open');if(typeof ttRender==='function')ttRender();
+  if(typeof ttScreen==='function')ttScreen(screen||'home');}
+ function go(tab,on){closeHub();setOn(on||'create');document.body.classList.remove('tt-open');
+  if(typeof showTab==='function')showTab(tab);window.scrollTo(0,0);}
+ function studio(hash){saveSheet();location.href='studio.html?v='+U.v+(hash?'#'+hash:'');}
+ window.uniFeed=feed;window.uniGo=go;window.uniStudio=studio;
+ var studioName=U.admin?'Seraphiym Studio Admin':'Seraphiym Studio';
+ function createHub(){
+  hub('create','Create','Every making station, one tap from here. A finished creation posts straight to the feed — no Downloads round trip.',[
+   {tiles:true,items:[
+    ['♪','Song','Lyrics, band, and Bryar sings it',function(){go('Song');}],
+    ['♩','Beat','The full-chord band — instrumental',function(){go('Instrumental');}],
+    ['▣','Video','Clips, photos, music under, export',function(){go('Video');}],
+    ['▧','Picture','Light, color, crop, draw, words',function(){go('Picture');}],
+    ['✦','Visual','Drawn on this phone, in Studio',function(){studio('visuals');}],
+    ['🎙','Voice','Record your voice',function(){go('Voice');}],
+    ['＋','Post','Words, photo, video, or audio to the feed',function(){feed('create');setOn('create');}]
+   ]},
+   {h:'More stations',items:[
+    ['✂','Stems, Dissect & remix','Split a song file, in Studio',function(){studio('song');}],
+    ['✚','Multi','Combine music, video, and words, in Studio',function(){studio('multi');}],
+    ['▤','Book','Ebooks — write, read, export, in Studio',function(){studio('ebooks');}],
+    U.admin?['▤','Documents','Document words and templates',function(){go('Documents');}]:null,
+    ['B','AI Tools & providers','Gemini, DeepSeek, Claude, custom — your keys',function(){go('AI Tools','bryar');}],
+    ['◎','Browser','The internet, in the app',function(){go('Browser','library');}],
+    ['♩',studioName,'The full studio — same five tabs',function(){studio('create');}],
+    U.admin?['🌳','Family Studio','The children\'s studio — parent gate, sealed vaults, sync off',function(){saveSheet();location.href='family.html?v='+U.v;}]:null
+   ].filter(Boolean)}
+  ],NOT_YET);
+ }
+ function libraryHub(){
+  hub('library','Library','Everything you keep, in words.',[
+   {items:[
+    ['♪','My Songs','Your songs, in the Song station',function(){go('Song','library');}],
+    ['◉','My posts, drafts & saved','On your feed profile',function(){feed('profile');}],
+    ['☰','Studio Library & sources','Personal library, offline storage, backup',function(){studio('library');}],
+    ['▤','Books','Ebooks, in Studio',function(){studio('ebooks');}],
+    ['🔗','Shortcuts','Your saved links, in Studio',function(){studio('shortcuts');}],
+    ['⌕','Explore','Genres and discovery, in Studio',function(){studio('explore');}],
+    ['⌂','Home Browser','Studio\'s start page',function(){studio('home');}],
+    U.admin?['▤','Documents','Document tools',function(){go('Documents','library');}]:null,
+    U.admin?['▦','Vaults','Your six archival vaults — Admin only',function(){go('Vaults','library');}]:null,
+    U.admin?['⬡','AEGIS','Phone SEC-HUD — Admin only',function(){go('AEGIS','library');}]:null,
+    ['◎','Browser','The internet, in the app',function(){go('Browser','library');}]
+   ].filter(Boolean)}
+  ],NOT_YET);
+ }
+ function profileHub(){
+  hub('profile','Profile',U.name+' '+U.version+' — your posts, your account, your key.',[
+   {items:[
+    ['◉','My profile','Posts, drafts, saved, liked',function(){feed('profile');}],
+    ['✉','Inbox','Activity and new followers',function(){feed('inbox');}],
+    ['♟','Friends','People you follow',function(){feed('friends');setOn('feed');}],
+    ['🔑','Seraphiym Key — one key for every app','Provider keys, bundle, test, delete',function(){keyScreen(profileHub);}],
+    ['B','AI Tools & providers','Choose who runs Bryar, paste keys',function(){go('AI Tools','profile');}],
+    U.admin?['◉','Account','Sign in, server address',function(){go('Account','profile');}]:null,
+    ['↗','Share the app','The real Android share sheet',function(){go('Share','profile');}],
+    ['♩',studioName,'The full studio — same five tabs',function(){studio('profile-hub');}],
+    U.admin?['🌳','Family Studio','Parent gate, sealed vaults, sync off',function(){saveSheet();location.href='family.html?v='+U.v;}]:null,
+    ['⚙','Studio settings','Wallpaper, ringtone, backup, in Studio',function(){studio('settings');}]
+   ].filter(Boolean)}
+  ],null);
+ }
+ bar.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var k=b.dataset.uni;
+  if(k==='feed')feed('home');
+  else if(k==='create')createHub();
+  else if(k==='bryar')go('Bryar','bryar');
+  else if(k==='library')libraryHub();
+  else if(k==='profile')profileHub();
+ });
+ /* tap-the-feed-to-vanish keeps working: the one bar vanishes with it */
+ var tt=el('ttApp');
+ if(tt&&window.MutationObserver){
+  new MutationObserver(function(){
+   bar.classList.toggle('uni-vanish',tt.classList.contains('tt-tabs-hidden')&&document.body.classList.contains('tt-open'));
+  }).observe(tt,{attributes:true,attributeFilter:['class']});
+ }
+ setOn('feed');loadSheet();
+
+ /* ---- Post / Share / Save on every finished creation ---- */
+ var origSave=(typeof saveBlob==='function')?saveBlob:null, capture=null;
+ if(origSave){
+  saveBlob=function(blob,name,statusFn){
+   if(capture){var c=capture;capture=null;c({blob:blob,name:name});return;}
+   return origSave(blob,name,statusFn);
+  };
+ }
+ function captureFrom(fn){
+  return new Promise(async function(res){
+   var done=false;
+   capture=function(r){if(!done){done=true;res(r);}};
+   try{await fn();}catch(e){capture=null;if(!done){done=true;res({error:e});}return;}
+   setTimeout(function(){if(!done){done=true;capture=null;res(null);}},6000);
+  });
+ }
+ function firstLines(t,n){
+  return String(t||'').split('\n').map(function(x){return x.trim();})
+   .filter(function(x){return x&&!/^\[.*\]$/.test(x);}).slice(0,n||4).join('\n');
+ }
+ var cache={};
+ async function make(station,say){
+  var sig='',run=null,kind='audio',title='',text='';
+  if(station==='song'){
+   var lyrics=(el('songLyrics')&&el('songLyrics').value.trim())||(el('singLyrics')&&el('singLyrics').value.trim())||'';
+   if(!lyrics){say('Paste your lyrics first — then Post renders the whole sung song and carries it to the feed.');return null;}
+   title=(el('songTitle')&&el('songTitle').value.trim())||(el('instTitle')&&el('instTitle').value.trim())||'Untitled song';
+   text=firstLines(lyrics)||title;
+   sig=title+'|'+lyrics+'|'+(el('singVoice')?el('singVoice').value:'')+'|'+(el('bpm')?el('bpm').value:'')+'|'+(typeof singTake!=='undefined'?singTake:'')+'|'+(typeof bryarLastBuild!=='undefined'&&bryarLastBuild?JSON.stringify(bryarLastBuild.pattern||'')+String(bryarLastBuild.mood):'');
+   run=async function(){
+    if(typeof ensureAudio==='function'){ensureAudio();if(window.ctx||typeof ctx!=='undefined')try{ctx.resume();}catch(e){}}
+    if(el('singLyrics'))el('singLyrics').value=lyrics;
+    if(el('instTitle'))el('instTitle').value=title;
+    say('Rendering the whole song — band and voice — on this phone…');
+    await singExportWav();
+   };
+  }else if(station==='beat'){
+   title=(el('instTitle')&&el('instTitle').value.trim())||'Instrumental';
+   text=(el('instStyle')&&el('instStyle').value.trim())||'An instrumental made in '+U.name+'.';
+   sig=title+'|'+text+'|'+(el('bpm')?el('bpm').value:'')+'|'+(typeof bryarLastBuild!=='undefined'&&bryarLastBuild?JSON.stringify(bryarLastBuild.pattern||'')+String(bryarLastBuild.mood)+String(bryarLastBuild.style):'none');
+   run=async function(){say('Rendering the instrumental WAV on this phone…');await exportInstrumentalWav();};
+  }else if(station==='picture'){
+   kind='image';title='Picture';text='A picture made in '+U.name+'.';
+   if(typeof picImg==='undefined'||!picImg){say('Load a picture first — then Post carries the finished picture to the feed.');return null;}
+   return await new Promise(function(res){
+    if(typeof renderPic==='function')renderPic();
+    el('picCanvas').toBlob(function(b){res(b?{blob:b,name:'seraphiym-picture.png',kind:kind,title:title,text:text}:null);},'image/png');
+   });
+  }else if(station==='video'){
+   kind='video';title=(el('titleText')&&el('titleText').value.trim())||'Video';
+   text='A video made in '+U.name+'.';
+   if(typeof clips==='undefined'||!clips.length){say('Add at least one clip or photo first — then Post exports the video and carries it to the feed.');return null;}
+   sig='video|'+title+'|'+clips.length+'|'+Date.now(); /* video always renders fresh */
+   run=async function(){say('Exporting the video in real time — keep this screen open. It posts when the export finishes.');await runVideo(true);};
+  }else if(station==='voice'){
+   title='Voice recording';text='A voice recording from '+U.name+'.';
+   if(typeof voiceURL==='undefined'||!voiceURL){say('Record your voice first — then Post carries the recording to the feed.');return null;}
+   try{var b=await (await fetch(voiceURL)).blob();
+    return {blob:b,name:'seraphiym-voice.webm',kind:'audio',title:title,text:text};}
+   catch(e){say('The recording could not be read back: '+e.message);return null;}
+  }
+  if(cache[station]&&cache[station].sig===sig)return cache[station].rec;
+  var r=await captureFrom(run);
+  if(!r||r.error||!r.blob){say('Nothing was rendered'+(r&&r.error?': '+r.error.message:' — check the station status above, then try again.'));return null;}
+  var rec={blob:r.blob,name:r.name,kind:kind,title:title,text:text};
+  cache[station]={sig:sig,rec:rec};
+  return rec;
+ }
+ function openPost(rec,say){
+  if(!rec)return;
+  var url=URL.createObjectURL(rec.blob);
+  ttPendingMedia={kind:rec.kind,file:rec.blob,url:url,name:rec.name||''};
+  if(typeof ttEditingId!=='undefined')ttEditingId=null;
+  var f=el('ttPostFile');if(f)f.value='';
+  el('ttPostTitle').value=rec.title||'';
+  el('ttPostText').value=rec.text||'';
+  var pv=el('ttPostPreview');
+  if(pv)pv.innerHTML=rec.kind==='video'?'<video src="'+url+'" controls playsinline preload="metadata" style="width:100%;border-radius:12px"></video>'
+   :rec.kind==='audio'?'<audio src="'+url+'" controls preload="metadata" style="width:100%"></audio>'
+   :'<img src="'+url+'" style="width:100%;border-radius:12px">';
+  var pub=el('ttPublish');if(pub)pub.textContent='Publish to Seraphiym feed';
+  var mb=rec.blob.size/1048576;
+  var st=el('ttStatus');
+  if(st)st.textContent='Your '+rec.kind+' is attached ('+mb.toFixed(1)+' MB), title and words filled in. One tap on Publish puts it on the feed.'+
+   (mb>20?' Plain truth: over the server\'s 20 MB media cap, so it saves with the post on this phone and the server copy may carry the words without the file — Share or Save sends the whole file out.':'');
+  feed('create');setOn('create');
+ }
+ window.uniOpenPost=openPost;
+ async function shareRec(rec,say){
+  if(!rec)return;
+  try{
+   var file=new File([rec.blob],rec.name||'seraphiym',{type:rec.blob.type});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){
+    await navigator.share({files:[file],title:rec.title,text:rec.text});say('Share sheet opened with the real file.');return;
+   }
+  }catch(e){if(e&&e.name==='AbortError'){say('Share cancelled.');return;}}
+  if(origSave)origSave(rec.blob,rec.name,say);
+  say('This view cannot hand a file to the Android share sheet, so the real file was saved to Downloads — share it from there. Not pretended.');
+ }
+ function creationRow(anchorId,station,label,play){
+  var a=el(anchorId);if(!a||el('uniRow-'+station+'-'+anchorId))return;
+  var say=function(t){a.textContent=t;};
+  var d=document.createElement('div');d.className='uni-creation';d.id='uniRow-'+station+'-'+anchorId;
+  d.innerHTML='<span class="uni-creation-h">'+esc(label)+' — finished work is never a dead end:</span>';
+  function btn(txt,cls,fn){var b=document.createElement('button');b.textContent=txt;
+   b.className=cls||'secondary';b.onclick=fn;d.appendChild(b);return b;}
+  if(play)btn(play[0],'secondary',play[1]);
+  btn('＋ Post to Feed','uni-post',async function(){openPost(await make(station,say),say);});
+  btn('↗ Share','secondary',async function(){shareRec(await make(station,say),say);});
+  btn('⬇ Save','secondary',async function(){var r=await make(station,say);
+   if(r&&origSave)origSave(r.blob,r.name,say);});
+  a.after(d);
+ }
+ creationRow('songStatus','song','Your sung song',['▶ Sing',function(){var b=el('renderSongBtn');if(b)b.click();}]);
+ creationRow('singStatus','song','Your sung song',null);
+ creationRow('instStatus','beat','Your instrumental',['▶ Play',function(){if(typeof startInstrumental==='function')startInstrumental();}]);
+ creationRow('picStatus','picture','Your picture',null);
+ creationRow('videoStatus','video','Your video',['▶ Play',function(){if(typeof runVideo==='function')runVideo(false);}]);
+ creationRow('voiceStatus','voice','Your voice recording',['▶ Play',function(){var b=el('playVoiceBtn');if(b)b.click();}]);
+
+ /* ---- arrivals from Studio / Family ---- */
+ var hash=(location.hash||'').replace('#','');
+ if(hash==='post-pending'){
+  window.uniUnstash().then(function(rec){
+   if(rec&&rec.blob)openPost(rec,function(){});
+   else{feed('create');var st=el('ttStatus');if(st)st.textContent='No creation was waiting — make one in Create, then tap Post to Feed.';}
+  });
+ }else if(hash==='post'){feed('create');setOn('create');}
+ else if(hash==='create')createHub();
+ else if(hash==='library')libraryHub();
+ else if(hash==='profile-hub')profileHub();
+ else if(hash==='key')keyScreen(profileHub);
+ else if(hash==='bryar')go('Bryar','bryar');
+ else if(hash&&typeof tabDefs!=='undefined'&&tabDefs.some(function(d){return d[0]===hash;}))go(hash);
+ if(hash)history.replaceState(null,'',location.pathname+location.search);
+ window.uniCreateHub=createHub;window.uniLibraryHub=libraryHub;window.uniProfileHub=profileHub;
+
+}else{
+ /* ============ SERAPHYIM STUDIO (inner) ============ */
+ function main(hash){saveSheet();location.href='index.html?v='+U.v+(hash?'#'+hash:'');}
+ function go(tab,on){closeHub();setOn(on||'create');if(typeof openTab==='function')openTab(tab);}
+ window.uniGo=go;window.uniMain=main;
+ function createHub(){
+  hub('create','Create','The same stations, the same five tabs. Singing and the real feed live in My Music — your sheet travels with you.',[
+   {tiles:true,items:[
+    ['♪','Song','Song sheet, stems, Dissect, remix',function(){go('song');}],
+    ['♩','Beat','Tap the beat — the step grid',function(){go('studio');}],
+    ['▣','Video','Camera and clips',function(){go('video');}],
+    ['▧','Picture','Camera, light, words',function(){go('picture');}],
+    ['✦','Visual','Drawn on this phone — not an AI photo',function(){go('visuals');}],
+    ['🎙','Voice','Record in My Music',function(){main('Voice');}],
+    ['＋','Post','To the real feed in My Music',function(){main('post');}]
+   ]},
+   {h:'More stations',items:[
+    ['▶','Sing my song','Bryar sings it in My Music — sheet carried over',function(){main('Song');}],
+    ['♩','Full-chord band','The main instrumental engine',function(){main('Instrumental');}],
+    ['✚','Multi','Combine music, video, and words',function(){go('multi');}],
+    ['▤','Book','Ebooks — write, read, export',function(){go('ebooks');}],
+    ['⌂','Home Browser','Search and the start page',function(){go('home','library');}],
+    U.admin?['🌳','Family Studio','Parent gate, sealed vaults, sync off',function(){saveSheet();location.href='family.html?v='+U.v;}]:null,
+    ['⌂','Back to '+U.musicName,'The feed, the band, Bryar singing',function(){main('');}]
+   ].filter(Boolean)}
+  ],NOT_YET);
+ }
+ function libraryHub(){
+  hub('library','Library','Everything you keep, in words.',[
+   {items:[
+    ['☰','Library & sources','Personal library, offline storage, backup',function(){go('library','library');}],
+    ['♪','My Songs','In the Song station, with playlists',function(){go('song','library');}],
+    ['▤','Books','Ebooks',function(){go('ebooks','library');}],
+    ['🔗','Shortcuts','Your saved links',function(){go('shortcuts','library');}],
+    ['⌕','Explore','Genres and discovery',function(){go('explore','library');}],
+    ['⌂','Home Browser','The start page',function(){go('home','library');}],
+    U.admin?['▦','Vaults','Numbered blocks — Admin only',function(){go('vaults','library');}]:null,
+    ['♡','On-phone feed room','Local only — the Feed tab is the real feed',function(){go('public','library');}]
+   ].filter(Boolean)}
+  ],NOT_YET);
+ }
+ function profileHub(){
+  hub('profile','Profile',U.name+' '+U.version+' — your profile, settings, and key.',[
+   {items:[
+    ['◉','My profile','Picture, albums, creators',function(){go('profile','profile');}],
+    ['🔑','Seraphiym Key — one key for every app','The same keys My Music uses, live',function(){keyScreen(profileHub);}],
+    ['⚙','Settings','Wallpaper, ringtone, layout, backup',function(){go('settings','profile');}],
+    U.admin?['◆','Plans & account','Plainly: billing is not switched on',function(){go('plans','profile');}]:null,
+    U.admin?['🌳','Family Studio','Parent gate, sealed vaults, sync off',function(){saveSheet();location.href='family.html?v='+U.v;}]:null,
+    ['⌂','Back to '+U.musicName,'The feed, the band, Bryar singing',function(){main('');}]
+   ].filter(Boolean)}
+  ],null);
+ }
+ bar.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var k=b.dataset.uni;
+  if(k==='feed')main('');            /* the real server feed, never a local copy */
+  else if(k==='create')createHub();
+  else if(k==='bryar')go('bryar','bryar');
+  else if(k==='library')libraryHub();
+  else if(k==='profile')profileHub();
+ });
+ setOn('create');loadSheet();
+ /* finished creations post to the REAL feed: blob stashed on-phone, carried over */
+ function canvasRow(anchorId,canvasId,label,titleFn,textFn,name){
+  var a=el(anchorId);if(!a)return;
+  var d=document.createElement('div');d.className='uni-creation';
+  d.innerHTML='<span class="uni-creation-h">'+esc(label)+' — finished work is never a dead end:</span>';
+  var b=document.createElement('button');b.className='uni-post';b.textContent='＋ Post to Feed';
+  b.onclick=function(){
+   var c=el(canvasId);if(!c)return;
+   c.toBlob(async function(blob){
+    if(!blob){a.textContent='Nothing to post yet — create it first.';return;}
+    try{
+     await window.uniStash({blob:blob,kind:'image',name:name,title:titleFn(),text:textFn()});
+     main('post-pending');
+    }catch(e){a.textContent='The creation could not be carried over: '+e.message;}
+   },'image/png');
+  };
+  d.appendChild(b);
+  var s=document.createElement('span');s.className='uni-creation-h';
+  s.textContent='Save and Share stay on the station\'s own buttons above.';
+  d.appendChild(s);a.after(d);
+ }
+ canvasRow('visualStatus','visualCanvas','Your visual (the frame shown)',
+  function(){return (el('visualTitle')&&el('visualTitle').value.trim())||'Visual';},
+  function(){return (el('visualPrompt')&&el('visualPrompt').value.trim())||'A visual drawn on this phone in Seraphiym Studio.';},
+  'seraphiym-visual.png');
+ canvasRow('picStatus','picCanvas','Your picture',
+  function(){return 'Picture';},
+  function(){return 'A picture made in Seraphiym Studio.';},
+  'seraphiym-picture.png');
+ var hash=(location.hash||'').replace('#','');
+ if(hash==='create')createHub();
+ else if(hash==='library-hub')libraryHub();
+ else if(hash==='profile-hub')profileHub();
+ else if(hash==='key')keyScreen(profileHub);
+ else if(hash&&el('tab-'+hash))go(hash,['library','ebooks','shortcuts','explore','home','vaults'].indexOf(hash)>=0?'library':hash==='settings'||hash==='profile'||hash==='plans'?'profile':'create');
+ if(hash)history.replaceState(null,'',location.pathname+location.search);
+ window.uniCreateHub=createHub;window.uniLibraryHub=libraryHub;window.uniProfileHub=profileHub;
+}
+})();
+/* ===== UNIFIED-SHELL v1 END ===== */
 
 </script>
 </body>
