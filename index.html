@@ -2789,7 +2789,7 @@ async function singExportWav(){
   instBarInSection=saved; bar++;
  }});
  const vg=oc.createGain(); vg.gain.value=document.getElementById('singMute').checked?0:+document.getElementById('singVol').value/100; vg.connect(master);
- if(document.getElementById('singVoice').value==='myvoice'&&typeof mvSamples!=='undefined'){if(!Object.keys(mvSamples).length)await mvLoadAll();for(const k of Object.keys(mvSamples))await mvDecode(oc,k);}
+ if(typeof mvSamples!=='undefined'){const _v=document.getElementById('singVoice').value;if(_v==='myvoice'){if(!Object.keys(mvSamples).length)await mvLoadAll();for(const k of Object.keys(mvSamples))await mvDecode(oc,k);}if(_v==='bryar'){if(!Object.keys(bvSamples).length)await bvLoadPack();for(const k of Object.keys(bvSamples))await mvDecode(oc,k,bvSamples);}}
  plan.notes.forEach(n=>singNote(oc,vg,n,0,document.getElementById('singVoice').value));
  const buf=await oc.startRendering();
  saveBlob(new Blob([audioBufferToWav(buf)],{type:'audio/wav'}),(document.getElementById('instTitle').value.trim()||'song')+'-sung-take'+singTake+'.wav',singStatus);
@@ -2799,7 +2799,7 @@ async function singExportWav(){
  const anchor=document.getElementById('instStatus'); if(!anchor)return;
  const d=document.createElement('div');
  d.innerHTML='<h3>Singing voice — lyrics in time</h3>'+
- '<p class="small">Paste a lyric sheet. The app reads the sections, counts syllables, writes a melody from your key and chords, and sings it in time over the instrumental. Plain truth: this is a synthesized voice built on this phone — pitched, with real vowels and vibrato, but not a human, not Earl\u2019s voice, and not Suno. Earl\u2019s real voice is still his recording.</p>'+
+ '<p class="small">Paste a lyric sheet. The app reads the sections, counts syllables, writes a melody from your key and chords, and sings it in time over the instrumental. The synth singers are synthesized on this phone — pitched, with real vowels and vibrato, but not human and not Suno. Bryar\u2019s voice sings when his voice pack is loaded; My Voice sings with samples you record yourself.</p>'+
  '<label>Lyrics to sing <textarea id="singLyrics" rows="9" placeholder="[Verse]\nYour lines here\n[Chorus]\n..."></textarea></label>'+
  '<div class="row"><button class="secondary" id="singFromSong">Use Song Studio lyrics</button>'+
  '<label>Voice <select id="singVoice"><option value="deep">Deep male</option><option value="high">Higher male</option><option value="female">Female</option></select></label>'+
@@ -2830,12 +2830,13 @@ async function singExportWav(){
  };
 })();
 
-// ===== My Voice — Earl's sampled voice, private app only (2026-12-11) =====
+
+// ===== Voices — Bryar's voice + subscriber My Voice (2026-12-11) =====
 // On-device only. Samples live in IndexedDB under the signed-in account and
-// never leave the phone unless Earl exports a voice pack himself.
+// Subscriber samples never leave the phone unless the owner exports a pack.
 const MV_PITCHES={low:110,mid:164.8,high:220};
 const MV_VOWELS={a:'ah',e:'eh',i:'ee',o:'oh',u:'oo'};
-let mvSamples={},mvBuffers={},mvSpokenPlayed={};
+let mvSamples={},mvBuffers={},mvSpokenPlayed={},bvSamples={};
 function mvAccount(){try{const a=currentAccount();return (a&&a.handle)||'earl';}catch(e){return 'earl';}}
 function mvDb(){return new Promise((res,rej)=>{const r=indexedDB.open('seraphiym_my_voice',1);
  r.onupgradeneeded=()=>r.result.createObjectStore('samples'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);});}
@@ -2850,10 +2851,30 @@ async function mvLoadAll(){
  }catch(e){}
  mvBuffers={}; mvRefresh(); return mvSamples;
 }
-async function mvDecode(ac,key){
- const ck=(ac===ctx?'live':'off')+key; if(mvBuffers[ck])return mvBuffers[ck];
- if(!mvSamples[key])return null;
- try{const b=await ac.decodeAudioData(mvSamples[key].slice(0));mvBuffers[ck]=b;return b;}catch(e){return null;}
+async function mvDecode(ac,key,set){
+ set=set||mvSamples; const pre=set===bvSamples?'bv':'mv';
+ const ck=(ac===ctx?'live':'off')+pre+key; if(mvBuffers[ck])return mvBuffers[ck];
+ if(!set[key])return null;
+ try{const b=await ac.decodeAudioData(set[key].slice(0));mvBuffers[ck]=b;return b;}catch(e){return null;}
+}
+async function bvLoadPack(){
+ // Bryar's voice pack slot: embedded bryar-voice-pack.json, or a pack loaded
+ // on this phone. Empty slot = Bryar sings with the synth singer for now.
+ try{const db=await mvDb();const store=db.transaction('samples').objectStore('samples');
+  const keys=await new Promise(r=>{const q=store.getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([]);});
+  for(const k of keys){if(!String(k).startsWith('bryar|'))continue;
+   const blob=await new Promise(r=>{const q=db.transaction('samples').objectStore('samples').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});
+   if(blob)bvSamples[String(k).split('|')[1]]=await blob.arrayBuffer();}
+ }catch(e){}
+ if(!Object.keys(bvSamples).length){
+  try{const pack=await (await fetch('bryar-voice-pack.json')).json();
+   for(const k of Object.keys(pack.samples||{})){const bin=atob(pack.samples[k]),b=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i); bvSamples[k]=b.buffer;}
+  }catch(e){}
+ }
+ const e=document.getElementById('bvState');
+ if(e)e.textContent=Object.keys(bvSamples).length?('Bryar\u2019s voice is loaded — '+Object.keys(bvSamples).length+' samples. Choose Bryar in the Voice list.'):'Bryar\u2019s voice pack is not in this build yet — Bryar sings with the synth singer until his pack is loaded.';
+ return bvSamples;
 }
 function mvStatus(t){const e=document.getElementById('mvStatus');if(e)e.textContent=t;}
 function mvRefresh(){
@@ -2884,14 +2905,15 @@ async function mvRecord(key,seconds,label){
 }
 const _singNoteSynth=singNote;
 singNote=function(ac,dest,n,t0,voice){
- if(voice!=='myvoice')return _singNoteSynth(ac,dest,n,t0,voice);
+ if(voice!=='myvoice'&&voice!=='bryar')return _singNoteSynth(ac,dest,n,t0,voice);
+ const _set=voice==='bryar'?bvSamples:mvSamples, _pre=voice==='bryar'?'bv':'mv';
  const line=(singPlan&&singPlan.lines[n.line])?singPlan.lines[n.line].text:'';
  // Actual recorded announcement / closing, once per line
  if(n.spoken){
   const key=/arriving soon/i.test(line)?'closing':'announcement';
-  if(mvSamples[key]){
+  if(_set[key]){
    if(mvSpokenPlayed[n.line]===t0)return; mvSpokenPlayed[n.line]=t0;
-   mvDecode(ac,key).then(buf=>{if(!buf)return;const s=ac.createBufferSource();s.buffer=buf;
+   mvDecode(ac,key,_set).then(buf=>{if(!buf)return;const s=ac.createBufferSource();s.buffer=buf;
     const g=ac.createGain();g.gain.value=1;s.connect(g);g.connect(dest);s.start(Math.max(ac.currentTime||0,t0+n.t));});
    return;
   }
@@ -2900,14 +2922,14 @@ singNote=function(ac,dest,n,t0,voice){
  const freq=instMidiFreq(n.midi);
  // Nearest captured pitch for this vowel = least shifting, most like him
  let best=null;
- Object.keys(MV_PITCHES).forEach(p=>{const k=n.vowel+'-'+p; if(mvSamples[k]){const d=Math.abs(Math.log2(freq/MV_PITCHES[p])); if(!best||d<best.d)best={key:k,f:MV_PITCHES[p],d:d};}});
+ Object.keys(MV_PITCHES).forEach(p=>{const k=n.vowel+'-'+p; if(_set[k]){const d=Math.abs(Math.log2(freq/MV_PITCHES[p])); if(!best||d<best.d)best={key:k,f:MV_PITCHES[p],d:d};}});
  if(!best){ // any vowel beats no voice
-  const any=Object.keys(mvSamples).find(k=>/^[aeiou]-/.test(k));
+  const any=Object.keys(_set).find(k=>/^[aeiou]-/.test(k));
   if(any)best={key:any,f:MV_PITCHES[any.split('-')[1]]||164.8,d:9};
  }
  if(!best)return _singNoteSynth(ac,dest,n,t0,'deep');
- const ck=(ac===ctx?'live':'off')+best.key, buf=mvBuffers[ck];
- if(!buf){mvDecode(ac,best.key);return _singNoteSynth(ac,dest,n,t0,'deep');}
+ const ck=(ac===ctx?'live':'off')+_pre+best.key, buf=mvBuffers[ck];
+ if(!buf){mvDecode(ac,best.key,_set);return _singNoteSynth(ac,dest,n,t0,'deep');}
  const t=t0+n.t,s=ac.createBufferSource(); s.buffer=buf;
  s.playbackRate.value=Math.max(.5,Math.min(2.2,freq/best.f));
  s.loop=true; s.loopStart=Math.min(.35,buf.duration*.25); s.loopEnd=Math.max(s.loopStart+.1,buf.duration-.25);
@@ -2922,16 +2944,20 @@ singNote=function(ac,dest,n,t0,voice){
 // Pre-decode samples before live play / export so the first notes are his
 const _singPlayBase=singPlay;
 singPlay=async function(){
- if(document.getElementById('singVoice').value==='myvoice'){
-  ensureAudio(); if(!Object.keys(mvSamples).length)await mvLoadAll();
-  for(const k of Object.keys(mvSamples))await mvDecode(ctx,k);
-  if(!Object.keys(mvSamples).length){singStatus('No voice samples yet — record your vowels in My Voice below first. Singing with the synth singer this time.');}
+ const _v=document.getElementById('singVoice').value;
+ if(_v==='myvoice'||_v==='bryar'){
+  ensureAudio();
+  if(_v==='myvoice'){if(!Object.keys(mvSamples).length)await mvLoadAll();
+   for(const k of Object.keys(mvSamples))await mvDecode(ctx,k);
+   if(!Object.keys(mvSamples).length)singStatus('No voice samples yet — record your vowels in My Voice below first. Singing with the synth singer this time.');}
+  else{if(!Object.keys(bvSamples).length)await bvLoadPack();
+   for(const k of Object.keys(bvSamples))await mvDecode(ctx,k,bvSamples);}
  }
  return _singPlayBase();
 };
 (function(){
  const sel=document.getElementById('singVoice');
- if(sel){const o=document.createElement('option');o.value='myvoice';o.textContent='My Voice (my samples)';sel.appendChild(o);}
+ if(sel){const o=document.createElement('option');o.value='myvoice';o.textContent='My Voice (my samples)';sel.appendChild(o);const b=document.createElement('option');b.value='bryar';b.textContent='Bryar';sel.insertBefore(b,sel.firstChild);}
  const anchor=document.getElementById('soundBankInfo'); if(!anchor)return;
  const d=document.createElement('div');
  let rows='';
@@ -2939,8 +2965,11 @@ singPlay=async function(){
   rows+='<div class="row"><b style="min-width:70px">"'+MV_VOWELS[v]+'"</b>'+
    Object.keys(MV_PITCHES).map(p=>'<button class="secondary" data-mv="'+v+'-'+p+'">\u25CF '+p+'</button>').join('')+'</div>';
  });
- d.innerHTML='<h3>My Voice — sing with my own voice</h3>'+
- '<p class="small">Private, on this phone only, under your account. Your voice never leaves the phone unless you export a voice pack yourself. Plain truth: this is your sampled voice — your timbre and grain, melody true, words carried on the vowels you recorded. It is not studio AI cloning and not your Suno voice; true cloning is still the future goal with a service and your own key.</p>'+
+ d.innerHTML='<h3>Bryar\u2019s voice</h3><p class="small" id="bvState">Checking Bryar\u2019s voice pack…</p>'+
+ '<div class="row"><label class="small">Load Bryar voice pack <input id="bvImportPack" type="file" accept=".json,application/json"></label></div>'+
+ '<h3>My Voice — subscriber voice studio</h3>'+
+ '<p class="small"><b>Subscriber feature.</b> Paid plans are not switched on in the app yet, so this studio is unlocked locally on this phone for now — no payment is taken here.</p>'+
+ '<p class="small">Private, on this phone only, under your account. Your voice never leaves the phone unless you export a voice pack yourself. Plain truth: this is your sampled voice — your timbre and grain, melody true, words carried on the vowels you recorded. It is not studio AI cloning; true cloning would need a voice service and your own key.</p>'+
  '<p class="small">How: tap a vowel button, hear the guide tone, then sing that vowel steady at that pitch for the recording. Quiet room, phone a hand-span away. Five vowels at middle pitch is enough to start; low and high make it sound more like you across the melody.</p>'+rows+
  '<div class="row"><button class="secondary" id="mvAnnounce">\u25CF Announcement: "The Man Born In The Mud"</button>'+
  '<button class="secondary" id="mvClosing">\u25CF Closing line</button></div>'+
@@ -2994,8 +3023,16 @@ singPlay=async function(){
   keys.filter(k=>String(k).startsWith(mvAccount()+'|')).forEach(k=>db.transaction('samples','readwrite').objectStore('samples').delete(k));
   mvSamples={}; mvBuffers={}; mvRefresh(); mvStatus('Your voice samples are deleted from this phone.');
  };
- const sp=document.getElementById('singPlayBtn'); if(sp)sp.onclick=()=>singPlay();
- mvLoadAll();
+ document.getElementById('bvImportPack').onchange=async e=>{
+  const file=e.target.files[0]; if(!file)return;
+  try{const pack=JSON.parse(await file.text());const db=await mvDb();
+   for(const k of Object.keys(pack.samples||{})){const bin=atob(pack.samples[k]),b=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i); bvSamples[k]=b.buffer;
+    await new Promise(r=>{const tx=db.transaction('samples','readwrite');tx.objectStore('samples').put(new Blob([b]),'bryar|'+k);tx.oncomplete=r;tx.onerror=r;});}
+   mvBuffers={}; bvLoadPack(); mvStatus('Bryar\u2019s voice pack loaded on this phone.');
+  }catch(err){mvStatus('That pack could not be read: '+err.message);}
+ };
+ mvLoadAll(); bvLoadPack();
 })();
 </script>
 
