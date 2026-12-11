@@ -6,8 +6,8 @@ android {
         applicationId 'app.seraphiym.mymusic'
         minSdk 26
         targetSdk 34
-        versionCode 64
-        versionName '6.4'
+        versionCode 65
+        versionName '6.5'
     }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

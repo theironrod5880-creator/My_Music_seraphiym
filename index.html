@@ -105,6 +105,16 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 .tt-story b{line-height:1.25}
 .tt-bottom button{line-height:1.2;padding:4px 2px}
 .tt-input{width:100%;box-sizing:border-box;background:#05030d;color:#fff;border:1px solid #4c3a9e;border-radius:12px;padding:11px;margin:6px 0}
+
+/* 2026-12-11 fixes: nothing written hidden */
+main{min-height:0;scroll-padding-top:18px;scroll-padding-bottom:32px;padding-bottom:40px}
+main section.panel{scroll-margin-top:18px}
+header,#previewWrap,#tabBar,#bryarBar{position:relative;z-index:5}
+#tabBar{flex-wrap:wrap;overflow-x:visible}
+#bryarBar .row{flex-wrap:nowrap}
+#bryarBarInput{min-width:0}
+#ttOpen{flex:0 0 auto;align-self:flex-end;margin:8px 12px 0}
+.tt-studio-door{background:#e6b94f!important;color:#171106!important;border-radius:999px;padding:7px 12px!important;white-space:nowrap}
 </style>
 
 <script>
@@ -139,7 +149,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
  </div>
 </div>
 <div id="ttApp" aria-label="Seraphiym public feed">
-  <div class="tt-top"><b>LIVE</b><button data-tt-mode="following">Following</button><button data-tt-mode="foryou" class="active">For You</button><button data-tt-mode="friends">Friends</button><button class="tt-search" id="ttSearchBtn">⌕</button><button id="ttMenuBtn">☰</button></div>
+  <div class="tt-top"><b>LIVE</b><button data-tt-mode="following">Following</button><button data-tt-mode="foryou" class="active">For You</button><button data-tt-mode="friends">Friends</button><button class="tt-studio-door" data-studio-tab="Instrumental">Make music</button><button class="tt-search" id="ttSearchBtn">⌕</button><button id="ttMenuBtn">☰</button></div>
   <div class="tt-menu" id="ttMenu"><b>Assets</b><button data-studio-tab="Vaults">Balance / Vaults</button><b>Personal tools</b><button data-tt-screen="inbox">Activity center</button><button data-studio-tab="Vaults">Offline videos</button><button data-studio-tab="Browser">Your QR code / Browser</button><b>Creation & business tools</b><button id="openFullStudioBtn">Seraphiym Studio 7.0</button><button data-studio-tab="AI Tools">Settings and privacy</button><button id="ttClose">Open full studio</button></div>
   <section class="tt-screen active" id="tt-home"><div class="tt-stories" id="ttStories"></div><div class="tt-feed" id="ttFeed"></div></section>
   <section class="tt-screen" id="tt-friends"><div class="tt-stories" id="ttFriendStories"></div><div class="tt-feed" id="ttFriendFeed"></div></section>
@@ -148,7 +158,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
   <section class="tt-screen" id="tt-profile"><div class="tt-panel"><h2>Man Born In The Mud</h2><p>@man.born.in.the.mud</p><p><b id="ttFollowingCount">0</b> Following · <b id="ttLikeCount">17</b> Likes</p><p>from the man born in the mud · songs & testimony · Praise Jah Productions</p><div class="tt-row"><button id="ttProfilePosts">Posts</button><button id="ttProfileDrafts">Drafts: <span id="ttDraftCount">0</span></button><button id="ttProfileSaved">Saved</button><button id="ttProfileLiked">Liked</button></div></div><div class="tt-grid" id="ttProfileGrid"></div></section>
   <nav class="tt-bottom" id="ttBottom" aria-hidden="false"><button data-tt-screen="home" class="active">⌂<br>Home</button><button data-tt-screen="friends">♟<br>Friends</button><button data-tt-screen="create"><span class="tt-plus">+</span></button><button data-tt-screen="inbox">✉<br>Inbox</button><button data-tt-screen="profile">◉<br>Profile</button></nav>
 </div>
-<button id="ttOpen" style="position:fixed;right:14px;bottom:14px;z-index:150;background:#f43f5e;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:900">Open Feed</button>
+<button id="ttOpen" style="background:#f43f5e;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:900">Open Feed</button>
 
 <header>
 <h1>My Music Seraphiym</h1>
@@ -783,7 +793,7 @@ function createInstrumental(){
  return built;
 }
 function startInstrumental(){if(!bryarLastBuild)createInstrumental();ensureAudio();ctx.resume();if(!playing)togglePlay();instStatus('Playing your instrumental.');}
-function stopInstrumental(){bryarSongQueue=[];bryarSongActive=false;bryarMelody=[];if(typeof bryarStopVocals==='function')bryarStopVocals(true);if(playing)togglePlay();instStatus('Instrumental stopped.');}
+function stopInstrumental(){bryarSongQueue=[];bryarSongActive=false;bryarMelody=[];if(typeof bryarStopVocals==='function')bryarStopVocals(true);if(playing)togglePlay();instStatus('Instrumental stopped.');var _br=document.getElementById('bryarBarReply');if(_br)_br.textContent='Bryar is with you on every page.';}
 function instChosen(){return [...document.querySelectorAll('#instInstruments input[data-inst]:checked')].map(x=>instLabels[x.dataset.inst]||x.dataset.inst);}
 function instrumentalSheet(){
  const title=document.getElementById('instTitle').value.trim()||'Untitled instrumental';
@@ -1317,7 +1327,7 @@ document.getElementById('bryarTaskAdd').onclick=()=>{const v=document.getElement
 // ===== Bryar command helpers — plain words run the real tools =====
 function bryarEl(id){return document.getElementById(id);}
 function bryarClick(id){const e=bryarEl(id);if(e){e.click();return true;}return false;}
-function bryarSet(id,v){const e=bryarEl(id);if(e){e.value=v;return true;}return false;}
+function bryarSet(id,v){const e=bryarEl(id);if(e){e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}));return true;}return false;}
 function bryarFire(id,ev){const e=bryarEl(id);if(e){e.dispatchEvent(new Event(ev));return true;}return false;}
 function bryarGo(name){if(document.body.classList.contains('tt-open'))document.body.classList.remove('tt-open');showTab(name);}
 function bryarBump(id,delta,min,max){const e=bryarEl(id);if(!e)return null;const v=Math.max(min,Math.min(max,(+e.value||0)+delta));e.value=v;e.dispatchEvent(new Event('input'));return v;}
@@ -1902,7 +1912,7 @@ document.getElementById('aegisRun').onclick=()=>{
 
 // ===== Bryar present on every page =====
 const bryarBar=document.createElement('div');bryarBar.id='bryarBar';
-bryarBar.innerHTML='<div class="row"><input id="bryarBarInput" placeholder="Bryar is here — ask or command from any page" style="flex:1"><button id="bryarBarAsk">Ask Bryar</button></div><div id="bryarBarReply">Bryar is with you on every page.</div>';
+bryarBar.innerHTML='<div class="row"><input id="bryarBarInput" placeholder="Ask or command Bryar" style="flex:1"><button id="bryarBarAsk">Ask Bryar</button></div><div id="bryarBarReply">Bryar is with you on every page.</div>';
 tabBar.after(bryarBar);
 function bryarBarSend(){const v=document.getElementById('bryarBarInput').value.trim();if(!v)return;document.getElementById('bryarBarInput').value='';bryarReply(v);}
 document.getElementById('bryarBarAsk').onclick=bryarBarSend;
@@ -2566,6 +2576,427 @@ document.getElementById('openTikTokBtn').onclick=()=>{window.openExternal('https
 document.getElementById('acctFbBtn').onclick=()=>document.getElementById('openFbPageBtn').click();
 document.getElementById('acctTikTokBtn').onclick=()=>document.getElementById('openTikTokBtn').click();
 document.getElementById('acctShareAllBtn').onclick=()=>shareToAccount('public home page');
+
+// ===== Sensible instrument defaults per style (2026-12-11) =====
+const INST_STYLE_DEFAULTS={
+ southern:['Kick','Snare','Hat','Bass','Banjo','Piano','AcousticGuitar','BootStomp','Harmonica','SlideGuitar'],
+ porch:['Snare','Hat','Bass','Banjo','AcousticGuitar','BootStomp','Fiddle','Harmonica'],
+ gospel:['Kick','Snare','Hat','Bass','Piano','ElectricGuitar','Drums','Violin'],
+ hiphop:['Kick','Snare','Hat','Bass','Piano','ElectricGuitar','Drums']
+};
+function applyInstStyleDefaults(){
+ const sel=document.getElementById('instStyleSelect'); if(!sel) return;
+ const on=INST_STYLE_DEFAULTS[sel.value]||INST_STYLE_DEFAULTS.southern;
+ document.querySelectorAll('#instInstruments input[data-inst]').forEach(cb=>{cb.checked=on.includes(cb.dataset.inst);});
+ return on;
+}
+(function(){const sel=document.getElementById('instStyleSelect'); if(sel){sel.addEventListener('change',applyInstStyleDefaults); applyInstStyleDefaults();}})();
+
+// ===== Sound Bank + Singing Voice (2026-12-11) =====
+// A data resource the music maker draws off of: instrument waves (harmonic
+// data), body resonances, envelopes, vowel formants, and the pattern library
+// (progressions / grooves already in the engine, named and counted here).
+const SOUND_BANK={
+ waves:{ // harmonic amplitudes, fundamental first
+  Piano:[1,.55,.28,.12,.06,.03],Banjo:[1,.7,.45,.3,.18,.1,.06],Bass:[1,.4,.15,.05],
+  AcousticGuitar:[1,.5,.22,.1,.05],ElectricGuitar:[1,.6,.4,.25,.15,.08],
+  Harmonica:[1,.1,.5,.08,.3,.05,.15],SlideGuitar:[1,.35,.12,.05,.02],
+  Saxophone:[1,.7,.5,.35,.2,.12],Tuba:[1,.3,.1,.04],Fiddle:[1,.6,.35,.2,.12,.07],
+  Violin:[1,.5,.25,.12,.06],Flute:[1,.18,.05,.02],Voice:[1,.6,.35,.2,.12,.07,.04]},
+ body:{Piano:420,Banjo:900,Bass:110,AcousticGuitar:220,ElectricGuitar:350,Harmonica:800,SlideGuitar:300,Saxophone:500,Tuba:90,Fiddle:700,Violin:550,Flute:900},
+ envelopes:{pluck:{a:.004,d:.5},hammer:{a:.003,d:.9},bow:{a:.06,d:.8},breath:{a:.05,d:.7},reed:{a:.03,d:.6}},
+ instrumentEnvelope:{Piano:'hammer',Banjo:'pluck',Bass:'pluck',AcousticGuitar:'pluck',ElectricGuitar:'pluck',SlideGuitar:'bow',Harmonica:'reed',Saxophone:'reed',Fiddle:'bow',Violin:'bow',Flute:'breath',Tuba:'breath'},
+ formants:{a:[730,1090,2440],e:[530,1840,2480],i:[270,2290,3010],o:[570,840,2410],u:[300,870,2240],y:[350,2000,2800]},
+ grooves:['southern drag','porch stomp','gospel lift','hip-hop pocket','half-time verse','broad chorus','bar-4 fill','outro fade'],
+ patterns:['banjo roll','strummed chords','two-hand piano','walking bass','power stabs','slide swells','harmony lines','double-stops','violin pads','root-fifth']
+};
+const _bankWaveCache={};
+function bankWave(ac,name){
+ const key=(ac===ctx?'live':'off')+name; if(_bankWaveCache[key])return _bankWaveCache[key];
+ const h=SOUND_BANK.waves[name]||SOUND_BANK.waves.Piano;
+ const real=new Float32Array(h.length+1),imag=new Float32Array(h.length+1);
+ h.forEach((v,i)=>{imag[i+1]=v;});
+ const w=ac.createPeriodicWave(real,imag,{disableNormalization:false}); _bankWaveCache[key]=w; return w;
+}
+function bankPlay(ac,dest,track,freq,t,vel,dur){
+ if(!dest)return; vel=vel==null?1:vel;
+ const env=SOUND_BANK.envelopes[SOUND_BANK.instrumentEnvelope[track]||'pluck'];
+ const d=dur||env.d, o=ac.createOscillator(), g=ac.createGain(), f=ac.createBiquadFilter(), body=ac.createBiquadFilter();
+ try{o.setPeriodicWave(bankWave(ac,track));}catch(e){o.type='triangle';}
+ o.frequency.setValueAtTime(track==='SlideGuitar'?freq*.94:freq,t);
+ if(track==='SlideGuitar')o.frequency.exponentialRampToValueAtTime(freq,t+Math.min(.22,d*.4));
+ f.type='lowpass'; f.frequency.value=Math.min(6500,Math.max(500,freq*7));
+ body.type='peaking'; body.frequency.value=SOUND_BANK.body[track]||400; body.Q.value=1.1; body.gain.value=4;
+ const vol=(track==='Bass'||track==='Tuba'?.5:.22)*vel;
+ g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(Math.max(.001,vol),t+env.a+.005);
+ g.gain.exponentialRampToValueAtTime(.001,t+Math.max(.08,d));
+ o.connect(f); f.connect(body); body.connect(g); g.connect(dest); o.start(t); o.stop(t+d+.05);
+}
+// Live instruments now draw timbre from the Sound Bank.
+playVoice=function(track,freq,t,vel,dur){bankPlay(ctx,trackGains[track],track,freq,t,vel,dur);};
+playPiano=function(freq,t,vel,dur){bankPlay(ctx,trackGains.Piano,'Piano',freq,t,vel,dur||.7);};
+playBanjo=function(freq,t,vel){bankPlay(ctx,trackGains.Banjo,'Banjo',freq,t,vel,.32);};
+playBass=function(freq,t,vel,dur){bankPlay(ctx,trackGains.Bass,'Bass',freq,t,vel,dur||.32);};
+function soundBankSummary(){
+ return Object.keys(SOUND_BANK.waves).length+' instrument waves, '+Object.keys(SOUND_BANK.body).length+' body resonances, '+
+ Object.keys(SOUND_BANK.envelopes).length+' envelopes, '+Object.keys(SOUND_BANK.formants).length+' vowel formant sets, '+
+ (typeof instProgressions!=='undefined'?Object.keys(instProgressions).length:0)+' chord progressions, '+
+ SOUND_BANK.grooves.length+' grooves, '+SOUND_BANK.patterns.length+' playing patterns';
+}
+window.bryarSoundBankSummary=soundBankSummary;
+
+// ---- Singing voice: lyrics in time, formant synth, honest ceiling ----
+let singTake=1,singTimers=[],singGain=null,singPlan=null;
+function singHash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function singRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function singSyllables(word){
+ const w=word.toLowerCase().replace(/[^a-z']/g,''); if(!w)return[];
+ const parts=w.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy](?![aeiouy]))?/g)||[w];
+ return parts.map(p=>({text:p,vowel:(p.match(/[aeiouy]/)||['a'])[0],cons:(p.match(/^[^aeiouy]+/)||[''])[0]}));
+}
+function singParse(text){
+ const sections=[]; let cur={name:'Verse',lines:[]};
+ String(text||'').split(/\n/).forEach(raw=>{
+  const line=raw.trim(); if(!line)return;
+  const m=line.match(/^\[([^\]]+)\]/);
+  if(m){if(cur.lines.length)sections.push(cur); cur={name:m[1].trim(),lines:[]}; const rest=line.slice(m[0].length).trim(); if(rest)cur.lines.push(rest); return;}
+  if(/^#|^Style:|^Title:/i.test(line))return;
+  cur.lines.push(line.replace(/\*\*/g,''));
+ });
+ if(cur.lines.length)sections.push(cur);
+ return sections;
+}
+function singBuildPlan(){
+ const text=document.getElementById('singLyrics').value.trim();
+ const sections=singParse(text); if(!sections.length)return null;
+ const bpm=+document.getElementById('bpm').value||92, barDur=4*60/bpm;
+ const shift=+document.getElementById('instKey').value||0;
+ const voice=document.getElementById('singVoice').value;
+ const base=(voice==='female'?60:voice==='high'?53:48)+shift;
+ const rng=singRng(singHash(text+'|take'+singTake));
+ const scale=[0,3,5,7,10,12,15];
+ let bar=1; // 1 intro bar
+ const plan={sections:[],notes:[],lines:[],barDur:barDur,bpm:bpm,totalBars:1};
+ sections.forEach(sec=>{
+  const isChorus=/chorus|hook/i.test(sec.name), isOutro=/outro/i.test(sec.name);
+  let secBars=0; const secStart=bar;
+  sec.lines.forEach((line,li)=>{
+   const syl=[]; line.split(/\s+/).forEach(w=>singSyllables(w).forEach(s=>syl.push(s)));
+   if(!syl.length)return;
+   const spoken=/^the man born in the mud\.?$/i.test(line)||/will be arriving soon/i.test(line);
+   const bars=Math.max(1,Math.ceil(syl.length/8)); secBars+=bars;
+   const lineStart=bar*barDur, span=bars*barDur*.92;
+   plan.lines.push({text:line,section:sec.name,start:lineStart,end:lineStart+bars*barDur});
+   let deg=isChorus?3:2, prev=null;
+   syl.forEach((s,i)=>{
+    const t=lineStart+span*(i/syl.length);
+    const dur=span/syl.length*(i===syl.length-1?1.7:.94);
+    deg=Math.max(0,Math.min(scale.length-1,deg+[-1,-1,0,0,1,1,2,-2][Math.floor(rng()*8)]));
+    let midi=base+scale[deg]+(isChorus?3:0)-(isOutro?2:0);
+    const noteBar=Math.floor(t/barDur);
+    if(i%4===0||i===syl.length-1){try{midi=instSnapToChord(midi,noteBar);}catch(e){}}
+    if(spoken)midi=base-2+(i%3===0?2:0);
+    midi=Math.max(base-5,Math.min(base+17,midi));
+    plan.notes.push({t:t,dur:dur,midi:midi,vowel:s.vowel,cons:s.cons,spoken:spoken,prev:prev,line:plan.lines.length-1});
+    prev=midi;
+   });
+   bar+=bars;
+  });
+  plan.sections.push({name:sec.name,engine:isChorus?'Chorus':isOutro?'Outro':'Verse',bars:Math.max(1,secBars),startBar:secStart});
+ });
+ plan.totalBars=bar; plan.seconds=bar*barDur;
+ singPlan=plan; return plan;
+}
+function singNote(ac,dest,n,t0,voice){
+ const t=t0+n.t, freq=instMidiFreq(n.midi);
+ const formantShift=voice==='female'?1.18:voice==='high'?1.07:.94;
+ const o=ac.createOscillator(), sub=ac.createOscillator(), g=ac.createGain();
+ try{o.setPeriodicWave(bankWave(ac,'Voice'));}catch(e){o.type='sawtooth';}
+ sub.type='sine';
+ const from=n.prev?instMidiFreq(n.prev):freq;
+ o.frequency.setValueAtTime(n.spoken?freq:from,t);
+ o.frequency.exponentialRampToValueAtTime(freq,t+Math.min(.07,n.dur*.3));
+ sub.frequency.value=freq/2;
+ if(!n.spoken&&n.dur>.22){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(freq*.008,t+.18);l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+n.dur+.05);}
+ const mix=ac.createGain(); mix.gain.value=.9;
+ (SOUND_BANK.formants[n.vowel]||SOUND_BANK.formants.a).forEach((fc,i)=>{
+  const f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value=fc*formantShift; f.Q.value=i?7:4;
+  const fg=ac.createGain(); fg.gain.value=[1,.55,.25][i]; o.connect(f); f.connect(fg); fg.connect(mix);
+ });
+ const dry=ac.createGain(); dry.gain.value=.18; o.connect(dry); dry.connect(mix);
+ const sg=ac.createGain(); sg.gain.value=.25; sub.connect(sg); sg.connect(mix);
+ g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(n.spoken?.5:.75,t+.035);
+ g.gain.setValueAtTime(n.spoken?.5:.75,t+Math.max(.05,n.dur-.06)); g.gain.exponentialRampToValueAtTime(.001,t+n.dur);
+ mix.connect(g); g.connect(dest); o.start(t); sub.start(t); o.stop(t+n.dur+.05); sub.stop(t+n.dur+.05);
+ if(/[stkpchf]/.test(n.cons)){
+  const len=Math.floor(ac.sampleRate*.06), b=ac.createBuffer(1,len,ac.sampleRate), d=b.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=ac.createBufferSource(); src.buffer=b;
+  const f=ac.createBiquadFilter(); f.type='highpass'; f.frequency.value=/[s]/.test(n.cons)?5500:2200;
+  const ng=ac.createGain(); ng.gain.value=.12; src.connect(f); f.connect(ng); ng.connect(dest); src.start(Math.max(t0,t-.015));
+ }
+}
+function singStatus(t){const e=document.getElementById('singStatus');if(e)e.textContent=t;}
+function singStopVoice(){singTimers.forEach(clearTimeout);singTimers=[];if(singGain){try{singGain.disconnect();}catch(e){}singGain=null;}}
+function singPlay(){
+ const plan=singBuildPlan(); if(!plan){singStatus('Paste lyrics first — sections like [Verse] and [Chorus] are understood.');return;}
+ if(playing)stopInstrumental(); singStopVoice();
+ createInstrumental(); ensureAudio(); ctx.resume();
+ const built=bryarLastBuild;
+ bryarSongQueue=[{name:'Intro',pattern:built.pattern,volumes:built.volumes,melody:[],bars:1}]
+  .concat(plan.sections.map(s=>({name:s.engine||s.name,pattern:built.pattern,volumes:built.volumes,melody:[],bars:s.bars})));
+ bryarSongActive=true; bryarSongApply(bryarSongQueue[0]);
+ const box=document.getElementById('singLines');
+ box.innerHTML=plan.lines.map((l,i)=>'<div id="singLine'+i+'" style="padding:3px 6px;border-radius:6px;opacity:.55">'+l.text.replace(/</g,'&lt;')+'</div>').join('');
+ togglePlay();
+ const t0=nextTime; // first instrumental step time
+ singGain=ctx.createGain();
+ singGain.gain.value=document.getElementById('singMute').checked?0:+document.getElementById('singVol').value/100;
+ singGain.connect(masterComp||ctx.destination);
+ const voice=document.getElementById('singVoice').value;
+ plan.notes.forEach(n=>singNote(ctx,singGain,n,t0,voice));
+ plan.lines.forEach((l,i)=>{
+  singTimers.push(setTimeout(()=>{
+   plan.lines.forEach((_,j)=>{const e=document.getElementById('singLine'+j);if(e){e.style.opacity=j===i?'1':'.55';e.style.background=j===i?'#2b3350':'transparent';e.style.fontWeight=j===i?'800':'400';}});
+   const e=document.getElementById('singLine'+i); if(e)e.scrollIntoView({block:'nearest'});
+  },Math.max(0,(t0+l.start-ctx.currentTime)*1000)));
+ });
+ singStatus('Singing take '+singTake+' — '+plan.lines.length+' lines, '+plan.notes.length+' syllables, '+plan.totalBars+' bars at '+plan.bpm+' BPM, voice in time with the chords. Synthesized voice, not a human.');
+}
+async function singExportWav(){
+ const plan=singBuildPlan(); if(!plan){singStatus('Paste lyrics first.');return;}
+ if(!bryarLastBuild)createInstrumental();
+ singStatus('Rendering the full song WAV on this phone…');
+ const bpm=plan.bpm, stepDur=60/bpm/4, dur=Math.min(420,plan.seconds+1.5);
+ const oc=new OfflineAudioContext(2,Math.ceil(44100*dur),44100);
+ const master=oc.createGain(); master.gain.value=.8;
+ const comp=oc.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=6;
+ master.connect(comp); comp.connect(oc.destination);
+ const gains={}; tracks.forEach(t=>{const g=oc.createGain();g.gain.value=muted[t]?0:(volumes[t]||.7);g.connect(master);gains[t]=g;});
+ const queue=[{name:'Intro',bars:1}].concat(plan.sections);
+ let bar=0;
+ queue.forEach(sec=>{for(let b=0;b<sec.bars;b++){
+  const saved=instBarInSection; instBarInSection=b;
+  for(let step=0;step<16;step++){
+   const t=(bar*16+step)*stepDur;
+   instEvents(bryarLastBuild.pattern,step,bar,sec.engine||sec.name,b===sec.bars-1).forEach(e=>{
+    if(muted[e.track])return; const et=t+e.off*stepDur;
+    if(e.kind==='note')bankPlay(oc,gains[e.track],e.track,instMidiFreq(e.midi),et,e.vel,Math.max(.15,e.dur*stepDur));
+    else if(e.kind==='kick'||e.kind==='stomp'){const o=oc.createOscillator(),g=oc.createGain();o.frequency.setValueAtTime(140,et);o.frequency.exponentialRampToValueAtTime(45,et+.12);g.gain.setValueAtTime(e.vel,et);g.gain.exponentialRampToValueAtTime(.001,et+.2);o.connect(g);g.connect(gains[e.track]);o.start(et);o.stop(et+.22);}
+    else{const len=Math.floor(44100*.12),buf=oc.createBuffer(1,len,44100),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const s=oc.createBufferSource();s.buffer=buf;const f=oc.createBiquadFilter();f.type='highpass';f.frequency.value=e.kind==='snare'?1200:6500;const g=oc.createGain();g.gain.value=.35*e.vel;s.connect(f);f.connect(g);g.connect(gains[e.track]);s.start(et);}
+   });
+  }
+  instBarInSection=saved; bar++;
+ }});
+ const vg=oc.createGain(); vg.gain.value=document.getElementById('singMute').checked?0:+document.getElementById('singVol').value/100; vg.connect(master);
+ if(document.getElementById('singVoice').value==='myvoice'&&typeof mvSamples!=='undefined'){if(!Object.keys(mvSamples).length)await mvLoadAll();for(const k of Object.keys(mvSamples))await mvDecode(oc,k);}
+ plan.notes.forEach(n=>singNote(oc,vg,n,0,document.getElementById('singVoice').value));
+ const buf=await oc.startRendering();
+ saveBlob(new Blob([audioBufferToWav(buf)],{type:'audio/wav'}),(document.getElementById('instTitle').value.trim()||'song')+'-sung-take'+singTake+'.wav',singStatus);
+ singStatus('Song WAV exported — instrumental and singing voice together. Check Downloads.');
+}
+(function(){
+ const anchor=document.getElementById('instStatus'); if(!anchor)return;
+ const d=document.createElement('div');
+ d.innerHTML='<h3>Singing voice — lyrics in time</h3>'+
+ '<p class="small">Paste a lyric sheet. The app reads the sections, counts syllables, writes a melody from your key and chords, and sings it in time over the instrumental. Plain truth: this is a synthesized voice built on this phone — pitched, with real vowels and vibrato, but not a human, not Earl\u2019s voice, and not Suno. Earl\u2019s real voice is still his recording.</p>'+
+ '<label>Lyrics to sing <textarea id="singLyrics" rows="9" placeholder="[Verse]\nYour lines here\n[Chorus]\n..."></textarea></label>'+
+ '<div class="row"><button class="secondary" id="singFromSong">Use Song Studio lyrics</button>'+
+ '<label>Voice <select id="singVoice"><option value="deep">Deep male</option><option value="high">Higher male</option><option value="female">Female</option></select></label>'+
+ '<label>Voice volume <input id="singVol" type="range" min="0" max="120" value="90"></label>'+
+ '<label><input id="singMute" type="checkbox"> Mute voice</label></div>'+
+ '<div class="row"><button id="singPlayBtn">\u25B6 Sing it</button><button class="secondary" id="singStopBtn">Stop</button>'+
+ '<button class="secondary" id="singTakeBtn">Another take</button><button class="secondary" id="singSaveBtn">Save to My Songs</button>'+
+ '<button class="secondary" id="singExportBtn">\u2B07 Export song WAV</button></div>'+
+ '<p class="small" id="singStatus">No song sung yet. Create an instrumental, paste lyrics, tap Sing it.</p>'+
+ '<div id="singLines" style="max-height:240px;overflow-y:auto"></div>'+
+ '<h3>Sound Bank — the resource the AI draws off of</h3>'+
+ '<p class="small" id="soundBankInfo"></p>'+
+ '<p class="small">Every instrument pulls its wave, body resonance, and envelope from this bank; the maker and Bryar pick progressions, grooves, and playing patterns from it by style and mood; the singing voice draws its vowel formants from it. All data is generated in the app — no big audio files, no server, no key.</p>';
+ anchor.after(d);
+ document.getElementById('soundBankInfo').textContent='In the bank: '+soundBankSummary()+'. Waves: '+Object.keys(SOUND_BANK.waves).join(', ')+'. Grooves: '+SOUND_BANK.grooves.join(', ')+'.';
+ document.getElementById('singFromSong').onclick=()=>{const s=document.getElementById('songLyrics');if(s&&s.value.trim()){document.getElementById('singLyrics').value=s.value;singStatus('Lyrics brought over from Song Studio.');}else singStatus('Song Studio lyrics are empty — paste lyrics here.');};
+ document.getElementById('singPlayBtn').onclick=singPlay;
+ document.getElementById('singStopBtn').onclick=()=>{singStopVoice();stopInstrumental();singStatus('Stopped.');};
+ document.getElementById('singTakeBtn').onclick=()=>{singTake++;singStatus('Take '+singTake+' — same song, a different melody. Tap Sing it.');};
+ document.getElementById('singVol').oninput=e=>{if(singGain&&!document.getElementById('singMute').checked)singGain.gain.value=+e.target.value/100;};
+ document.getElementById('singMute').onchange=e=>{if(singGain)singGain.gain.value=e.target.checked?0:+document.getElementById('singVol').value/100;};
+ document.getElementById('singExportBtn').onclick=()=>singExportWav().catch(e=>singStatus('WAV export failed: '+e.message));
+ document.getElementById('singSaveBtn').onclick=()=>{
+  const plan=singPlan||singBuildPlan(); if(!plan){singStatus('Paste lyrics first.');return;}
+  const title=document.getElementById('instTitle').value.trim()||'Sung song';
+  try{mySongs.unshift({title:title+' (sung take '+singTake+')',style:document.getElementById('instStyle').value.trim(),lyrics:document.getElementById('singLyrics').value,len:Math.round(plan.seconds),vocal:'synth-'+document.getElementById('singVoice').value,created:new Date().toISOString()});mySongs=mySongs.slice(0,20);localStorage.setItem('seraphiym_songs_v1',JSON.stringify(mySongs));drawSongList();}catch(e){}
+  singStatus('Saved to My Songs: "'+title+'" sung take '+singTake+'.');
+ };
+})();
+
+// ===== My Voice — Earl's sampled voice, private app only (2026-12-11) =====
+// On-device only. Samples live in IndexedDB under the signed-in account and
+// never leave the phone unless Earl exports a voice pack himself.
+const MV_PITCHES={low:110,mid:164.8,high:220};
+const MV_VOWELS={a:'ah',e:'eh',i:'ee',o:'oh',u:'oo'};
+let mvSamples={},mvBuffers={},mvSpokenPlayed={};
+function mvAccount(){try{const a=currentAccount();return (a&&a.handle)||'earl';}catch(e){return 'earl';}}
+function mvDb(){return new Promise((res,rej)=>{const r=indexedDB.open('seraphiym_my_voice',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('samples'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);});}
+async function mvPut(key,blob){const db=await mvDb();return new Promise((res,rej)=>{const tx=db.transaction('samples','readwrite');tx.objectStore('samples').put(blob,mvAccount()+'|'+key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
+async function mvLoadAll(){
+ try{const db=await mvDb();const store=db.transaction('samples').objectStore('samples');
+  const keys=await new Promise(r=>{const q=store.getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([]);});
+  mvSamples={};
+  for(const k of keys){if(!String(k).startsWith(mvAccount()+'|'))continue;
+   const blob=await new Promise(r=>{const q=db.transaction('samples').objectStore('samples').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});
+   if(blob)mvSamples[String(k).split('|')[1]]=await blob.arrayBuffer();}
+ }catch(e){}
+ mvBuffers={}; mvRefresh(); return mvSamples;
+}
+async function mvDecode(ac,key){
+ const ck=(ac===ctx?'live':'off')+key; if(mvBuffers[ck])return mvBuffers[ck];
+ if(!mvSamples[key])return null;
+ try{const b=await ac.decodeAudioData(mvSamples[key].slice(0));mvBuffers[ck]=b;return b;}catch(e){return null;}
+}
+function mvStatus(t){const e=document.getElementById('mvStatus');if(e)e.textContent=t;}
+function mvRefresh(){
+ const have=Object.keys(mvSamples);
+ const e=document.getElementById('mvHave'); if(!e)return;
+ e.textContent=have.length?('Captured on this phone for '+mvAccount()+': '+have.sort().join(', ')+'. Choose "My Voice" in the Voice list above and tap Sing it.')
+  :'No voice samples yet. Record the five vowels — low, middle, and high if you can — and your announcement.';
+}
+function mvTone(freq,secs){
+ ensureAudio();ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();
+ o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.18,ctx.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+secs);o.connect(g);g.connect(ctx.destination);
+ o.start();o.stop(ctx.currentTime+secs+.05);
+}
+async function mvRecord(key,seconds,label){
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});
+  const rec=new MediaRecorder(stream),chunks=[];
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  const done=new Promise(r=>rec.onstop=r);
+  mvStatus('Recording '+label+' — hold it steady…');
+  rec.start(); setTimeout(()=>{try{rec.stop();}catch(e){}},seconds*1000);
+  await done; stream.getTracks().forEach(t=>t.stop());
+  const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+  await mvPut(key,blob); mvSamples[key]=await blob.arrayBuffer(); mvBuffers={};
+  mvRefresh(); mvStatus('Saved '+label+' on this phone. It never leaves the phone unless you export it.');
+ }catch(e){mvStatus('Microphone not allowed or recording failed: '+(e&&e.message?e.message:e));}
+}
+const _singNoteSynth=singNote;
+singNote=function(ac,dest,n,t0,voice){
+ if(voice!=='myvoice')return _singNoteSynth(ac,dest,n,t0,voice);
+ const line=(singPlan&&singPlan.lines[n.line])?singPlan.lines[n.line].text:'';
+ // Actual recorded announcement / closing, once per line
+ if(n.spoken){
+  const key=/arriving soon/i.test(line)?'closing':'announcement';
+  if(mvSamples[key]){
+   if(mvSpokenPlayed[n.line]===t0)return; mvSpokenPlayed[n.line]=t0;
+   mvDecode(ac,key).then(buf=>{if(!buf)return;const s=ac.createBufferSource();s.buffer=buf;
+    const g=ac.createGain();g.gain.value=1;s.connect(g);g.connect(dest);s.start(Math.max(ac.currentTime||0,t0+n.t));});
+   return;
+  }
+  return _singNoteSynth(ac,dest,n,t0,'deep');
+ }
+ const freq=instMidiFreq(n.midi);
+ // Nearest captured pitch for this vowel = least shifting, most like him
+ let best=null;
+ Object.keys(MV_PITCHES).forEach(p=>{const k=n.vowel+'-'+p; if(mvSamples[k]){const d=Math.abs(Math.log2(freq/MV_PITCHES[p])); if(!best||d<best.d)best={key:k,f:MV_PITCHES[p],d:d};}});
+ if(!best){ // any vowel beats no voice
+  const any=Object.keys(mvSamples).find(k=>/^[aeiou]-/.test(k));
+  if(any)best={key:any,f:MV_PITCHES[any.split('-')[1]]||164.8,d:9};
+ }
+ if(!best)return _singNoteSynth(ac,dest,n,t0,'deep');
+ const ck=(ac===ctx?'live':'off')+best.key, buf=mvBuffers[ck];
+ if(!buf){mvDecode(ac,best.key);return _singNoteSynth(ac,dest,n,t0,'deep');}
+ const t=t0+n.t,s=ac.createBufferSource(); s.buffer=buf;
+ s.playbackRate.value=Math.max(.5,Math.min(2.2,freq/best.f));
+ s.loop=true; s.loopStart=Math.min(.35,buf.duration*.25); s.loopEnd=Math.max(s.loopStart+.1,buf.duration-.25);
+ const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=5200;
+ const g=ac.createGain();
+ g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.95,t+.04);
+ g.gain.setValueAtTime(.95,t+Math.max(.05,n.dur-.06)); g.gain.exponentialRampToValueAtTime(.001,t+n.dur);
+ s.connect(f); f.connect(g); g.connect(dest);
+ s.start(t,Math.min(.2,buf.duration*.15)); s.stop(t+n.dur+.05);
+ if(/[stkpchf]/.test(n.cons))_singNoteSynth(ac,dest,Object.assign({},n,{dur:.05}),t0,'deep');
+};
+// Pre-decode samples before live play / export so the first notes are his
+const _singPlayBase=singPlay;
+singPlay=async function(){
+ if(document.getElementById('singVoice').value==='myvoice'){
+  ensureAudio(); if(!Object.keys(mvSamples).length)await mvLoadAll();
+  for(const k of Object.keys(mvSamples))await mvDecode(ctx,k);
+  if(!Object.keys(mvSamples).length){singStatus('No voice samples yet — record your vowels in My Voice below first. Singing with the synth singer this time.');}
+ }
+ return _singPlayBase();
+};
+(function(){
+ const sel=document.getElementById('singVoice');
+ if(sel){const o=document.createElement('option');o.value='myvoice';o.textContent='My Voice (my samples)';sel.appendChild(o);}
+ const anchor=document.getElementById('soundBankInfo'); if(!anchor)return;
+ const d=document.createElement('div');
+ let rows='';
+ Object.keys(MV_VOWELS).forEach(v=>{
+  rows+='<div class="row"><b style="min-width:70px">"'+MV_VOWELS[v]+'"</b>'+
+   Object.keys(MV_PITCHES).map(p=>'<button class="secondary" data-mv="'+v+'-'+p+'">\u25CF '+p+'</button>').join('')+'</div>';
+ });
+ d.innerHTML='<h3>My Voice — sing with my own voice</h3>'+
+ '<p class="small">Private, on this phone only, under your account. Your voice never leaves the phone unless you export a voice pack yourself. Plain truth: this is your sampled voice — your timbre and grain, melody true, words carried on the vowels you recorded. It is not studio AI cloning and not your Suno voice; true cloning is still the future goal with a service and your own key.</p>'+
+ '<p class="small">How: tap a vowel button, hear the guide tone, then sing that vowel steady at that pitch for the recording. Quiet room, phone a hand-span away. Five vowels at middle pitch is enough to start; low and high make it sound more like you across the melody.</p>'+rows+
+ '<div class="row"><button class="secondary" id="mvAnnounce">\u25CF Announcement: "The Man Born In The Mud"</button>'+
+ '<button class="secondary" id="mvClosing">\u25CF Closing line</button></div>'+
+ '<label>Or cut a sample from a recording of yourself (clean mic sounds best — mixed songs carry the instruments with them) '+
+ '<select id="mvImportVowel"><option value="a-mid">as "ah" middle</option><option value="e-mid">as "eh" middle</option><option value="i-mid">as "ee" middle</option><option value="o-mid">as "oh" middle</option><option value="u-mid">as "oo" middle</option></select>'+
+ '<input id="mvImportFile" type="file" accept="audio/*"></label>'+
+ '<div class="row"><button class="secondary" id="mvExport">\u2B07 Export voice pack</button>'+
+ '<label class="small">Import pack <input id="mvImportPack" type="file" accept=".json,application/json"></label>'+
+ '<button class="secondary" id="mvDelete">Delete my voice from this phone</button></div>'+
+ '<p class="small" id="mvHave"></p><p class="small" id="mvStatus"></p>';
+ anchor.parentNode.appendChild(d);
+ d.querySelectorAll('[data-mv]').forEach(b=>b.onclick=async()=>{
+  const key=b.dataset.mv,v=key.split('-')[0],p=key.split('-')[1];
+  mvStatus('Guide tone — match this pitch, then sing "'+MV_VOWELS[v]+'"…');
+  mvTone(MV_PITCHES[p],1.1);
+  setTimeout(()=>mvRecord(key,3,'"'+MV_VOWELS[v]+'" '+p),1250);
+ });
+ document.getElementById('mvAnnounce').onclick=()=>mvRecord('announcement',4,'your announcement');
+ document.getElementById('mvClosing').onclick=()=>mvRecord('closing',5,'your closing line');
+ document.getElementById('mvImportFile').onchange=async e=>{
+  const file=e.target.files[0]; if(!file)return;
+  const key=document.getElementById('mvImportVowel').value;
+  await mvPut(key,file); mvSamples[key]=await file.arrayBuffer(); mvBuffers={}; mvRefresh();
+  mvStatus('Sample saved as '+key+'. A mixed song carries its instruments — clean mic capture sounds best.');
+ };
+ document.getElementById('mvExport').onclick=async()=>{
+  const pack={kind:'seraphiym-voice-pack',account:mvAccount(),samples:{}};
+  for(const k of Object.keys(mvSamples)){
+   const bytes=new Uint8Array(mvSamples[k]); let bin='';
+   for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+   pack.samples[k]=btoa(bin);
+  }
+  saveBlob(new Blob([JSON.stringify(pack)],{type:'application/json'}),'my-voice-pack.json',mvStatus);
+  mvStatus('Voice pack exported by your hand — '+Object.keys(pack.samples).length+' samples. Keep it private.');
+ };
+ document.getElementById('mvImportPack').onchange=async e=>{
+  const file=e.target.files[0]; if(!file)return;
+  try{const pack=JSON.parse(await file.text());
+   for(const k of Object.keys(pack.samples||{})){
+    const bin=atob(pack.samples[k]),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    await mvPut(k,new Blob([bytes])); mvSamples[k]=bytes.buffer;
+   }
+   mvBuffers={}; mvRefresh(); mvStatus('Voice pack imported on this phone.');
+  }catch(err){mvStatus('That pack could not be read: '+err.message);}
+ };
+ document.getElementById('mvDelete').onclick=async()=>{
+  if(!confirm('Delete your voice samples from this phone?'))return;
+  const db=await mvDb(); const store=db.transaction('samples','readwrite').objectStore('samples');
+  const keys=await new Promise(r=>{const q=store.getAllKeys();q.onsuccess=()=>r(q.result);});
+  keys.filter(k=>String(k).startsWith(mvAccount()+'|')).forEach(k=>db.transaction('samples','readwrite').objectStore('samples').delete(k));
+  mvSamples={}; mvBuffers={}; mvRefresh(); mvStatus('Your voice samples are deleted from this phone.');
+ };
+ const sp=document.getElementById('singPlayBtn'); if(sp)sp.onclick=()=>singPlay();
+ mvLoadAll();
+})();
 </script>
 
 </body>
