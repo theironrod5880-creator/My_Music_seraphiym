@@ -860,10 +860,51 @@ public class MainActivity extends Activity {
                     c.setConnectTimeout(20000); c.setReadTimeout(110000);
                     c.setDoOutput(true); c.setInstanceFollowRedirects(false);
                     JSONObject h = new JSONObject(headersJson == null ? "{}" : headersJson);
-                    String[] allowed = {"Content-Type", "Authorization", "x-api-key",
+                    String[] allowed = {"Content-Type", "Authorization", "x-api-key", "x-goog-api-key",
                         "anthropic-version", "anthropic-dangerous-direct-browser-access"};
                     for (String name : allowed) if (h.has(name)) c.setRequestProperty(name, h.optString(name));
                     try (OutputStream os = c.getOutputStream()) { os.write(body.getBytes(StandardCharsets.UTF_8)); }
+                    status = c.getResponseCode();
+                    InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream();
+                    if (in != null) {
+                        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                        byte[] chunk = new byte[8192]; int n;
+                        while ((n = in.read(chunk)) > 0 && buf.size() < 2097152) buf.write(chunk, 0, n);
+                        in.close(); out = buf.toString("UTF-8");
+                    }
+                } catch (Exception e) {
+                    status = 0;
+                    try { out = new JSONObject().put("message", String.valueOf(e.getMessage())).toString(); }
+                    catch (Exception ignored) { out = ""; }
+                } finally { if (c != null) c.disconnect(); }
+                String result;
+                try { result = new JSONObject().put("status", status).put("body", out).toString(); }
+                catch (Exception e) { result = "{\"status\":0,\"body\":\"\"}"; }
+                final String js = "window.__aiNativeDone && window.__aiNativeDone("
+                    + JSONObject.quote(id) + "," + JSONObject.quote(result) + ");";
+                runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(js, null); });
+            }).start();
+        }
+
+        // "Find my models": one https GET (Google's models list), same
+        // token gate and header whitelist. The key rides in a header the
+        // page built, never in the URL; nothing is logged or stored.
+        @JavascriptInterface
+        public void getJson(String token, String id, String url, String headersJson) {
+            if (!bridgeAllowed(token) || id == null || !id.matches("[A-Za-z0-9]{1,40}")) return;
+            new Thread(() -> {
+                int status = 0; String out = "";
+                javax.net.ssl.HttpsURLConnection c = null;
+                try {
+                    if (url == null || !url.toLowerCase().startsWith("https://")) throw new Exception("https only");
+                    c = (javax.net.ssl.HttpsURLConnection) new java.net.URL(url).openConnection();
+                    c.setRequestMethod("GET");
+                    c.setConnectTimeout(20000); c.setReadTimeout(60000);
+                    c.setInstanceFollowRedirects(false);
+                    JSONObject h = new JSONObject(headersJson == null ? "{}" : headersJson);
+                    String[] allowed = {"Content-Type", "Authorization", "x-api-key", "x-goog-api-key",
+                        "anthropic-version", "anthropic-dangerous-direct-browser-access"};
+                    for (String name : allowed) if (h.has(name)) c.setRequestProperty(name, h.optString(name));
                     status = c.getResponseCode();
                     InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream();
                     if (in != null) {
