@@ -35,7 +35,7 @@ The build does not claim a public network that does not exist yet. Posts save on
 
 ### Power
 
-The feed gives the project the strong public form Earl asked for: vertical posts, stories, create flow, inbox, profile grid, and a side menu. The power stays under the conscience floor: Bryar checked, love, wisdom, justice, power.
+The feed gives the project the strong public form asked for: vertical posts, stories, create flow, inbox, profile grid, and a side menu. The power stays under the conscience floor: Bryar checked, love, wisdom, justice, power.
 
 ## Fixes and improvements made
 

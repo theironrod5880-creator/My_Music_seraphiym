@@ -414,6 +414,19 @@ public class MainActivity extends Activity {
             }
             return;
         }
+        if (requestCode == 46) {
+            // 6.10 voice typing result (system recognizer UI)
+            java.util.ArrayList<String> heard = (data == null) ? null
+                : data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+            if (resultCode == RESULT_OK && heard != null && !heard.isEmpty()) {
+                voiceResultToJs(heard.get(0), "");
+            } else if (resultCode == RESULT_CANCELED) {
+                voiceResultToJs("", "cancelled — nothing typed");
+            } else {
+                voiceResultToJs("", "the recognizer returned no words");
+            }
+            return;
+        }
         if (requestCode == 45) {
             if (resultCode == RESULT_OK && data != null && data.getData() != null) {
                 storageTreeUri = data.getData();
@@ -928,6 +941,105 @@ public class MainActivity extends Activity {
         }
     }
 
+    // 6.10 voice typing + audible Bryar (the ruling, 2026-12-11). Voice typing uses
+    // the system RecognizerIntent UI, so the app itself never holds the mic
+    // for it; speech is the phone's own TextToSpeech device voice.
+    private android.speech.tts.TextToSpeech tts;
+    private volatile boolean ttsReady = false;
+    private volatile String ttsStatus = "not-started";
+    private volatile String ttsPending = null;
+    private volatile float ttsRate = 1.0f;
+    private volatile float ttsPitch = 1.0f;
+
+    private void voiceResultToJs(String text, String error) {
+        final String js = "window.__wfVoiceResult&&window.__wfVoiceResult("
+            + JSONObject.quote(text == null ? "" : text) + ","
+            + JSONObject.quote(error == null ? "" : error) + ");";
+        runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(js, null); });
+    }
+
+    public class SpeechBridge {
+        @JavascriptInterface
+        public String startVoiceTyping(String token) {
+            if (!bridgeAllowed(token)) return "blocked";
+            Intent intent = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT,
+                "Speak — it types where you were writing");
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            if (intent.resolveActivity(getPackageManager()) == null) {
+                return "unavailable: no speech recognizer on this phone";
+            }
+            runOnUiThread(() -> {
+                try { startActivityForResult(intent, 46); }
+                catch (Exception e) { voiceResultToJs("", "could not open voice typing: " + safe(e.getMessage())); }
+            });
+            return "listening";
+        }
+
+        @JavascriptInterface
+        public String speak(String token, String text, double rate, double pitch) {
+            if (!bridgeAllowed(token)) return "blocked";
+            if (text == null || text.trim().isEmpty()) return "nothing to say";
+            ttsRate = (float) Math.max(0.5, Math.min(2.0, rate));
+            ttsPitch = (float) Math.max(0.5, Math.min(2.0, pitch));
+            final String say = text.length() > 3500 ? text.substring(0, 3500) : text;
+            runOnUiThread(() -> {
+                if (tts == null) {
+                    ttsStatus = "starting";
+                    ttsPending = say;
+                    tts = new android.speech.tts.TextToSpeech(MainActivity.this, status -> {
+                        if (status == android.speech.tts.TextToSpeech.SUCCESS && tts != null) {
+                            int lang = tts.setLanguage(java.util.Locale.getDefault());
+                            if (lang == android.speech.tts.TextToSpeech.LANG_MISSING_DATA
+                                    || lang == android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED) {
+                                ttsStatus = "unavailable: phone voice has no data for this language";
+                                ttsPending = null;
+                                return;
+                            }
+                            ttsReady = true;
+                            ttsStatus = "ready";
+                            if (ttsPending != null) { String p = ttsPending; ttsPending = null; speakNow(p); }
+                        } else {
+                            ttsStatus = "unavailable: no text-to-speech engine on this phone";
+                            ttsPending = null;
+                        }
+                    });
+                } else if (ttsReady) {
+                    speakNow(say);
+                } else if ("starting".equals(ttsStatus)) {
+                    ttsPending = say;
+                }
+            });
+            return ttsStatus;
+        }
+
+        private void speakNow(String text) {
+            if (tts == null || !ttsReady) return;
+            tts.setSpeechRate(ttsRate);
+            tts.setPitch(ttsPitch);
+            tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "bryar");
+        }
+
+        @JavascriptInterface
+        public void stopSpeaking(String token) {
+            if (!bridgeAllowed(token)) return;
+            ttsPending = null;
+            runOnUiThread(() -> { if (tts != null) tts.stop(); });
+        }
+
+        @JavascriptInterface
+        public boolean isSpeaking(String token) {
+            return bridgeAllowed(token) && tts != null && ttsReady && tts.isSpeaking();
+        }
+
+        @JavascriptInterface
+        public String speechStatus(String token) {
+            return bridgeAllowed(token) ? ttsStatus : "blocked";
+        }
+    }
+
     private boolean bridgeAllowed(String token) { return token != null && token.equals(bridgeToken); }
 
     @Override
@@ -969,6 +1081,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new ShareBridge(), "AndroidShare");
         webView.addJavascriptInterface(new ExternalBridge(), "AndroidExternal");
         webView.addJavascriptInterface(new AiHttpBridge(), "AndroidAi");
+        webView.addJavascriptInterface(new SpeechBridge(), "AndroidSpeech");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {

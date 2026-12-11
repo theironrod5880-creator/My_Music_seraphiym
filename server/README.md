@@ -31,7 +31,7 @@ into Postgres by themselves. After switching to Postgres, everyone
 re-registers and re-posts. Keep a copy of the old JSON file if the posts in
 it matter.
 
-## Deploy on Render (free tier) — Earl's taps
+## Deploy on Render (free tier) — your taps
 
 1. On render.com, sign in with GitHub.
 2. New → Blueprint, choose the `My_Music_seraphiym` repo, Apply.
@@ -47,7 +47,7 @@ database expires — check render.com/pricing for the current length, about
 $6/month after that) and the free web service sleeps after 15 minutes idle
 (about $7/month for always-on). Media storage is not included here.
 
-## Media (R2) — Earl's step, not built yet
+## Media (R2) — your step, not built yet
 
 The server accepts an optional `media_url` on post creation and returns it
 on posts, but there is no upload endpoint. To add photo/video uploads:
