@@ -331,6 +331,17 @@
   .directory-grid button.active{background:var(--accent);color:#17112f}
   main{padding-bottom:96px!important}
 </style>
+
+<script>
+// 6.4 external links: Facebook/TikTok/Instagram/YouTube and every other app link
+// open in the real app or browser, never inside this app's sandboxed frame.
+window.openExternal=function(u){if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;
+  if(window.AndroidExternal&&AndroidExternal.openExternal){AndroidExternal.openExternal(u);return;}
+  window.open(u,'_blank');};
+window.openInApp=function(u){if(typeof brOpen==='function')brOpen(u);};
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href^="http"]'):null;
+  if(a){e.preventDefault();window.openExternal(a.getAttribute('href'));}},true);
+</script>
 </head>
 <body>
 <header>
@@ -2176,7 +2187,7 @@ const presetShortcuts = [
 ];
 function loadShortcuts(){ try{ return JSON.parse(localStorage.getItem('seraphiym_shortcuts') || '[]'); }catch(e){ return []; } }
 function saveShortcuts(list){ localStorage.setItem('seraphiym_shortcuts', JSON.stringify(list)); }
-function openShortcut(url){ openTab('home'); const u = normalizeUrl(url); $('browserUrl').value = u; $('browserFrame').src = u; }
+function openShortcut(url){ const u = normalizeUrl(url); if(window.openExternal && /facebook|tiktok|instagram|youtube|youtu\.be|suno\.com|github\.com|jw\.org/i.test(u)){window.openExternal(u);return;} openTab('home'); $('browserUrl').value = u; $('browserFrame').src = u; }
 function renderShortcuts(){
   const q = ($('shortcutSearch').value || '').toLowerCase();
   const list = loadShortcuts().filter(s => !q || (s.name + ' ' + s.url + ' ' + s.category + ' ' + s.note).toLowerCase().includes(q));
@@ -2900,10 +2911,10 @@ $('browserVoice').addEventListener('click', () => {
   const rec = new Rec(); rec.lang = 'en-US'; rec.onresult = e => { $('browserSearch').value = e.results[0][0].transcript; browserSearchGo(); }; rec.onerror = () => { $('browserStartStatus').textContent = 'Voice search stopped.'; }; rec.start();
 });
 
-$('browserGo').addEventListener('click', () => { const u = normalizeUrl($('browserUrl').value); if(u) $('browserFrame').src = u; });
+$('browserGo').addEventListener('click', () => { const u = normalizeUrl($('browserUrl').value); if(!u)return; if(/facebook|tiktok|instagram|youtube|youtu\.be|suno\.com|github\.com|jw\.org/i.test(u)){window.openExternal(u);return;} $('browserFrame').src = u; });
 $('browserBack').addEventListener('click', () => { try{ $('browserFrame').contentWindow.history.back(); }catch(e){} });
 $('browserReload').addEventListener('click', () => { try{ $('browserFrame').contentWindow.location.reload(); }catch(e){ $('browserFrame').src = $('browserFrame').src; } });
-document.querySelectorAll('[data-url]').forEach(b => b.addEventListener('click', () => { $('browserUrl').value = b.dataset.url; $('browserFrame').src = b.dataset.url; }));
+document.querySelectorAll('[data-url]').forEach(b => b.addEventListener('click', () => { window.openExternal(b.dataset.url); }));
 
 
 function loadAccountSettings(){ try{ return JSON.parse(localStorage.getItem('seraphiym_account') || '{}'); }catch(e){ return {}; } }

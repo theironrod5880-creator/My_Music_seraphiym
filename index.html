@@ -106,6 +106,17 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 .tt-bottom button{line-height:1.2;padding:4px 2px}
 .tt-input{width:100%;box-sizing:border-box;background:#05030d;color:#fff;border:1px solid #4c3a9e;border-radius:12px;padding:11px;margin:6px 0}
 </style>
+
+<script>
+// 6.4 external links: Facebook/TikTok/Instagram/YouTube and every other app link
+// open in the real app or browser, never inside this app's sandboxed frame.
+window.openExternal=function(u){if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;
+  if(window.AndroidExternal&&AndroidExternal.openExternal){AndroidExternal.openExternal(u);return;}
+  window.open(u,'_blank');};
+window.openInApp=function(u){if(typeof brOpen==='function')brOpen(u);};
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href^="http"]'):null;
+  if(a){e.preventDefault();window.openExternal(a.getAttribute('href'));}},true);
+</script>
 </head>
 <body>
 <div id="loginGate" style="position:fixed;inset:0;z-index:1000;background:#070313;color:#fff;display:none;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">
@@ -317,7 +328,7 @@ body.tt-open #ttApp{display:flex;flex-direction:column}
 <h2>Internet Browser</h2>
 <div class="row"><button class="secondary" id="brBack">Back</button><button class="secondary" id="brFwd">Forward</button><button class="secondary" id="brReload">Reload</button></div>
 <label>Address <input id="brUrl" placeholder="example.com"></label>
-<div class="row"><button id="brGo">Go</button></div>
+<div class="row"><button id="brGo">Go</button><button id="brOpenExternal" class="secondary" title="Open this page in its own app or browser">Open in app</button></div>
 <div class="row"><button class="secondary" data-br="https://www.google.com">Google</button><button class="secondary" data-br="https://www.youtube.com">YouTube</button><button class="secondary" data-br="https://github.com/theironrod5880-creator">GitHub</button><button class="secondary" data-br="https://suno.com/@borninthemud">Suno</button></div>
 <iframe id="brFrame" style="width:100%;height:55vh;border:1px solid var(--line);border-radius:10px;background:#fff" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
 <p class="small">Some sites refuse to open inside other apps. If a page stays blank, that site is blocking the in-app window.</p>
@@ -1901,8 +1912,9 @@ bryarSay=function(t){bryarSayBar(t);const r=document.getElementById('bryarBarRep
 
 // ===== Internet Browser tab =====
 const brFrame=document.getElementById('brFrame');
-function brOpen(u){if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;document.getElementById('brUrl').value=u;brFrame.src=u;}
+function brOpen(u){if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;var h='';try{h=new URL(u).hostname.toLowerCase();}catch(e){}if(/facebook|fb\.com|tiktok|instagram|youtube|youtu\.be|suno\.com|github\.com|jw\.org|google\.com|play\.google/.test(h)){window.openExternal(u);return;}document.getElementById('brUrl').value=u;brFrame.src=u;}
 document.getElementById('brGo').onclick=()=>brOpen(document.getElementById('brUrl').value.trim());
+document.getElementById('brOpenExternal').onclick=()=>window.openExternal(document.getElementById('brUrl').value.trim());
 document.getElementById('brUrl').addEventListener('keydown',e=>{if(e.key==='Enter')brOpen(e.target.value.trim());});
 document.getElementById('brBack').onclick=()=>{try{brFrame.contentWindow.history.back();}catch(e){}};
 document.getElementById('brFwd').onclick=()=>{try{brFrame.contentWindow.history.forward();}catch(e){}};
@@ -2544,13 +2556,13 @@ loadServerPosts();
 // ===== Public account sharing =====
 const PUBLIC_HOME='https://theironrod5880-creator.github.io/My_Music_seraphiym/';
 function shareToAccount(name){doShare('My Music Seraphiym','Seraphiym is live — songs, testimony, and Bible study in one public feed. '+name,PUBLIC_HOME)}
-document.getElementById('shareFacebookBtn').onclick=()=>{showTab('Browser');if(typeof brOpen==='function')brOpen('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(PUBLIC_HOME));shareOut('Facebook share opened.')};
+document.getElementById('shareFacebookBtn').onclick=()=>{window.openExternal('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(PUBLIC_HOME));shareOut('Facebook share opened in the Facebook app.')};
 document.getElementById('shareTikTokBtn').onclick=()=>shareToAccount('TikTok @man.born.in.the.mud');
 document.getElementById('shareInstagramBtn').onclick=()=>shareToAccount('Instagram');
 document.getElementById('shareYouTubeBtn').onclick=()=>shareToAccount('YouTube');
 document.getElementById('shareMessengerBtn').onclick=()=>shareToAccount('Messenger');
-document.getElementById('openFbPageBtn').onclick=()=>{showTab('Browser');if(typeof brOpen==='function')brOpen('https://www.facebook.com/profile.php?id=61595423010922')};
-document.getElementById('openTikTokBtn').onclick=()=>{showTab('Browser');if(typeof brOpen==='function')brOpen('https://www.tiktok.com/@man.born.in.the.mud')};
+document.getElementById('openFbPageBtn').onclick=()=>{window.openExternal('https://www.facebook.com/profile.php?id=61595423010922')};
+document.getElementById('openTikTokBtn').onclick=()=>{window.openExternal('https://www.tiktok.com/@man.born.in.the.m')};
 document.getElementById('acctFbBtn').onclick=()=>document.getElementById('openFbPageBtn').click();
 document.getElementById('acctTikTokBtn').onclick=()=>document.getElementById('openTikTokBtn').click();
 document.getElementById('acctShareAllBtn').onclick=()=>shareToAccount('public home page');

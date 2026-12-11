@@ -142,6 +142,26 @@ public class MainActivity extends Activity {
     }
 
 
+
+    public class ExternalBridge {
+        @JavascriptInterface
+        public void openExternal(String url) {
+            if (url == null || url.trim().isEmpty()) return;
+            String u = url.trim();
+            if (!u.startsWith("http://") && !u.startsWith("https://")) u = "https://" + u;
+            final String target = u;
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(target));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(Intent.createChooser(i, "Open in"));
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "Could not open: " + safe(e.getMessage()), Toast.LENGTH_LONG).show());
+                }
+            });
+        }
+    }
+
     public class ShareBridge {
         @JavascriptInterface public void shareText(String title, String text, String url) {
             try {
@@ -857,6 +877,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new StorageBridge(), "AndroidStorage");
         webView.addJavascriptInterface(new LocalSourcesBridge(), "AndroidLocalSources");
         webView.addJavascriptInterface(new ShareBridge(), "AndroidShare");
+        webView.addJavascriptInterface(new ExternalBridge(), "AndroidExternal");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -928,7 +949,7 @@ public class MainActivity extends Activity {
 
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         webView.clearCache(true);
-        if (!handleOAuthIntent(getIntent())) webView.loadUrl("file:///android_asset/index.html?v=62");
+        if (!handleOAuthIntent(getIntent())) webView.loadUrl("file:///android_asset/index.html?v=64");
     }
 
     @Override protected void onSaveInstanceState(Bundle outState) {
