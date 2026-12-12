@@ -4189,7 +4189,7 @@ main{padding-bottom:calc(16px + var(--uni-bar))!important;scroll-padding-bottom:
 
 </style>
 <script>
-window.UNI={"app": "main", "admin": true, "name": "My Music Seraphiym Admin", "version": "6.19", "v": 619};
+window.UNI={"app": "main", "admin": true, "name": "My Music Seraphiym Admin", "version": "6.20", "v": 620};
 /* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
    One key for every app. Canonical localStorage keys (never rename):
    seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
@@ -6130,7 +6130,7 @@ function buildNav(){
   var scrim=document.createElement('div'); scrim.id='sideNavScrim'; scrim.setAttribute('aria-hidden','true');
   scrim.addEventListener('click',function(){closeNav();});
   var nav=document.createElement('aside'); nav.id='sideNav'; nav.setAttribute('role','navigation'); nav.setAttribute('aria-label','Seraphiym menu');
-  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.19</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
+  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.20</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
    +'<div class="side-hide-row"><button type="button" id="sideNavHideTabs" aria-pressed="false">Hide all tabs</button></div>'
    +'<div class="side-groups">';
   for(var gi=0;gi<GROUPS.length;gi++){
@@ -8968,6 +8968,133 @@ window.SeraphiymHome={open:openHome,close:closeHome,
  refresh:refresh,
  posts:function(){return posts.slice();},
  index:function(){return idx;}};
+})();
+</script>
+
+<style id="feed-page-620-css">
+/* 6.20 FEED PAGE FIX (Earl screenshot Post 1 of 5 lyrics wall):
+   THIS page is now the multimedia player / public feed (Main home).
+   Old lyrics-wall feed removed from the front; header rows cannot overlap. */
+#ttApp,#ttOpen{display:none!important}
+#topOverlay{overflow:hidden!important}
+#topOverlay>*{flex:0 0 auto!important;min-height:0}
+#topOverlay>header p.sub{display:none!important}
+#topOverlay .tt-top{display:none!important}
+body.main620 #topOverlay #taskBar,body.main620 #topOverlay #taskConfirm,
+body.main620 #topOverlay #bryarBar,body.main620 #topOverlay #topMediaRow,
+body.main620 #topOverlay #tabBar,body.main620 #topOverlay #uniBar,
+body.main620 #topOverlay #navBar,body.main620 #topOverlay #wfDock{display:none!important}
+#homeStep1 .hs-feedbar{flex:0 0 auto;display:flex;align-items:center;gap:6px;
+ padding:6px 8px;background:#120b24;border-bottom:1px solid rgba(232,185,62,.4);
+ overflow-x:auto;scrollbar-width:none}
+#homeStep1 .hs-feedbar::-webkit-scrollbar{display:none}
+#homeStep1 .hs-feedbar .live{flex:0 0 auto;background:#e0245e;color:#fff;
+ font-weight:900;font-size:11px;border-radius:6px;padding:4px 7px;letter-spacing:.06em}
+#homeStep1 .hs-feedbar button{flex:0 0 auto;min-height:40px;border:0;background:none;
+ color:#cfc7e8;font:inherit;font-weight:800;font-size:14px;padding:4px 8px;cursor:pointer}
+#homeStep1 .hs-feedbar button.on{color:#fff;border-bottom:3px solid #e8b93e}
+#homeStep1 .hs-feedbar .make{margin-left:auto;background:#e8b93e;color:#17102e;
+ border-radius:999px;padding:6px 14px}
+#homeStep1 .hs-stories{flex:0 0 auto;display:flex;gap:14px;padding:8px 12px 6px;
+ background:#0b0714;overflow-x:auto;scrollbar-width:none}
+#homeStep1 .hs-stories::-webkit-scrollbar{display:none}
+#homeStep1 .hs-story{flex:0 0 auto;width:64px;text-align:center;background:none;border:0;
+ color:#fff;font:inherit;cursor:pointer;padding:0}
+#homeStep1 .hs-story .ring{display:grid;place-items:center;width:52px;height:52px;
+ margin:0 auto;border-radius:50%;font-size:22px;font-weight:900;color:#17102e;
+ background:linear-gradient(140deg,#38bdf8,#a855f7,#f59e0b);
+ border:3px solid #22d3ee;box-sizing:border-box}
+#homeStep1 .hs-story span{display:block;margin-top:3px;font-size:10px;font-weight:700;
+ line-height:1.15;overflow-wrap:anywhere}
+#homeStep1 #hsCaption{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+<script id="feed-page-620-js">
+/* 6.20: Main multimedia player/public feed IS this page.
+   Old ttApp lyrics-wall feed: hidden, and any attempt to open it
+   (Open Feed button, Bryar "open the feed", profile/inbox/friends)
+   lands on Main instead. Keys untouched — no storage names changed. */
+(function(){
+'use strict';
+if(window.__feed620)return; window.__feed620=true;
+function el(id){return document.getElementById(id);}
+var mode='foryou';
+function homeOpen(){
+ var h=el('homeStep1');
+ return !!(h&&h.classList.contains('open'));
+}
+function syncBody(){
+ document.body.classList.toggle('main620',homeOpen());
+}
+function openMain(){
+ document.body.classList.remove('tt-open');
+ if(window.SeraphiymHome&&window.SeraphiymHome.open)window.SeraphiymHome.open();
+ syncBody();
+}
+/* Feed tabs + story circles, clean, inside the player (not the header). */
+function buildBar(){
+ var home=el('homeStep1');if(!home||el('hsFeedBar'))return;
+ var bar=document.createElement('div');bar.className='hs-feedbar';bar.id='hsFeedBar';
+ bar.setAttribute('aria-label','Public feed');
+ bar.innerHTML='<span class="live">LIVE</span>'
+  +'<button type="button" data-hs-mode="following">Following</button>'
+  +'<button type="button" data-hs-mode="foryou" class="on">For You</button>'
+  +'<button type="button" data-hs-mode="friends">Friends</button>'
+  +'<button type="button" class="make" id="hsMake">Make music</button>';
+ var stories=document.createElement('div');stories.className='hs-stories';stories.id='hsStories';
+ stories.setAttribute('aria-label','Stories');
+ stories.innerHTML=
+  '<button type="button" class="hs-story" id="hsStoryCreate"><span class="ring">＋</span><span>Create</span></button>'
+  +'<button type="button" class="hs-story" id="hsStoryMan"><span class="ring">♪</span><span>@man born in the mud</span></button>'
+  +'<button type="button" class="hs-story" id="hsStoryBryar"><span class="ring">B</span><span>Bryar</span></button>';
+ var bryar=home.querySelector('.hs-bryar');
+ if(bryar&&bryar.nextSibling){home.insertBefore(stories,bryar.nextSibling);
+  home.insertBefore(bar,bryar.nextSibling);}
+ else{home.insertBefore(stories,home.firstChild);home.insertBefore(bar,home.firstChild);}
+ bar.querySelectorAll('[data-hs-mode]').forEach(function(b){
+  b.onclick=function(){
+   mode=b.dataset.hsMode;
+   bar.querySelectorAll('[data-hs-mode]').forEach(function(x){
+    x.classList.toggle('on',x===b);});
+   var chip=el('hsChip');
+   if(chip)chip.textContent='🏠 Main · '+(mode==='foryou'?'For You':
+    mode==='following'?'Following':'Friends');
+   if(window.SeraphiymHome&&window.SeraphiymHome.refresh)
+    window.SeraphiymHome.refresh();
+  };
+ });
+ el('hsMake').onclick=function(){
+  if(window.SeraphiymHome)window.SeraphiymHome.close();syncBody();
+  if(typeof showTab==='function')showTab('Song');
+ };
+ el('hsStoryCreate').onclick=function(){
+  var c=el('hsCompose');if(c)c.click();
+ };
+ el('hsStoryMan').onclick=openMain;
+ el('hsStoryBryar').onclick=function(){
+  var a=el('hsAsk');if(a)a.click();
+ };
+}
+/* Old feed can never become home again. */
+function guard(){
+ if(document.body.classList.contains('tt-open'))openMain();
+ buildBar();syncBody();
+}
+try{
+ new MutationObserver(function(){guard();})
+  .observe(document.body,{attributes:true,attributeFilter:['class']});
+}catch(e){}
+document.addEventListener('click',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('#ttOpen')){e.preventDefault();e.stopPropagation();openMain();return;}
+ setTimeout(syncBody,60);
+},true);
+function install(){buildBar();openMain();guard();}
+if(document.readyState==='loading')
+ document.addEventListener('DOMContentLoaded',install);
+else install();
+[300,900,1800,3200].forEach(function(t){setTimeout(guard,t);});
+window.FeedPage620={open:openMain,mode:function(){return mode;},
+ homeOpen:homeOpen};
 })();
 </script>
 </body>
