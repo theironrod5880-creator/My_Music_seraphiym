@@ -1212,6 +1212,17 @@ public class MainActivity extends Activity {
         s.setAllowFileAccessFromFileURLs(false);
         s.setAllowUniversalAccessFromFileURLs(false);
         s.setSafeBrowsingEnabled(true);
+        // 6.14 fit: honour the pages' width=device-width viewport, cap
+        // system large-font zoom so layout never runs wider than the
+        // phone, and disable pinch zoom (a stuck zoom clipped the
+        // right edge in Earl's 2026-12-11 screenshot).
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(false);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        float fontScale = getResources().getConfiguration().fontScale;
+        s.setTextZoom(Math.min(115, Math.max(100, Math.round(fontScale * 100))));
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
         webView.addJavascriptInterface(new Saver(), "AndroidSaver");
@@ -1307,7 +1318,7 @@ public class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         webView.clearCache(true);
         boolean sharedIn = isShareIntent(getIntent());
-        if (!handleOAuthIntent(getIntent())) webView.loadUrl("file:///android_asset/index.html?v=613");
+        if (!handleOAuthIntent(getIntent())) webView.loadUrl("file:///android_asset/index.html?v=614");
         if (sharedIn) handleShareIntent(getIntent());
     }
 
@@ -1375,7 +1386,7 @@ public class MainActivity extends Activity {
             // FileManager lives on index.html; go there first if needed.
             if (!currentPageUrl.startsWith("file:///android_asset/index.html")) {
                 pageReady = false;
-                webView.loadUrl("file:///android_asset/index.html?v=613");
+                webView.loadUrl("file:///android_asset/index.html?v=614");
             }
             handleShareIntent(intent);
         }
@@ -1501,7 +1512,7 @@ public class MainActivity extends Activity {
                     pendingSharedJs = js;
                     if (!currentPageUrl.startsWith("file:///android_asset/index.html") && webView != null) {
                         pageReady = false;
-                        webView.loadUrl("file:///android_asset/index.html?v=613");
+                        webView.loadUrl("file:///android_asset/index.html?v=614");
                     }
                 }
             });
@@ -1621,7 +1632,7 @@ public class MainActivity extends Activity {
             if (data != null && "seraphiym".equals(data.getScheme()) && "auth".equals(data.getHost())) {
                 String payload = data.getQueryParameter("oauth");
                 if (payload != null && !payload.isEmpty() && webView != null) {
-                    webView.loadUrl("file:///android_asset/index.html?v=613#oauth=" + Uri.encode(payload));
+                    webView.loadUrl("file:///android_asset/index.html?v=614#oauth=" + Uri.encode(payload));
                     return true;
                 }
             }

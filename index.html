@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Music Seraphiym Admin</title>
 <style>
 :root{--bg:#10131c;--panel:#1b2133;--panel2:#232c45;--gold:#e6b94f;--cream:#f5efe0;--muted:#aab3c5;--line:#39415e;--on:#e6b94f;--off:#2b3350;--now:#7dd3fc}
@@ -1970,7 +1970,7 @@ function bryarAct(cmd){
   if(c.includes('show my profile')){document.body.classList.add('tt-open');ttRender();ttScreen('profile');return 'Your profile is open.';}
   if(c.includes('show my inbox')){document.body.classList.add('tt-open');ttRender();ttScreen('inbox');return 'Your inbox is open.';}
   if(c.includes('show my friends')){document.body.classList.add('tt-open');ttRender();ttScreen('friends');return 'Friends is open.';}
-  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')||c.includes('open seraphiym studio')){window.location.href='studio.html?v=613';return 'Seraphiym Studio is open.';}
+  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')||c.includes('open seraphiym studio')){window.location.href='studio.html?v=614';return 'Seraphiym Studio is open.';}
   if(c.includes('publish my post')||c.includes('publish this post')||c.includes('publish the post')){bryarClick('ttPublish');return 'Published to the feed.';}
   if(c.includes('edit my latest post')||c.includes('edit the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';ttEditPost(p.id);return 'Editing your latest post: '+p.title+'.';}
   if(c.includes('delete my latest post')||c.includes('delete the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';if(typeof confirm==='function'&&!confirm('Delete "'+p.title+'"?'))return 'Left it alone.';ttDeletePost(p.id,true);return 'Deleted your latest post: '+p.title+'.';}
@@ -2561,7 +2561,7 @@ document.getElementById('ttApp').addEventListener('click',e=>{if(!ttTapShouldTog
 function ttScreen(name){ttShowTabs();document.querySelectorAll('.tt-screen').forEach(x=>x.classList.toggle('active',x.id==='tt-'+name));document.querySelectorAll('[data-tt-screen]').forEach(b=>b.classList.toggle('active',b.dataset.ttScreen===name));document.getElementById('ttMenu').classList.remove('open')}
 document.getElementById('ttOpen').onclick=()=>{ttShowTabs();document.body.classList.add('tt-open');ttRender()};
 document.getElementById('ttClose').onclick=()=>{ttShowTabs();document.body.classList.remove('tt-open')};
-document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=613';};
+document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=614';};
 document.getElementById('ttMenuBtn').onclick=()=>{ttShowTabs();document.getElementById('ttMenu').classList.toggle('open')};
 document.getElementById('ttSearchBtn').onclick=()=>{
  const q=prompt('Search the feed for:');
@@ -4189,7 +4189,7 @@ main{padding-bottom:calc(16px + var(--uni-bar))!important;scroll-padding-bottom:
 
 </style>
 <script>
-window.UNI={"app": "main", "admin": true, "name": "My Music Seraphiym Admin", "version": "6.13", "v": 613};
+window.UNI={"app": "main", "admin": true, "name": "My Music Seraphiym Admin", "version": "6.14", "v": 614};
 /* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
    One key for every app. Canonical localStorage keys (never rename):
    seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
@@ -6130,7 +6130,7 @@ function buildNav(){
   var scrim=document.createElement('div'); scrim.id='sideNavScrim'; scrim.setAttribute('aria-hidden','true');
   scrim.addEventListener('click',function(){closeNav();});
   var nav=document.createElement('aside'); nav.id='sideNav'; nav.setAttribute('role','navigation'); nav.setAttribute('aria-label','Seraphiym menu');
-  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.13</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
+  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.14</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
    +'<div class="side-hide-row"><button type="button" id="sideNavHideTabs" aria-pressed="false">Hide all tabs</button></div>'
    +'<div class="side-groups">';
   for(var gi=0;gi<GROUPS.length;gi++){
@@ -6944,6 +6944,344 @@ window.FileManager={open:openFiles,items:function(){return fmItems;},addFiles:ad
    return 'received '+files.length;
   }catch(e){fmStatus('A shared file could not be received: '+e.message);return 'error: '+e.message;}
  }};
+})();
+</script>
+<script id="seraphiym-drive-panel-js">
+/* ===== Google Drive — app data vault (2026-12-11) =====
+   Earl's ruling: a dedicated Google account (15 GB free) holds Seraphiym
+   app data. Least-privilege scope drive.file only: the app sees only files
+   it created. Token in memory only, never stored. No client secret ever.
+   Connect: native AndroidDrive bridge when the APK provides it, else
+   Google Identity Services in the browser (Google may refuse embedded
+   WebViews — the status line says so plainly, never a silent fail). */
+(function(){
+'use strict';
+if(window.__seraphiymDriveInstalled)return; window.__seraphiymDriveInstalled=true;
+var SCOPE='https://www.googleapis.com/auth/drive.file';
+var CID_KEY='seraphiym_drive_client_id_v1';
+var FOLDERS=['Songs','Videos','VoicePacks','Books','Backups','FeedMedia','AppData'];
+var token=null, tokenExp=0, folderIds={}, rootId=null, accountLabel='';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(n){n=+n||0;if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';if(n<1073741824)return (n/1048576).toFixed(1)+' MB';return (n/1073741824).toFixed(2)+' GB';}
+function status(t){var s=$('drvStatus');if(s)s.textContent=t;}
+function clientId(){var f=$('drvClientId');return ((f&&f.value)||'').trim();}
+function connected(){return !!token && Date.now()<tokenExp;}
+function api(path,opts){
+  opts=opts||{}; opts.headers=Object.assign({'Authorization':'Bearer '+token},opts.headers||{});
+  return fetch('https://www.googleapis.com/'+path,opts).then(function(r){
+    if(r.status===401){token=null;throw new Error('Google sign-in expired or was refused. Tap Connect and sign in again.');}
+    if(!r.ok)return r.text().then(function(t){throw new Error('Drive said '+r.status+': '+t.slice(0,200));});
+    return r;
+  });
+}
+function apiJson(path,opts){return api(path,opts).then(function(r){return r.json();});}
+function refreshQuota(){
+  if(!connected())return Promise.resolve();
+  return apiJson('drive/v3/about?fields=user(displayName,emailAddress),storageQuota(limit,usage)').then(function(a){
+    accountLabel=(a.user&&(a.user.emailAddress||a.user.displayName))||'';
+    var q=a.storageQuota||{}, used=+q.usage||0, limit=+q.limit||0;
+    var pct=limit?Math.round(used/limit*100):0;
+    var warn=pct>=90?' — nearly full: delete old takes or move masters before uploading video.':(pct>=80?' — filling up: phone-light videos only.':'');
+    status('Connected'+(accountLabel?' as '+accountLabel:'')+'. Drive vault: '+fmt(used)+' used of '+(limit?fmt(limit):'15 GB')+' ('+pct+'%).'+warn);
+  }).catch(function(e){status(e.message);});
+}
+function findFolder(name,parentId){
+  var q="name='"+name.replace(/'/g,"\\'")+"' and mimeType='application/vnd.google-apps.folder' and trashed=false"+(parentId?" and '"+parentId+"' in parents":'');
+  return apiJson('drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id,name)&pageSize=5')
+    .then(function(r){return (r.files&&r.files[0]&&r.files[0].id)||null;});
+}
+function makeFolder(name,parentId){
+  var body={name:name,mimeType:'application/vnd.google-apps.folder'};
+  if(parentId)body.parents=[parentId];
+  return apiJson('drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.id;});
+}
+function ensureFolders(){
+  if(!connected()){status('Not connected. Paste the Client ID, tap Connect, sign in with the app-data account first.');return Promise.resolve(false);}
+  status('Building the Seraphiym folder tree in Drive…');
+  return findFolder('Seraphiym',null).then(function(id){
+    return id||makeFolder('Seraphiym',null);
+  }).then(function(id){
+    rootId=id;
+    var chain=Promise.resolve();
+    FOLDERS.forEach(function(name){
+      chain=chain.then(function(){return findFolder(name,rootId);})
+        .then(function(id){return id||makeFolder(name,rootId);})
+        .then(function(id){folderIds[name]=id;});
+    });
+    return chain;
+  }).then(function(){
+    status('Folders ready: Seraphiym / '+FOLDERS.join(', ')+'. Upload finished work; sealed and family-private material never uploads.');
+    return refreshQuota().then(function(){return true;});
+  }).catch(function(e){status('Folder setup failed: '+e.message);return false;});
+}
+function manifest(entry){
+  /* Best-effort visible manifest in Backups/ — never blocks the upload. */
+  if(!folderIds.Backups)return Promise.resolve();
+  var name='_seraphiym-manifest.json';
+  var q="name='"+name+"' and '"+folderIds.Backups+"' in parents and trashed=false";
+  return apiJson('drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id)&pageSize=1').then(function(r){
+    var id=r.files&&r.files[0]&&r.files[0].id;
+    var read=id?api('drive/v3/files/'+id+'?alt=media').then(function(x){return x.text();}).catch(function(){return '[]';}):Promise.resolve('[]');
+    return read.then(function(t){
+      var list; try{list=JSON.parse(t);if(!Array.isArray(list))list=[];}catch(e){list=[];}
+      list.push(entry); list=list.slice(-500);
+      var blob=new Blob([JSON.stringify(list,null,1)],{type:'application/json'});
+      if(id)return api('upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:blob});
+      var fd=new FormData();
+      fd.append('metadata',new Blob([JSON.stringify({name:name,parents:[folderIds.Backups]})],{type:'application/json'}));
+      fd.append('file',blob);
+      return api('upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',body:fd});
+    });
+  }).catch(function(){/* manifest is a record, not the vault itself */});
+}
+function upload(){
+  var pick=$('drvPick'), dest=($('drvDest')||{}).value||'Songs';
+  if(!connected()){status('Not connected. Connect first — nothing was uploaded.');return;}
+  if(!pick||!pick.files||!pick.files.length){status('Pick a file first, then tap Upload.');return;}
+  var file=pick.files[0];
+  ensureFolders().then(function(ok){
+    if(!ok)return;
+    var parent=folderIds[dest];
+    status('Uploading '+file.name+' ('+fmt(file.size)+') to Seraphiym/'+dest+'…');
+    /* Resumable session: works for small files and large videos alike. */
+    return api('upload/drive/v3/files?uploadType=resumable&fields=id,name,size,md5Checksum',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-Upload-Content-Type':file.type||'application/octet-stream','X-Upload-Content-Length':String(file.size)},
+      body:JSON.stringify({name:file.name,parents:[parent]})
+    }).then(function(r){
+      var loc=r.headers.get('Location');
+      if(!loc)throw new Error('Drive did not open an upload session.');
+      return fetch(loc,{method:'PUT',headers:{'Content-Type':file.type||'application/octet-stream'},body:file});
+    }).then(function(r){
+      if(!r.ok)throw new Error('Upload failed with Drive status '+r.status+'. The file is still on this phone.');
+      return r.json();
+    }).then(function(done){
+      status('Uploaded: '+done.name+' → Seraphiym/'+dest+' ('+fmt(done.size||file.size)+'). Same-name files are kept side by side, never silently overwritten.');
+      return manifest({name:done.name,folder:dest,size:+(done.size||file.size),md5:done.md5Checksum||'',at:new Date().toISOString()})
+        .then(refreshQuota).then(listFiles);
+    });
+  }).catch(function(e){status(e.message);});
+}
+function listFiles(){
+  var dest=($('drvDest')||{}).value||'Songs', box=$('drvList');
+  if(!connected()){status('Not connected. Connect first to see the vault.');return Promise.resolve();}
+  return ensureFolders().then(function(ok){
+    if(!ok||!box)return;
+    var q="'"+folderIds[dest]+"' in parents and trashed=false";
+    return apiJson('drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id,name,size,mimeType,modifiedTime)&orderBy=modifiedTime desc&pageSize=100')
+      .then(function(r){
+        var files=r.files||[];
+        if(!files.length){box.innerHTML='<p class="small">Seraphiym/'+esc(dest)+' is empty in Drive.</p>';return;}
+        box.innerHTML=files.map(function(f){
+          return '<div class="row"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(f.name)+' <span class="small">('+fmt(f.size)+')</span></span>'+
+            '<button type="button" class="secondary" data-drv-dl="'+esc(f.id)+'" data-drv-name="'+esc(f.name)+'">Download</button></div>';
+        }).join('');
+        box.querySelectorAll('[data-drv-dl]').forEach(function(b){
+          b.addEventListener('click',function(){download(b.getAttribute('data-drv-dl'),b.getAttribute('data-drv-name'));});
+        });
+      });
+  }).catch(function(e){status(e.message);});
+}
+function download(id,name){
+  if(!connected()){status('Not connected. Connect first — nothing was downloaded.');return;}
+  status('Downloading '+name+' from Drive…');
+  api('drive/v3/files/'+encodeURIComponent(id)+'?alt=media').then(function(r){return r.blob();})
+    .then(function(blob){
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download=name||'seraphiym-file';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+      status('Downloaded '+name+' ('+fmt(blob.size)+'). It is in Downloads; use File Manager Pick files to bring it into the inbox.');
+    }).catch(function(e){status(e.message);});
+}
+function setToken(t,expiresIn){
+  token=t; tokenExp=Date.now()+((+expiresIn||3600)-60)*1000;
+  status('Connected. Checking the vault…');
+  ensureFolders();
+}
+function connect(){
+  var cid=clientId();
+  if(cid){try{localStorage.setItem(CID_KEY,cid);}catch(e){}}
+  if(window.AndroidDrive&&typeof window.AndroidDrive.connect==='function'){
+    status('Opening Google sign-in… choose the app-data account.');
+    try{window.AndroidDrive.connect('drive-connect',cid);}catch(e){status('Native Google sign-in failed: '+e.message);}
+    return;
+  }
+  if(!cid){status('Paste the OAuth Client ID first (one-time setup in the guide). It is not a secret; never paste a client secret or a password.');return;}
+  status('Opening Google sign-in… choose the app-data account. If Google refuses inside the app view, open this app in the phone browser and connect there — same Drive.');
+  var load=function(){
+    try{
+      var tc=google.accounts.oauth2.initTokenClient({client_id:cid,scope:SCOPE,
+        callback:function(resp){
+          if(resp&&resp.access_token)setToken(resp.access_token,resp.expires_in);
+          else status('Google sign-in did not complete'+(resp&&resp.error?': '+resp.error:'')+'. Nothing was connected.');
+        },
+        error_callback:function(err){status('Google sign-in was refused or closed ('+((err&&err.type)||'unknown')+'). In the Android app this can be Google blocking embedded views — use the browser version, or the native bridge in the next APK.');}});
+      tc.requestAccessToken({prompt:''});
+    }catch(e){status('Google sign-in could not start: '+e.message);}
+  };
+  if(window.google&&google.accounts&&google.accounts.oauth2){load();return;}
+  var s=document.createElement('script');
+  s.src='https://accounts.google.com/gsi/client'; s.async=true;
+  s.onload=load;
+  s.onerror=function(){status('Could not load Google sign-in (no connection?). Nothing was connected.');};
+  document.head.appendChild(s);
+}
+function disconnect(){
+  if(token){try{fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(token),{method:'POST'});}catch(e){}}
+  token=null; tokenExp=0; folderIds={}; rootId=null; accountLabel='';
+  var box=$('drvList'); if(box)box.innerHTML='';
+  status('Disconnected. The Drive files stay in the app-data account; connect again any time.');
+}
+window.SeraphiymDrive={
+  connect:connect, disconnect:disconnect, upload:upload, list:listFiles,
+  ensureFolders:ensureFolders, status:refreshQuota,
+  nativeToken:function(t,exp){setToken(t,exp);},
+  nativeError:function(m){status('Google sign-in failed: '+m);}
+};
+function build(){
+  var anchor=$('fmPickBtn'); if(!anchor||$('drvPanel'))return;
+  var section=anchor.closest?anchor.closest('section.panel'):null;
+  var host=section||anchor.parentNode;
+  var panel=document.createElement('div');
+  panel.className='panel'; panel.id='drvPanel';
+  panel.innerHTML=
+    '<h3>Google Drive — app data vault</h3>'+
+    '<p class="small">A dedicated Google account (15 GB free) holds finished Seraphiym work: songs, videos, voice packs, books, backups. The app can see <b>only files it created</b> (least-privilege <b>drive.file</b> scope) — never the rest of any Drive. Sealed and family-private material never uploads. The public feed stays on the Seraphiym server; Drive is your vault, not a public backend.</p>'+
+    '<p class="small" id="drvStatus" role="status">Not connected. Create the app-data account, paste the one-time OAuth Client ID below, then Connect.</p>'+
+    '<label>OAuth Client ID (one-time, not a secret) <input id="drvClientId" type="text" autocomplete="off" placeholder="…apps.googleusercontent.com"></label>'+
+    '<div class="row"><button type="button" id="drvConnectBtn">Connect Drive…</button>'+
+    '<button type="button" id="drvDisconnectBtn" class="secondary">Disconnect</button>'+
+    '<button type="button" id="drvFoldersBtn" class="secondary">Create folders</button></div>'+
+    '<label>Folder <select id="drvDest">'+FOLDERS.map(function(f){return '<option value="'+f+'">Seraphiym/'+f+'</option>';}).join('')+'</select></label>'+
+    '<div class="row"><input id="drvPick" type="file" style="flex:1;min-width:0">'+
+    '<button type="button" id="drvUploadBtn">Upload to Drive</button>'+
+    '<button type="button" id="drvListBtn" class="secondary">List folder</button></div>'+
+    '<div id="drvList"></div>'+
+    '<p class="small">Uploads keep same-name files side by side — nothing is silently overwritten, and deletes are only ever your tap in Drive (trash first). Videos: upload phone-light copies; full-quality masters eat the 15 GB. Google may refuse sign-in inside an embedded app view — then connect in the phone browser version; the next APK adds the native Google sign-in bridge.</p>';
+  host.appendChild(panel);
+  try{var saved=localStorage.getItem(CID_KEY);if(saved)$('drvClientId').value=saved;}catch(e){}
+  $('drvConnectBtn').addEventListener('click',connect);
+  $('drvDisconnectBtn').addEventListener('click',disconnect);
+  $('drvFoldersBtn').addEventListener('click',ensureFolders);
+  $('drvUploadBtn').addEventListener('click',upload);
+  $('drvListBtn').addEventListener('click',listFiles);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
+
+</script>
+
+<style id="responsive-614-css">
+/* ===== 6.14 RESPONSIVE FIT (Earl screenshot 2026-12-11 20:23) =====
+   Content was wider than the phone: right edge clipped, type/cards
+   oversized, top overlay collapsed to the hamburger row, nested fold
+   heads duplicated the heading under them, Back bars ran off-screen.
+   This layer: nothing wider than the viewport at 360px, type scales
+   with clamp(), every overlay control row fits inside 25dvh. */
+html,body{width:100%;max-width:100%;overflow-x:hidden!important}
+*,*::before,*::after{box-sizing:border-box}
+img,video,canvas,iframe,table,pre{max-width:100%}
+pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
+body{font-size:clamp(14px,4vw,16px);line-height:1.45}
+h1{font-size:clamp(18px,5.5vw,26px)!important;overflow-wrap:anywhere}
+h2{font-size:clamp(16px,5vw,21px)!important;overflow-wrap:anywhere}
+h3{font-size:clamp(15px,4.5vw,18px)!important;overflow-wrap:anywhere}
+h4{font-size:clamp(14px,4.2vw,16px)!important;overflow-wrap:anywhere}
+p,li,label,button,span,div,a{overflow-wrap:break-word}
+main{width:100%;max-width:100%!important;padding-left:8px!important;padding-right:8px!important}
+.panel,.card,section.panel{width:auto!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;padding:clamp(8px,3vw,14px)}
+input,select,textarea{max-width:100%;min-width:0}
+.row>*{min-width:0}
+button{max-width:100%;white-space:normal}
+.grid{grid-template-columns:minmax(40px,64px) repeat(16,minmax(0,1fr))!important;gap:2px!important}
+.mixer{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))!important}
+.keys{max-width:100%}
+.directory-grid{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))!important}
+/* fold heads: title wraps instead of running off the right edge */
+button.fold-head{width:100%;max-width:100%;flex-wrap:wrap}
+button.fold-head .fold-title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;min-width:0}
+button.fold-head .fold-pos{font-size:clamp(10px,3vw,12px)}
+.fold-dup-title{display:none!important} /* heading already shown in its fold head */
+.fold-single-head{display:none!important} /* Step 1 of 1: no fold head/foot needed */
+/* Back/Next bars fit 360px: buttons shrink, progress wraps between */
+.fold-foot,.screen-fold-bar{display:flex;width:100%;max-width:100%;gap:6px;align-items:center;box-sizing:border-box}
+.fold-foot button,.screen-fold-bar button{flex:0 1 auto;min-width:0;min-height:44px;padding:8px 14px;border-radius:999px;font-weight:900;white-space:nowrap}
+.fold-foot .fold-pos2,.screen-fold-progress{flex:1 1 auto;min-width:0;text-align:center;overflow-wrap:anywhere;font-size:clamp(11px,3.4vw,14px)}
+.fold-foot-nested-dup{display:none!important}
+/* top overlay: ALL rows visible inside 25dvh, rows share the height */
+#topOverlay{width:100%;max-width:100vw;left:0;right:0;height:25dvh;height:var(--top-h);overflow:hidden}
+#topOverlay>*{flex:1 1 0;min-height:0;min-width:0;max-width:100%}
+#topOverlay .top-title-row{flex:0 0 auto;max-height:76px}
+#topOverlay>header{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 8px;width:100%}
+#topOverlay>header .side-nav-btn{flex:0 0 auto;order:-1;min-width:44px;min-height:44px}
+#topOverlay>header h1{flex:1 1 auto;min-width:0;text-align:center;font-size:clamp(15px,4.6vw,19px)!important;line-height:1.15;margin:0}
+#topOverlay>header p.sub{flex:1 1 100%;order:3;margin:0;text-align:center;font-size:11px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+#topOverlayToggle{flex:0 0 auto;min-width:44px;min-height:44px}
+#topOverlay #topBar{width:100%;grid-template-columns:auto auto minmax(0,1fr) auto auto}
+#topOverlay #taskBar,#topOverlay #tabBar,#topOverlay nav[aria-label="Studio tabs"],#topOverlay #navBar,#topOverlay #topMediaRow{overflow-x:auto;overflow-y:hidden;max-width:100%;align-items:center}
+#topOverlay #bryarBar .row{flex-wrap:nowrap}
+#topOverlay #bryarBarInput,#topOverlay #bryarInput{flex:1 1 auto;min-width:0}
+#topOverlay button{min-height:36px}
+#topOverlay #uniBar{width:100%;max-width:100%}
+#topOverlay #uniBar button{min-width:0;overflow-wrap:anywhere}
+#topOverlay #wfDock{flex:1 1 0;min-height:0}
+#topOverlay #wfPanes{overflow-y:auto;min-height:0}
+main{padding-top:calc(var(--top-h) + 6px)!important}
+@media (max-width:480px){
+  .panel,.card{border-radius:12px}
+  button{padding:9px 12px}
+  #topOverlay button{padding:5px 9px;font-size:clamp(12px,3.6vw,15px)}
+}
+</style>
+<script id="responsive-614-js">
+/* 6.14: start with the top controls OPEN once (6.13 could persist
+   collapsed, leaving only the hamburger row), drop duplicated fold
+   headings / single-step heads / nested duplicate Back bars. */
+(function(){
+'use strict';
+if(window.__responsive614)return; window.__responsive614=true;
+try{
+  if(!localStorage.getItem('seraphiym_614_overlay_opened')){
+    localStorage.setItem('seraphiym_614_overlay_opened','1');
+    localStorage.setItem('seraphiym_top_overlay_collapsed','0');
+    if(window.TopOverlay)TopOverlay.setCollapsed(false);
+  }
+}catch(e){}
+function norm(t){return String(t||'').replace(/\s+/g,' ').trim().toLowerCase();}
+function dedupe(){
+  var heads=document.querySelectorAll('button.fold-head');
+  heads.forEach(function(head){
+    var unit=head.parentElement; if(!unit)return;
+    var pos=head.querySelector('.fold-pos');
+    var single=pos&&/step 1 of 1$/i.test(norm(pos.textContent));
+    head.classList.toggle('fold-single-head',!!single);
+    var foot=unit.querySelector(':scope > .fold-foot');
+    if(foot)foot.classList.toggle('fold-single-head',!!single);
+    var title=head.querySelector('.fold-title');
+    if(!title)return;
+    var kids=unit.children;
+    for(var i=0;i<kids.length;i++){
+      var k=kids[i];
+      if(/^H[1-4]$/.test(k.tagName)&&norm(k.textContent)===norm(title.textContent)){
+        k.classList.add('fold-dup-title'); break;
+      }
+    }
+  });
+  /* nested Back bars: keep the innermost visible foot, hide ancestors' */
+  document.querySelectorAll('.fold-foot').forEach(function(foot){
+    var unit=foot.parentElement; if(!unit)return;
+    var inner=unit.querySelector('.fold-unit:not(.fold-closed) > .fold-foot:not(.fold-single-head)');
+    foot.classList.toggle('fold-foot-nested-dup',!!(inner&&inner!==foot));
+  });
+}
+function run(){try{dedupe();}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+setTimeout(run,400); setTimeout(run,1500);
+document.addEventListener('click',function(){setTimeout(run,60);},true);
+window.Responsive614={dedupe:run};
 })();
 </script>
 </body>
