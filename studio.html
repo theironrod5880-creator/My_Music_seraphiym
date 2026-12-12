@@ -346,7 +346,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 <body>
 <header>
   <button id="hamburgerBtn" class="hamburger-btn" aria-label="Open navigation">☰</button>
-  <button id="headerSearchBtn" class="header-search">Search Seraphiym · 6.16</button>
+  <button id="headerSearchBtn" class="header-search">Search Seraphiym · 6.17</button>
   <div class="header-actions"><button id="accountAvatarBtn" class="account-avatar" aria-label="Account">P</button></div>
 </header>
 <section id="topMainTabs" aria-label="Main tabs">
@@ -3757,6 +3757,7 @@ setTimeout(tryLinks,400); setTimeout(tryLinks,1500); setTimeout(tryLinks,3000);
 window.Responsive616={openOverlay:openOverlay,addLinks:addLinks};
 })();
 </script>
+
 </body></html>';
 }
 function renderDocPreview(){
@@ -4465,7 +4466,7 @@ nav[aria-label="Studio tabs"],#googleBottomBar{display:none!important}
 
 </style>
 <script>
-window.UNI={"app": "studio", "admin": true, "name": "Seraphiym Studio Admin", "version": "in My Music Seraphiym Admin 6.16", "v": 616, "musicName": "My Music Seraphiym Admin"};
+window.UNI={"app": "studio", "admin": true, "name": "Seraphiym Studio Admin", "version": "in My Music Seraphiym Admin 6.17", "v": 616, "musicName": "My Music Seraphiym Admin"};
 /* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
    One key for every app. Canonical localStorage keys (never rename):
    seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
@@ -6941,7 +6942,7 @@ function buildNav(){
   var scrim=document.createElement('div'); scrim.id='sideNavScrim'; scrim.setAttribute('aria-hidden','true');
   scrim.addEventListener('click',function(){closeNav();});
   var nav=document.createElement('aside'); nav.id='sideNav'; nav.setAttribute('role','navigation'); nav.setAttribute('aria-label','Seraphiym menu');
-  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.16</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
+  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.17</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
    +'<div class="side-hide-row"><button type="button" id="sideNavHideTabs" aria-pressed="false">Hide all tabs</button></div>'
    +'<div class="side-groups">';
   for(var gi=0;gi<GROUPS.length;gi++){
@@ -8098,6 +8099,308 @@ function build(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
 window.SeraphiymVoiceCloning={capBytes:CAP,build:build};
+})();
+</script>
+<style id="drive-door-617-css">
+/* 6.17 Drive door: unmissable, one tap (Earl couldn't find panel) */
+#topDriveBtn{background:#e8b93e!important;color:#17102e!important;font-weight:900!important;border:2px solid #fff3c4!important;border-radius:999px!important;padding:8px 16px!important;min-height:44px!important;font-size:16px!important;box-shadow:0 0 0 2px rgba(232,185,62,.45)}
+#sideNavDrive{display:block;width:calc(100% - 28px);margin:12px 14px 4px;min-height:56px;border-radius:14px;background:#e8b93e;color:#17102e;font:inherit;font-weight:900;font-size:17px;border:2px solid #fff3c4;cursor:pointer;text-align:center}
+#drvPanel.drive-flash{outline:4px solid #e8b93e!important;outline-offset:3px}
+#drvSteps{background:rgba(232,185,62,.14);border:1px solid rgba(232,185,62,.65);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.55}
+</style>
+<script id="drive-door-617-js">
+/* 6.17: Drive panel was buried at end of folded File Manager.
+   Gold Drive button in top overlay + top sidebar item open it
+   directly: station shown, fold chain opened, panel scrolled to.
+   Client ID is NOT prefilled — Earl pastes it himself. */
+(function(){
+'use strict';
+if(window.__driveDoor617)return; window.__driveDoor617=true;
+function el(id){return document.getElementById(id);}
+function addSteps(){
+ var p=el('drvPanel'); if(!p||el('drvSteps'))return !!p;
+ var d=document.createElement('div'); d.id='drvSteps';
+ d.innerHTML='<b>Connect your Drive — 3 steps:</b><br>'
+  +'1) Paste your Client ID in the box below (the one Muse sent you).<br>'
+  +'2) Tap <b>Connect Drive…</b> and choose <b>theironrod120@gmail.com</b>.<br>'
+  +'3) Tap <b>Create folders</b>. Done — your 15 GB app-data vault is ready.';
+ var h=p.querySelector('h3');
+ if(h&&h.nextSibling)p.insertBefore(d,h.nextSibling); else p.insertBefore(d,p.firstChild);
+ return true;
+}
+function reveal(){
+ var p=el('drvPanel'); if(!p)return false;
+ addSteps();
+ try{if(window.FoldSteps&&FoldSteps.buildGroups)FoldSteps.buildGroups();}catch(e){}
+ try{if(window.FoldSteps&&FoldSteps.openChain)FoldSteps.openChain(p);}catch(e){}
+ var n=p;
+ while(n&&n!==document.body){
+  if(n.classList){n.classList.remove('fold-closed');n.classList.remove('screen-fold-closed');}
+  if(n.style&&n.style.display==='none'&&n!==p.parentNode)n.style.display='';
+  n=n.parentNode;
+ }
+ p.style.display='';
+ p.classList.add('drive-flash');
+ setTimeout(function(){p.classList.remove('drive-flash');},4000);
+ try{p.scrollIntoView({block:'start'});}catch(e){p.scrollIntoView();}
+ var cid=el('drvClientId');
+ if(cid&&!cid.value){try{cid.focus({preventScroll:true});}catch(e){}}
+ return true;
+}
+function openDrive(){
+ document.body.classList.remove('side-nav-open','tt-open','directory-open');
+ if(window.uniCloseHub)try{uniCloseHub();}catch(e){}
+ if(window.TopOverlay&&TopOverlay.setCollapsed)try{TopOverlay.setCollapsed(false);}catch(e){}
+ var page=(window.UNI&&window.UNI.app==='main')?'main':'studio';
+ if(page==='main'){if(typeof showTab==='function')showTab('Files');}
+ else if(typeof openTab==='function')openTab('files');
+ var tries=0;
+ (function attempt(){
+  tries++;
+  if(reveal()){setTimeout(reveal,350);return;}
+  if(tries<12)setTimeout(attempt,300);
+ })();
+}
+function addTop(){
+ if(el('topDriveBtn'))return true;
+ var host=el('topMediaRow')||el('wfHandle')||el('topOverlay');
+ if(!host)return false;
+ var b=document.createElement('button');
+ b.type='button'; b.id='topDriveBtn'; b.textContent='\u2601\uFE0F Drive';
+ b.setAttribute('aria-label','Open Google Drive panel');
+ b.onclick=openDrive;
+ host.appendChild(b);
+ return true;
+}
+function addSide(){
+ if(el('sideNavDrive'))return true;
+ var nav=el('sideNav'); if(!nav)return false;
+ var b=document.createElement('button');
+ b.type='button'; b.id='sideNavDrive';
+ b.textContent='\u2601\uFE0F Google Drive \u2014 app data';
+ b.onclick=openDrive;
+ var head=nav.querySelector('.side-head');
+ if(head&&head.nextSibling)nav.insertBefore(b,head.nextSibling);
+ else nav.insertBefore(b,nav.firstChild);
+ return true;
+}
+function install(){addTop();addSide();addSteps();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+[300,900,1800,3200].forEach(function(t){setTimeout(install,t);});
+window.DriveDoor={open:openDrive,reveal:reveal,install:install};
+})();
+</script>
+<style id="editor-617-css">
+/* 6.17 ONE Editor: one stationary window, everything in it */
+#topEditorBtn{background:#7c3aed!important;color:#fff!important;font-weight:900!important;border:2px solid #c4b5fd!important;border-radius:999px!important;padding:8px 16px!important;min-height:44px!important;font-size:16px!important}
+#sideNavEditor{display:block;width:calc(100% - 28px);margin:8px 14px 4px;min-height:56px;border-radius:14px;background:#7c3aed;color:#fff;font:inherit;font-weight:900;font-size:17px;border:2px solid #c4b5fd;cursor:pointer}
+#editorWin{position:fixed;left:0;right:0;bottom:0;top:25dvh;z-index:9000;background:#120e24;color:#fff;overflow-y:auto;padding:12px;display:none;border-top:3px solid #e8b93e}
+#editorWin.open{display:block}
+#editorWin h2{margin:4px 0;font-size:22px}
+#editorWin .ed-sec{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px;margin:10px 0}
+#editorWin .ed-sec h3{margin:2px 0 8px;font-size:17px}
+#editorWin button{min-height:48px;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;margin:3px}
+#editorWin .gold{background:#e8b93e;color:#17102e;border:0}
+#editorWin select,#editorWin input[type=text],#editorWin textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;margin:4px 0;font:inherit}
+#editorWin .track{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);border-radius:10px;padding:8px;margin:6px 0}
+#editorWin .track b{flex:0 0 92px}
+#editorWin .track .bar{flex:1;height:26px;background:linear-gradient(90deg,#7c3aed,#e8b93e);border-radius:6px;opacity:.35}
+#editorWin .track.filled .bar{opacity:1}
+#edWave{width:100%;height:70px;background:#000;border-radius:10px}
+#edVideo{width:100%;max-height:38dvh;background:#000;border-radius:12px}
+#edStatus{font-size:14px;opacity:.92}
+</style>
+<script id="editor-617-js">
+/* ONE Editor (Earl 2026-12-11): one stationary window — audio,
+   singing, recording, cutting reels, video, and an instrumental
+   source to draw creations from. Stays put until closed. */
+(function(){
+'use strict';
+if(window.__editor617)return; window.__editor617=true;
+function el(id){return document.getElementById(id);}
+var BANK=[
+ {name:'Southern Gospel — Am F C G',bpm:86,chords:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]]},
+ {name:'Southern Gothic — Em C G D',bpm:100,chords:[[52,55,59],[48,52,55],[55,59,62],[50,54,57]]},
+ {name:'Harvest — Dm Bb F A',bpm:92,chords:[[50,53,57],[46,50,53],[53,57,60],[57,61,64]]},
+ {name:'White Horse — Em G D A',bpm:112,chords:[[52,55,59],[55,59,62],[50,54,57],[57,61,64]]},
+ {name:'Quiet Prayer — C Am F G',bpm:72,chords:[[48,52,55],[57,60,64],[53,57,60],[55,59,62]]},
+ {name:'Mud Road Blues — E A B E',bpm:96,chords:[[52,56,59],[57,61,64],[59,63,66],[52,56,59]]}];
+var ac=null,playTimer=null,chosen=BANK[0],voiceBlob=null,voiceUrl=null,rec=null,recChunks=[];
+function ctx(){if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac;}
+function status(t){var s=el('edStatus');if(s)s.textContent=t;}
+function note(midi,t,dur,vol){var a=ctx(),o=a.createOscillator(),g=a.createGain();
+ o.type='triangle';o.frequency.value=440*Math.pow(2,(midi-69)/12);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);
+ g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05);}
+function playBank(item,loops){
+ stopBank();chosen=item;var a=ctx(),spb=60/item.bpm,bar=spb*4,t=a.currentTime+.05;
+ for(var l=0;l<(loops||2);l++)item.chords.forEach(function(ch,i){
+  ch.forEach(function(m){note(m,t+(l*4+i)*bar,bar*.95,.12);});
+  note(ch[0]-12,t+(l*4+i)*bar,bar*.9,.16);
+  for(var b=0;b<4;b++)note(ch[1]+12,t+(l*4+i)*bar+b*spb,spb*.5,.05);});
+ status('Playing: '+item.name+' at '+item.bpm+' BPM.');
+ var tr=el('edTrackInst');if(tr){tr.classList.add('filled');tr.querySelector('.nm').textContent=item.name;}
+}
+function stopBank(){if(playTimer)clearInterval(playTimer);playTimer=null;}
+function build(){
+ if(el('editorWin'))return;
+ var w=document.createElement('section');w.id='editorWin';w.setAttribute('aria-label','Editor');
+ w.innerHTML='<div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">✂️ Editor</h2>'
+ +'<button type="button" id="edClose" class="gold">Close ✕</button></div>'
+ +'<p id="edStatus">One window for everything: pick an instrumental, record or sing over it, cut your reel, export.</p>'
+ +'<div class="ed-sec"><h3>🎹 Instrumental source — draw your creation from here</h3>'
+ +'<label>Pick an instrumental<select id="edBank"></select></label>'
+ +'<div><button type="button" id="edBankPlay" class="gold">▶ Play it</button>'
+ +'<button type="button" id="edBankUse">⬇ Use in timeline</button>'
+ +'<button type="button" id="edBankGen">🎲 Make a new one</button></div></div>'
+ +'<div class="ed-sec"><h3>🎚 Timeline</h3>'
+ +'<div class="track" id="edTrackInst"><b>Instrumental</b><div class="bar"></div><span class="nm">none yet</span></div>'
+ +'<div class="track" id="edTrackVoice"><b>Voice</b><div class="bar"></div><span class="nm">none yet</span></div>'
+ +'<div class="track" id="edTrackVideo"><b>Video / reel</b><div class="bar"></div><span class="nm">none yet</span></div>'
+ +'<canvas id="edWave" width="640" height="70"></canvas>'
+ +'<div><button type="button" id="edPlayAll" class="gold">▶ Play timeline</button>'
+ +'<button type="button" id="edStopAll">■ Stop</button>'
+ +'<button type="button" id="edExportWav">⬇ Export song (WAV)</button></div></div>'
+ +'<div class="ed-sec"><h3>🎙 Record your voice</h3>'
+ +'<div><button type="button" id="edRec" class="gold">● Record</button>'
+ +'<button type="button" id="edRecStop">■ Stop recording</button>'
+ +'<button type="button" id="edRecPlay">▶ Hear it</button></div>'
+ +'<label>Or pick an audio file<input type="file" id="edAudioPick" accept="audio/*"></label></div>'
+ +'<div class="ed-sec"><h3>🎤 Singing — Bryar sings your words</h3>'
+ +'<label>Words to sing<textarea id="edLyrics" rows="4" placeholder="Type the words here"></textarea></label>'
+ +'<div><button type="button" id="edSing" class="gold">▶ Sing it</button></div>'
+ +'<p class="small">Uses Bryar\u2019s voice from the Song studio. Your words go there and Bryar sings over the band.</p></div>'
+ +'<div class="ed-sec"><h3>🎬 Cut a reel — video</h3>'
+ +'<label>Pick a video<input type="file" id="edVideoPick" accept="video/*"></label>'
+ +'<video id="edVideo" controls playsinline></video>'
+ +'<label>Start at (seconds)<input type="text" id="edTrimStart" value="0"></label>'
+ +'<label>End at (seconds, blank = end)<input type="text" id="edTrimEnd" value=""></label>'
+ +'<div><button type="button" id="edTrimPlay" class="gold">▶ Play the cut</button>'
+ +'<button type="button" id="edTrimExport">⬇ Export the cut</button></div>'
+ +'<p class="small">Export records the cut as it plays (WebM). Keep this window open while it runs.</p></div>';
+ document.body.appendChild(w);
+ var sel=el('edBank');
+ BANK.forEach(function(b,i){var o=document.createElement('option');o.value=i;o.textContent=b.name+' · '+b.bpm+' BPM';sel.appendChild(o);});
+ sel.onchange=function(){chosen=BANK[+sel.value];};
+ el('edClose').onclick=function(){w.classList.remove('open');stopBank();};
+ el('edBankPlay').onclick=function(){playBank(BANK[+sel.value],2);};
+ el('edBankUse').onclick=function(){chosen=BANK[+sel.value];
+  var tr=el('edTrackInst');tr.classList.add('filled');tr.querySelector('.nm').textContent=chosen.name;
+  status('In the timeline: '+chosen.name+'. Now record or sing over it.');};
+ el('edBankGen').onclick=function(){
+  var roots=[48,50,52,53,55,57],r=roots[Math.floor(Math.random()*roots.length)];
+  var prog=[[0,4,7],[9,12,16],[5,9,12],[7,11,14]].map(function(c){return c.map(function(x){return r+x;});});
+  var item={name:'New instrumental — made just now',bpm:76+Math.floor(Math.random()*40),chords:prog};
+  BANK.push(item);var o=document.createElement('option');o.value=BANK.length-1;
+  o.textContent=item.name+' · '+item.bpm+' BPM';sel.appendChild(o);sel.value=BANK.length-1;chosen=item;
+  playBank(item,2);status('Made a new instrumental at '+item.bpm+' BPM. Tap Use in timeline to keep it.');};
+ el('edPlayAll').onclick=function(){playBank(chosen,4);
+  if(voiceUrl){var a=new Audio(voiceUrl);a.play();}};
+ el('edStopAll').onclick=function(){stopBank();status('Stopped.');};
+ el('edRec').onclick=async function(){
+  try{var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   recChunks=[];rec=new MediaRecorder(stream);
+   rec.ondataavailable=function(e){if(e.data.size)recChunks.push(e.data);};
+   rec.onstop=function(){stream.getTracks().forEach(function(t){t.stop();});
+    voiceBlob=new Blob(recChunks,{type:rec.mimeType||'audio/webm'});
+    voiceUrl=URL.createObjectURL(voiceBlob);
+    var tr=el('edTrackVoice');tr.classList.add('filled');tr.querySelector('.nm').textContent='your recording';
+    drawWave();status('Recorded. It is on the Voice track. Play timeline to hear it with the instrumental.');};
+   rec.start();status('Recording… sing or speak, then tap Stop recording.');
+  }catch(e){status('Microphone refused or unavailable: '+e.message);}};
+ el('edRecStop').onclick=function(){if(rec&&rec.state!=='inactive')rec.stop();};
+ el('edRecPlay').onclick=function(){if(voiceUrl)new Audio(voiceUrl).play();else status('Nothing recorded yet.');};
+ el('edAudioPick').onchange=function(e){var f=e.target.files[0];if(!f)return;
+  voiceBlob=f;voiceUrl=URL.createObjectURL(f);
+  var tr=el('edTrackVoice');tr.classList.add('filled');tr.querySelector('.nm').textContent=f.name;
+  drawWave();status('On the Voice track: '+f.name);};
+ el('edSing').onclick=function(){
+  var words=el('edLyrics').value.trim();
+  if(!words){status('Type the words first.');return;}
+  var target=el('singLyrics')||el('songLyrics')||document.querySelector('textarea[id*="yric"]');
+  if(target)target.value=words;
+  var btn=el('singPlayBtn');
+  if(btn){w.classList.remove('open');if(typeof showTab==='function')showTab('Song');btn.click();
+   status('Bryar is singing your words in the Song studio.');}
+  else status('Singing engine lives on the My Music page — open Editor there to sing.');};
+ el('edVideoPick').onchange=function(e){var f=e.target.files[0];if(!f)return;
+  el('edVideo').src=URL.createObjectURL(f);
+  var tr=el('edTrackVideo');tr.classList.add('filled');tr.querySelector('.nm').textContent=f.name;
+  status('Video loaded: '+f.name+'. Set start/end, play the cut.');};
+ function trimTimes(){var v=el('edVideo');
+  return {s:Math.max(0,parseFloat(el('edTrimStart').value)||0),
+          e:parseFloat(el('edTrimEnd').value)||v.duration||0};}
+ el('edTrimPlay').onclick=function(){var v=el('edVideo'),t=trimTimes();
+  v.currentTime=t.s;v.play();
+  var iv=setInterval(function(){if(v.currentTime>=t.e||v.paused){v.pause();clearInterval(iv);}},200);};
+ el('edTrimExport').onclick=function(){var v=el('edVideo'),t=trimTimes();
+  if(!v.captureStream){status('This phone view cannot export video cuts. Play the cut and screen-record, or export from the browser version.');return;}
+  var chunks=[],mr=new MediaRecorder(v.captureStream());
+  mr.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
+  mr.onstop=function(){var url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+   var a=document.createElement('a');a.href=url;a.download='seraphiym-reel-cut.webm';a.click();
+   status('Reel cut exported: seraphiym-reel-cut.webm');};
+  v.currentTime=t.s;v.play();mr.start();status('Exporting the cut as it plays…');
+  var iv=setInterval(function(){if(v.currentTime>=t.e||v.ended){clearInterval(iv);v.pause();mr.stop();}},200);};
+ el('edExportWav').onclick=async function(){
+  status('Building your song file…');
+  try{
+   var spb=60/chosen.bpm,bar=spb*4,dur=bar*chosen.chords.length*2;
+   var off=new OfflineAudioContext(2,44100*Math.ceil(dur),44100);
+   function onote(m,t,d,v){var o=off.createOscillator(),g=off.createGain();
+    o.type='triangle';o.frequency.value=440*Math.pow(2,(m-69)/12);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);
+    g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(off.destination);o.start(t);o.stop(t+d+.05);}
+   for(var l=0;l<2;l++)chosen.chords.forEach(function(ch,i){
+    ch.forEach(function(m){onote(m,(l*4+i)*bar,bar*.95,.12);});
+    onote(ch[0]-12,(l*4+i)*bar,bar*.9,.16);});
+   if(voiceBlob){var buf=await ctx().decodeAudioData(await voiceBlob.arrayBuffer());
+    var src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start(0);}
+   var rendered=await off.startRendering();
+   var wav=wavBlob(rendered),url=URL.createObjectURL(wav);
+   var a=document.createElement('a');a.href=url;a.download='seraphiym-editor-song.wav';a.click();
+   status('Song exported: seraphiym-editor-song.wav (instrumental'+(voiceBlob?' + your voice':'')+').');
+  }catch(e){status('Export failed plainly: '+e.message);}};
+ function wavBlob(buf){var n=buf.length,ch=Math.min(2,buf.numberOfChannels);
+  var out=new DataView(new ArrayBuffer(44+n*ch*2));
+  function ws(o,s){for(var i=0;i<s.length;i++)out.setUint8(o+i,s.charCodeAt(i));}
+  ws(0,'RIFF');out.setUint32(4,36+n*ch*2,true);ws(8,'WAVEfmt ');
+  out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,ch,true);
+  out.setUint32(24,buf.sampleRate,true);out.setUint32(28,buf.sampleRate*ch*2,true);
+  out.setUint16(32,ch*2,true);out.setUint16(34,16,true);ws(36,'data');
+  out.setUint32(40,n*ch*2,true);
+  var chans=[];for(var c=0;c<ch;c++)chans.push(buf.getChannelData(c));
+  var o=44;for(var i=0;i<n;i++)for(var c2=0;c2<ch;c2++){
+   var v=Math.max(-1,Math.min(1,chans[c2][i]));out.setInt16(o,v*32767,true);o+=2;}
+  return new Blob([out.buffer],{type:'audio/wav'});}
+ function drawWave(){var cv=el('edWave');if(!cv||!voiceBlob)return;
+  voiceBlob.arrayBuffer().then(function(ab){return ctx().decodeAudioData(ab);}).then(function(buf){
+   var d=buf.getChannelData(0),g=cv.getContext('2d');
+   g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#e8b93e';
+   var step=Math.floor(d.length/cv.width)||1;
+   for(var x=0;x<cv.width;x++){var mx=0;
+    for(var i=0;i<step;i+=Math.max(1,step>>4))mx=Math.max(mx,Math.abs(d[x*step+i]||0));
+    g.fillRect(x,(1-mx)*35,1,Math.max(2,mx*70));}
+  }).catch(function(){});}
+}
+function openEditor(){build();document.body.classList.remove('side-nav-open');
+ el('editorWin').classList.add('open');status('Editor open. Pick an instrumental to start.');}
+function addButtons(){
+ if(!el('topEditorBtn')){var host=el('topMediaRow')||el('wfHandle')||el('topOverlay');
+  if(host){var b=document.createElement('button');b.type='button';b.id='topEditorBtn';
+   b.textContent='\u2702\uFE0F Editor';b.onclick=openEditor;host.appendChild(b);}}
+ if(!el('sideNavEditor')){var nav=el('sideNav');
+  if(nav){var b2=document.createElement('button');b2.type='button';b2.id='sideNavEditor';
+   b2.textContent='\u2702\uFE0F Editor \u2014 audio, video, reels';b2.onclick=openEditor;
+   var drv=el('sideNavDrive');
+   if(drv&&drv.nextSibling)nav.insertBefore(b2,drv.nextSibling);
+   else if(drv)nav.appendChild(b2);
+   else{var head=nav.querySelector('.side-head');
+    if(head&&head.nextSibling)nav.insertBefore(b2,head.nextSibling);else nav.insertBefore(b2,nav.firstChild);}}}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButtons);else addButtons();
+[300,900,1800,3200].forEach(function(t){setTimeout(addButtons,t);});
+window.SeraphiymEditor={open:openEditor};
 })();
 </script>
 </body>
