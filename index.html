@@ -4189,7 +4189,7 @@ main{padding-bottom:calc(16px + var(--uni-bar))!important;scroll-padding-bottom:
 
 </style>
 <script>
-window.UNI={"app": "main", "admin": true, "name": "My Music Seraphiym Admin", "version": "6.17", "v": 617};
+window.UNI={"app": "main", "admin": true, "name": "My Music Seraphiym Admin", "version": "6.18", "v": 618};
 /* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
    One key for every app. Canonical localStorage keys (never rename):
    seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
@@ -6130,7 +6130,7 @@ function buildNav(){
   var scrim=document.createElement('div'); scrim.id='sideNavScrim'; scrim.setAttribute('aria-hidden','true');
   scrim.addEventListener('click',function(){closeNav();});
   var nav=document.createElement('aside'); nav.id='sideNav'; nav.setAttribute('role','navigation'); nav.setAttribute('aria-label','Seraphiym menu');
-  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.17</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
+  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.18</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
    +'<div class="side-hide-row"><button type="button" id="sideNavHideTabs" aria-pressed="false">Hide all tabs</button></div>'
    +'<div class="side-groups">';
   for(var gi=0;gi<GROUPS.length;gi++){
@@ -7766,6 +7766,319 @@ function addButtons(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButtons);else addButtons();
 [300,900,1800,3200].forEach(function(t){setTimeout(addButtons,t);});
 window.SeraphiymEditor={open:openEditor};
+})();
+</script>
+<style id="shell-618-css">
+/* 6.18 TEARDOWN + BUILD-UP STEP 1 (Earl: teardown and build up at same time)
+   Public display = home: Bible-based social media front door.
+   Six plain doors: Player / Editor / Bryar / Ledger / Drive / Library.
+   Old tab bars hidden from the front (engines kept underneath, not deleted).
+   Top overlay stays stationary; scale kept as 6.16/6.17. */
+body.shell618 #uniBar,body.shell618 #tabBar,body.shell618 #navBar,
+body.shell618 nav[aria-label="Studio tabs"]{display:none!important}
+#shellNav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%;
+ padding:4px 6px;box-sizing:border-box;background:rgba(10,6,24,.92);
+ border-top:1px solid rgba(232,185,62,.45)}
+#shellNav button{min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.22);
+ background:#1d1438;color:#fff;font:inherit;font-weight:800;
+ font-size:clamp(11px,3.2vw,14px);line-height:1.1;padding:3px 1px;cursor:pointer;
+ overflow-wrap:anywhere}
+#shellNav button .ic{display:block;font-size:17px;line-height:1.1}
+#shellNav button.on{background:#e8b93e;color:#17102e;border-color:#e8b93e}
+#shellNav button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+#publicHome,#playerWin,#ledgerWin{position:fixed;left:0;right:0;bottom:0;top:25dvh;
+ z-index:8800;background:#0b0714;color:#fff;overflow-y:auto;display:none;
+ border-top:3px solid #e8b93e;box-sizing:border-box}
+#publicHome.open,#playerWin.open,#ledgerWin.open{display:block}
+#publicHome .ph-head{padding:10px 14px 4px;text-align:center}
+#publicHome .ph-head h2{margin:0;font-size:clamp(18px,5vw,23px);color:#f5c542}
+#publicHome .ph-head p{margin:4px 0 0;font-size:13px;color:#cfc7e8;line-height:1.35}
+#publicHome .ph-card{margin:10px 12px;border-radius:16px;padding:12px;
+ background:linear-gradient(150deg,#241650,#120b24);border:1px solid rgba(255,255,255,.16)}
+#publicHome .ph-card h3{margin:0 0 4px;font-size:17px}
+#publicHome .ph-card p{margin:3px 0;font-size:14px;line-height:1.4;color:#e8e2ff}
+#publicHome .ph-card .who{font-weight:800;color:#ffe9a8;font-size:13px}
+#publicHome button,#ledgerWin button{min-height:48px;border-radius:999px;padding:8px 16px;
+ font:inherit;font-weight:800;cursor:pointer;margin:4px 3px;border:0}
+#publicHome .gold,#ledgerWin .gold{background:#e8b93e;color:#17102e}
+#publicHome .ghost,#ledgerWin .ghost{background:#2a1d55;color:#fff;border:1px solid rgba(255,255,255,.3)}
+#playerWin .pl-art{position:absolute;inset:0;transition:background .4s}
+#playerWin .pl-shade{position:absolute;inset:0;background:linear-gradient(180deg,#0008,transparent 32%,transparent 52%,#000e)}
+#playerWin .pl-top{position:absolute;top:0;left:0;right:0;padding:10px;text-align:center;font-weight:800;text-shadow:0 2px 8px #000}
+#playerWin .pl-top small{display:block;color:#ffe9a8;font-weight:600}
+#playerWin .pl-lyric{position:absolute;left:16px;right:86px;top:38%;font-size:clamp(20px,6vw,28px);
+ font-weight:900;line-height:1.25;text-shadow:0 3px 12px #000;display:none}
+#playerWin.words-on .pl-lyric{display:block}
+#playerWin .pl-meta{position:absolute;left:14px;right:86px;bottom:58px;text-shadow:0 2px 8px #000}
+#playerWin .pl-meta .artist{font-weight:800;font-size:15px}
+#playerWin .pl-meta .title{font-size:clamp(20px,6vw,27px);font-weight:900;line-height:1.15;margin:3px 0}
+#playerWin .pl-meta .tags{color:#e8e2ff;font-size:12px}
+#playerWin .pl-rail{position:absolute;right:10px;bottom:66px;display:flex;flex-direction:column;gap:10px;align-items:center}
+#playerWin .pl-rail button{width:52px;height:52px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:21px;cursor:pointer}
+#playerWin .pl-rail span{font-size:11px;font-weight:700;text-shadow:0 2px 6px #000;margin-top:-8px}
+#playerWin .pl-rail button.liked{background:#e0245e}
+#playerWin .pl-bigplay{position:absolute;inset:0;display:grid;place-items:center;font-size:76px;background:transparent;border:0;color:#fff;text-shadow:0 4px 20px #000;cursor:pointer}
+#playerWin .pl-bar{position:absolute;left:0;right:0;bottom:40px;height:5px;background:#fff4}
+#playerWin .pl-bar i{display:block;height:100%;width:0;background:#f5c542}
+#playerWin .pl-nav{position:absolute;left:0;right:0;bottom:0;height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;background:#000d;font-size:13px;font-weight:700}
+#playerWin .pl-nav button{background:none;border:0;color:#fff;font:inherit;font-weight:800;min-height:40px;cursor:pointer}
+#playerWin .pl-b{display:none;padding:12px;background:#120b24;min-height:100%;box-sizing:border-box}
+#playerWin.mode-b .pl-b{display:block}
+#playerWin.mode-b .pl-a{display:none}
+#playerWin .pl-b .cover{height:34dvh;border-radius:18px;display:grid;place-items:center;font-size:54px}
+#playerWin .pl-b h3{margin:10px 0 2px;font-size:21px}
+#playerWin .pl-b .sub{color:#cfc7e8;font-size:13px}
+#playerWin .pl-b .row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#playerWin .pl-b .row button{min-height:48px;border-radius:999px;padding:8px 15px;font:inherit;font-weight:800;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:#2a1d55;color:#fff}
+#playerWin .pl-b .row button.gold{background:#e8b93e;color:#17102e;border:0}
+#playerWin .pl-queue button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;
+ background:#1d1438;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:12px;
+ padding:11px;margin:6px 0;font:inherit;cursor:pointer;min-height:52px}
+#playerWin .pl-queue button.on{border-color:#e8b93e}
+#ledgerWin{padding:12px}
+#ledgerWin h2{margin:4px 0;font-size:21px;color:#f5c542}
+#ledgerWin .lg-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
+ border-radius:14px;padding:11px;margin:10px 0}
+#ledgerWin .lg-card h3{margin:0 0 4px;font-size:16px}
+#ledgerWin .lg-card p{margin:3px 0;font-size:14px;line-height:1.4;color:#e8e2ff}
+#sideNavShell{display:block;width:calc(100% - 28px);margin:8px 14px 4px;min-height:52px;
+ border-radius:14px;background:#e8b93e;color:#17102e;font:inherit;font-weight:900;
+ font-size:16px;border:0;cursor:pointer}
+</style>
+<script id="shell-618-js">
+/* 6.18 shell step 1: public display home + six plain doors.
+   KEEP engines underneath: Bryar+voice, ledger, Drive, feed server,
+   songs, Editor, File Manager. REBUILD: player (A front door, B inside;
+   Earl's A/B pick still pending — flagged in the player itself).
+   REMOVE from the front: old uni/tab/nav bars (hidden, code kept). */
+(function(){
+'use strict';
+if(window.__shell618)return; window.__shell618=true;
+function el(id){return document.getElementById(id);}
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+var PAGE=(window.UNI&&window.UNI.app==='studio')?'studio':'main';
+var SAMPLE=[
+ {title:'Let That White Horse Ride',artist:'@man born in the mud',tags:'#TestimonySong #Kingdom',art:'linear-gradient(160deg,#7c2d12,#e8b93e)',lines:['Let that white horse ride.','Let the King ride on.']},
+ {title:'The Harvest Is Coming',artist:'@man born in the mud',tags:'#Revelation14 #Harvest',art:'linear-gradient(160deg,#365314,#eab308)',lines:['The harvest is coming.','The sickle will swing.','The earth is ripe for the gathering of the King.']},
+ {title:'Fear God and Give Him Glory',artist:'@man born in the mud',tags:'#Revelation14 #PraiseJehovah',art:'linear-gradient(160deg,#1e3a8a,#7c3aed)',lines:['Fear God and give Him glory.']},
+ {title:'Revolving Door',artist:'@man born in the mud',tags:'#RevolvingDoor #JehovahFoundMe',art:'linear-gradient(160deg,#581c87,#b45309)',lines:['But Jehovah found me in the mud.','He never let me go.']},
+ {title:'The Name Was There All Along',artist:'@man born in the mud',tags:'#Psalm8318 #TheName',art:'linear-gradient(160deg,#134e4a,#e8b93e)',lines:['The name was there all along, printed plain where it belonged.']}];
+function queue(){
+ var out=[];
+ try{var raw=JSON.parse(localStorage.getItem('seraphiym_songs_v1')||'[]');
+  if(Array.isArray(raw))raw.forEach(function(s){
+   if(s&&(s.title||s.name))out.push({title:String(s.title||s.name),
+    artist:'@man born in the mud',tags:'#MySongs',
+    art:'linear-gradient(160deg,#241650,#7c3aed)',
+    lines:String(s.lyrics||'').split('\n').filter(Boolean).slice(0,12)});});
+ }catch(e){}
+ return out.length?out:SAMPLE;
+}
+var Q=queue(),qi=0,playing=false,prog=0,timer=null,liked={};
+function closeWins(){['publicHome','playerWin','ledgerWin','editorWin'].forEach(function(id){
+ var w=el(id);if(w)w.classList.remove('open');});}
+function setOn(k){var n=el('shellNav');if(!n)return;
+ n.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.door===k);});}
+function station(name){
+ document.body.classList.remove('side-nav-open','tt-open','directory-open');
+ if(window.uniCloseHub)try{uniCloseHub();}catch(e){}
+ if(PAGE==='main'){if(typeof showTab==='function')showTab(name);}
+ else if(typeof openTab==='function')openTab(name);
+}
+function buildHome(){
+ if(el('publicHome'))return;
+ var w=document.createElement('section');w.id='publicHome';
+ w.setAttribute('aria-label','Public display — what the public sees');
+ w.innerHTML='<div class="ph-head"><h2>🏠 Public display</h2>'
+ +'<p>This is home — what the public sees. A Bible-based social home: '
+ +'testimony songs, Scripture-led posts, Bryar checked. Admin tools stay behind the doors above.</p></div>'
+ +'<div class="ph-card"><p class="who">@man born in the mud · testimony</p>'
+ +'<h3>▶ Songs that tell the story</h3>'
+ +'<p>White horse, harvest, revolving door, the Name. One song at a time, words one line at a time.</p>'
+ +'<button type="button" class="gold" id="phPlay">▶ Open the player</button></div>'
+ +'<div class="ph-card"><p class="who">Scripture-led · Bryar checked</p>'
+ +'<h3>📖 Posts from the Book</h3>'
+ +'<p>“That men may know that thou, whose name alone is Jehovah, art the most high over all the earth.” — Psalm 83:18</p>'
+ +'<button type="button" class="ghost" id="phFeed">Open the feed</button>'
+ +'<button type="button" class="ghost" id="phBryar">Ask Bryar</button></div>'
+ +'<div class="ph-card"><p class="who">Admin only</p>'
+ +'<h3>🔧 Behind the doors</h3>'
+ +'<p>Editor, Ledger, Drive and Library are your tools. The public never sees them.</p></div>';
+ document.body.appendChild(w);
+ el('phPlay').onclick=function(){openPlayer();};
+ el('phBryar').onclick=function(){go('bryar');};
+ el('phFeed').onclick=function(){
+   closeWins();setOn('player');
+   if(typeof ttScreen==='function'){ttScreen('home');document.body.classList.add('tt-open');}
+   else station(PAGE==='main'?'Song':'explore');
+ };
+}
+function renderPlayer(){
+ var s=Q[qi];if(!s)return;
+ el('plArt').style.background=s.art;
+ el('plTitle').textContent=s.title;
+ el('plArtist').textContent=s.artist;
+ el('plTags').textContent=s.tags+' · Bryar checked';
+ el('plCount').textContent='Song '+(qi+1)+' of '+Q.length;
+ el('plBig').textContent=playing?'❚❚':'▶';
+ el('plBarFill').style.width=(prog*100)+'%';
+ var lines=s.lines&&s.lines.length?s.lines:[s.title];
+ el('plLyric').textContent=lines[Math.min(lines.length-1,Math.floor(prog*lines.length))];
+ el('plLike').classList.toggle('liked',!!liked[qi]);
+ el('plBCover').style.background=s.art;
+ el('plBTitle').textContent=s.title;
+ el('plBSub').textContent=s.artist+' · '+s.tags;
+ el('plBPlay').textContent=playing?'❚❚ Pause':'▶ Play';
+ el('plBBarFill').style.width=(prog*100)+'%';
+ el('plBLyric').textContent=el('plLyric').textContent;
+ var q=el('plQueue');q.innerHTML='';
+ Q.forEach(function(x,i){var b=document.createElement('button');b.type='button';
+  if(i===qi)b.className='on';
+  b.innerHTML='<span>'+(i===qi?'▶':'♪')+'</span><span><b>'+esc(x.title)+'</b><br><small>'+esc(x.artist)+'</small></span>';
+  b.onclick=function(){qi=i;prog=0;renderPlayer();};
+  q.appendChild(b);});
+}
+function tick(){
+ if(!playing)return;
+ prog+=0.01;
+ if(prog>=1){prog=0;qi=(qi+1)%Q.length;}
+ renderPlayer();
+}
+function setPlaying(v){
+ playing=v;
+ if(timer)clearInterval(timer);
+ if(playing)timer=setInterval(tick,300);
+ renderPlayer();
+}
+function buildPlayer(){
+ if(el('playerWin'))return;
+ var w=document.createElement('section');w.id='playerWin';
+ w.setAttribute('aria-label','Player');
+ w.innerHTML='<div class="pl-a"><div class="pl-art" id="plArt"></div><div class="pl-shade"></div>'
+ +'<div class="pl-top">🎵 Player<small>Public display · A front door — your A/B pick is still open, Earl</small></div>'
+ +'<div class="pl-lyric" id="plLyric"></div>'
+ +'<button type="button" class="pl-bigplay" id="plBig" aria-label="Play or pause">▶</button>'
+ +'<div class="pl-meta"><div class="artist" id="plArtist"></div><div class="title" id="plTitle"></div>'
+ +'<div class="tags" id="plTags"></div></div>'
+ +'<div class="pl-rail">'
+ +'<button type="button" id="plLike" aria-label="Like">♥</button><span>Like</span>'
+ +'<button type="button" id="plWords" aria-label="Words">Aa</button><span>Words</span>'
+ +'<button type="button" id="plShare" aria-label="Share">↗</button><span>Share</span>'
+ +'<button type="button" id="plModeB" aria-label="Clean player">☰</button><span>List</span></div>'
+ +'<div class="pl-bar"><i id="plBarFill"></i></div>'
+ +'<div class="pl-nav"><button type="button" id="plPrev">‹ Prev</button>'
+ +'<span id="plCount"></span><button type="button" id="plNext">Next ›</button></div></div>'
+ +'<div class="pl-b"><div class="cover" id="plBCover">🎵</div>'
+ +'<h3 id="plBTitle"></h3><div class="sub" id="plBSub"></div>'
+ +'<div class="pl-bar" style="position:relative;bottom:auto;margin:12px 0"><i id="plBBarFill"></i></div>'
+ +'<p id="plBLyric" style="font-weight:800"></p>'
+ +'<div class="row"><button type="button" class="gold" id="plBPlay">▶ Play</button>'
+ +'<button type="button" id="plBPrev">‹ Prev</button><button type="button" id="plBNext">Next ›</button>'
+ +'<button type="button" id="plModeA">Full screen (A)</button></div>'
+ +'<h3>Up next</h3><div class="pl-queue" id="plQueue"></div>'
+ +'<p style="color:#cfc7e8;font-size:13px">Clean player (B) lives one tap inside. '
+ +'Demo timing until feed audio is wired in the next teardown step — no fake sound claimed.</p></div>';
+ document.body.appendChild(w);
+ el('plBig').onclick=function(){setPlaying(!playing);};
+ el('plBPlay').onclick=function(){setPlaying(!playing);};
+ el('plPrev').onclick=el('plBPrev').onclick=function(){qi=(qi-1+Q.length)%Q.length;prog=0;renderPlayer();};
+ el('plNext').onclick=el('plBNext').onclick=function(){qi=(qi+1)%Q.length;prog=0;renderPlayer();};
+ el('plLike').onclick=function(){liked[qi]=!liked[qi];renderPlayer();};
+ el('plWords').onclick=function(){w.classList.toggle('words-on');};
+ el('plShare').onclick=function(){
+   var s=Q[qi],txt=s.title+' — '+s.artist;
+   if(navigator.share)navigator.share({title:s.title,text:txt}).catch(function(){});
+   else if(navigator.clipboard)navigator.clipboard.writeText(txt);
+ };
+ el('plModeB').onclick=function(){w.classList.add('mode-b');renderPlayer();};
+ el('plModeA').onclick=function(){w.classList.remove('mode-b');renderPlayer();};
+ var ty=null;
+ w.addEventListener('touchstart',function(e){ty=e.touches[0].clientY;},{passive:true});
+ w.addEventListener('touchend',function(e){
+   if(ty==null||w.classList.contains('mode-b'))return;
+   var dy=e.changedTouches[0].clientY-ty;ty=null;
+   if(dy<-50){qi=(qi+1)%Q.length;prog=0;renderPlayer();}
+   else if(dy>50){qi=(qi-1+Q.length)%Q.length;prog=0;renderPlayer();}
+ },{passive:true});
+ renderPlayer();
+}
+function openPlayer(){
+ buildPlayer();closeWins();setOn('player');
+ document.body.classList.remove('side-nav-open','tt-open');
+ el('playerWin').classList.add('open');renderPlayer();
+}
+function buildLedger(){
+ if(el('ledgerWin'))return;
+ var blocks=0,songs=0;
+ try{blocks=(JSON.parse(localStorage.getItem('bryar_blocks')||'[]')||[]).length;}catch(e){}
+ try{songs=(JSON.parse(localStorage.getItem('seraphiym_songs_v1')||'[]')||[]).length;}catch(e){}
+ var w=document.createElement('section');w.id='ledgerWin';
+ w.setAttribute('aria-label','Ledger');
+ w.innerHTML='<h2>📒 Ledger</h2>'
+ +'<p style="color:#cfc7e8">Every detail kept honestly. Bryar and the ledger stay — teardown never touches them.</p>'
+ +'<div class="lg-card"><h3>Repo ledger</h3><p>Storage blocks filed on this phone: <b>'+blocks+'</b>. Songs saved: <b>'+songs+'</b>.</p>'
+ +'<button type="button" class="gold" id="lgRepo">Open repo ledger</button></div>'
+ +'<div class="lg-card"><h3>Family ledger</h3><p>Projects, versions and tier verdicts — parent-controlled, in Family Studio.</p>'
+ +'<button type="button" class="ghost" id="lgFamily">Open Family Studio ledger</button></div>'
+ +'<div class="lg-card"><h3>Teardown inventory</h3><p>KEEP: Bryar + voice, ledger, Drive, feed server, songs, Editor, File Manager.<br>'
+ +'REBUILD: player (A front door, B inside — your pick still open), shell.<br>'
+ +'REMOVE from front: old tab bars, duplicated stations. Engines kept underneath until each step lands.</p></div>';
+ document.body.appendChild(w);
+ el('lgRepo').onclick=function(){
+   closeWins();
+   if(PAGE==='main'){station('AEGIS');
+     setTimeout(function(){var b=el('aegisLedger');if(b)b.click();},250);}
+   else station('library');
+ };
+ el('lgFamily').onclick=function(){location.href='family.html';};
+}
+function go(door){
+ setOn(door);
+ if(door==='player'){openPlayer();return;}
+ if(door==='editor'){closeWins();
+   if(window.SeraphiymEditor)SeraphiymEditor.open();return;}
+ if(door==='drive'){closeWins();
+   if(window.DriveDoor)DriveDoor.open();return;}
+ if(door==='ledger'){buildLedger();closeWins();
+   document.body.classList.remove('side-nav-open','tt-open');
+   el('ledgerWin').classList.add('open');return;}
+ closeWins();
+ if(door==='bryar')station(PAGE==='main'?'Bryar':'bryar');
+ else if(door==='library')station(PAGE==='main'?'Song':'library');
+}
+function openHome(){
+ buildHome();closeWins();setOn('player');
+ document.body.classList.remove('side-nav-open','tt-open');
+ el('publicHome').classList.add('open');
+}
+var DOORS=[['player','▶','Player'],['editor','✂️','Editor'],['bryar','B','Bryar'],
+ ['ledger','📒','Ledger'],['drive','☁️','Drive'],['library','☰','Library']];
+function install(){
+ document.body.classList.add('shell618');
+ if(!el('shellNav')){
+  var nav=document.createElement('nav');nav.id='shellNav';
+  nav.setAttribute('aria-label','Seraphiym doors');
+  nav.innerHTML=DOORS.map(function(d){
+   return '<button type="button" data-door="'+d[0]+'"><span class="ic">'+d[1]+'</span>'+d[2]+'</button>';
+  }).join('');
+  nav.querySelectorAll('button').forEach(function(b){
+   b.onclick=function(){go(b.dataset.door);};});
+  var host=el('topOverlay');
+  if(host)host.appendChild(nav);else document.body.appendChild(nav);
+ }
+ if(!el('sideNavShell')){
+  var side=el('sideNav');
+  if(side){var b=document.createElement('button');b.type='button';b.id='sideNavShell';
+   b.textContent='🏠 Public display — home';
+   b.onclick=openHome;
+   var head=side.querySelector('.side-head');
+   if(head&&head.nextSibling)side.insertBefore(b,head.nextSibling);
+   else side.insertBefore(b,side.firstChild);}
+ }
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+[300,900,1800,3200].forEach(function(t){setTimeout(install,t);});
+window.SeraphiymShell={go:go,home:openHome,player:openPlayer,doors:DOORS.map(function(d){return d[0];})};
 })();
 </script>
 </body>
