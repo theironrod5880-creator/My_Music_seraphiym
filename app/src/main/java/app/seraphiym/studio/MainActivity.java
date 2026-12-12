@@ -67,6 +67,7 @@ import java.util.Enumeration;
 import java.util.UUID;
 import android.database.Cursor;
 import android.provider.DocumentsContract;
+import android.provider.OpenableColumns;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -75,6 +76,7 @@ import java.io.OutputStream;
 import java.io.FileOutputStream;
 import java.io.FileInputStream;
 import java.io.File;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
@@ -102,6 +104,10 @@ public class MainActivity extends Activity {
     private String pendingPickedKind = null;
     private String pendingPickedName = null;
     private static final long RECOVER_MAX_BYTES = 32L * 1024L * 1024L;
+    // 6.13 share-receive / install / SAF state.
+    private String pendingSharedJs = null;
+    private String currentPageUrl = "";
+    private File pendingInstallFile = null;
 
     public class Saver {
         @JavascriptInterface
@@ -163,6 +169,28 @@ public class MainActivity extends Activity {
     }
 
     public class ShareBridge {
+        // 6.13: real file sharing out through SeraphiymFileProvider.
+        @JavascriptInterface public String shareFile(String token, String name, String type, String b64) {
+            if (!bridgeAllowed(token)) return "blocked";
+            try {
+                File f = writeBridgeFile("shared", name, Base64.decode(b64 == null ? "" : b64, Base64.DEFAULT));
+                Uri uri = SeraphiymFileProvider.uriFor("shared", f.getName());
+                String mime = (type == null || type.isEmpty()) ? mimeForName(f.getName()) : type;
+                runOnUiThread(() -> {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType(mime);
+                        i.putExtra(Intent.EXTRA_STREAM, uri);
+                        i.putExtra(Intent.EXTRA_SUBJECT, f.getName());
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(i, "Share " + f.getName()));
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "Share failed: " + safe(e.getMessage()), Toast.LENGTH_LONG).show();
+                    }
+                });
+                return "sheet-opened";
+            } catch (Exception e) { return "error: " + safe(e.getMessage()); }
+        }
         @JavascriptInterface public void shareText(String title, String text, String url) {
             try {
                 Intent i = new Intent(Intent.ACTION_SEND);
@@ -433,9 +461,43 @@ public class MainActivity extends Activity {
                 int flags = data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                 try { getContentResolver().takePersistableUriPermission(storageTreeUri, flags); } catch (Exception ignored) {}
                 storageScanStatus = "permission-granted";
+                deliverJs("window.FileManager && FileManager.folderPicked && FileManager.folderPicked("
+                    + JSONObject.quote(storageTreeUri.toString()) + ");");
             } else {
                 storageScanStatus = "permission-denied";
+                deliverJs("window.FileManager && FileManager.folderPicked && FileManager.folderPicked('');");
             }
+            return;
+        }
+        if (requestCode == 47) {
+            // 6.13: back from install-unknown-apps settings.
+            File f = pendingInstallFile; pendingInstallFile = null;
+            if (f != null) {
+                if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) {
+                    launchInstaller(f);
+                } else {
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "Installs are still not allowed for Seraphiym — nothing was installed. "
+                        + "The APK is kept in the File Manager inbox.",
+                        Toast.LENGTH_LONG).show());
+                }
+            }
+            return;
+        }
+        if (requestCode == 48) {
+            // 6.13: SAF multi-pick result.
+            if (resultCode == RESULT_OK && data != null) {
+                java.util.List<Uri> uris = new ArrayList<>();
+                if (data.getClipData() != null) {
+                    for (int i = 0; i < data.getClipData().getItemCount(); i++) {
+                        Uri u = data.getClipData().getItemAt(i).getUri();
+                        if (u != null) uris.add(u);
+                    }
+                } else if (data.getData() != null) uris.add(data.getData());
+                if (!uris.isEmpty()) { receiveUris(uris, null, null); return; }
+            }
+            runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                "No file chosen.", Toast.LENGTH_SHORT).show());
             return;
         }
         if (requestCode == 44) {
@@ -593,6 +655,9 @@ public class MainActivity extends Activity {
             storageScanStatus = "permission-requested";
             return "permission-requested";
         }
+
+        @JavascriptInterface
+        public String pickFolder(String token) { return new FilesBridge().pickFolder(token); }
 
         @JavascriptInterface
         public String getStoragePermission(String token) { if (!bridgeAllowed(token)) return "blocked";
@@ -766,6 +831,86 @@ public class MainActivity extends Activity {
             n = n.replaceAll("\\s*\\(\\d+\\)(?=\\.[^.]+$)", "");
             n = n.replaceAll("\\s+copy(?=\\.[^.]+$)", "");
             return n;
+        }
+    }
+
+    // 6.13: APK install prompt. Android guards installs per app; we ask
+    // through Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, then hand the APK
+    // to Android's own installer. Nothing installs silently.
+    public class InstallBridge {
+        @JavascriptInterface public boolean canInstall() {
+            return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
+        }
+        @JavascriptInterface public String requestInstallPermission(String token) {
+            if (!bridgeAllowed(token)) return "blocked";
+            if (canInstall()) return "granted";
+            runOnUiThread(() -> openInstallSettings());
+            return "requested";
+        }
+        @JavascriptInterface public String installApk(String token, String name, String b64) {
+            if (!bridgeAllowed(token)) return "blocked";
+            try {
+                String safeName = sanitizeFileName(name, "app.apk");
+                if (!safeName.toLowerCase().endsWith(".apk")) safeName += ".apk";
+                File f = writeBridgeFile("inbox", safeName,
+                        Base64.decode(b64 == null ? "" : b64, Base64.DEFAULT));
+                if (!canInstall()) {
+                    pendingInstallFile = f;
+                    runOnUiThread(() -> {
+                        Toast.makeText(MainActivity.this,
+                            "Allow Seraphiym to install apps, then the installer opens.",
+                            Toast.LENGTH_LONG).show();
+                        openInstallSettings();
+                    });
+                    return "permission-requested";
+                }
+                runOnUiThread(() -> launchInstaller(f));
+                return "installer-opened";
+            } catch (Exception e) { return "error: " + safe(e.getMessage()); }
+        }
+    }
+
+    // 6.13: SAF pickers. ACTION_OPEN_DOCUMENT (files, multi) and
+    // ACTION_OPEN_DOCUMENT_TREE (folder) beside the WebView file chooser.
+    // Picked files ride the same copy-to-inbox + receiveShared door as shares.
+    public class FilesBridge {
+        @JavascriptInterface public String pickFiles(String token) {
+            if (!bridgeAllowed(token)) return "blocked";
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                        "audio/*", "video/*", "image/*", "text/*",
+                        "application/json", "application/vnd.android.package-archive"});
+                    i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivityForResult(i, 48);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Could not open the file picker: "
+                        + safe(e.getMessage()), Toast.LENGTH_LONG).show();
+                }
+            });
+            return "picker-opened";
+        }
+        @JavascriptInterface public String pickFolder(String token) {
+            if (!bridgeAllowed(token)) return "blocked";
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                        | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+                    startActivityForResult(i, 45);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Could not open the folder picker: "
+                        + safe(e.getMessage()), Toast.LENGTH_LONG).show();
+                }
+            });
+            storageScanStatus = "permission-requested";
+            return "picker-opened";
         }
     }
 
@@ -1082,6 +1227,8 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new ExternalBridge(), "AndroidExternal");
         webView.addJavascriptInterface(new AiHttpBridge(), "AndroidAi");
         webView.addJavascriptInterface(new SpeechBridge(), "AndroidSpeech");
+        webView.addJavascriptInterface(new InstallBridge(), "AndroidInstall");
+        webView.addJavascriptInterface(new FilesBridge(), "AndroidFiles");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -1097,10 +1244,12 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 pageReady = true;
+                currentPageUrl = url == null ? "" : url;
                 deliverPendingPickedMedia();
                 if (url != null && (url.startsWith("file:///android_asset/index.html") || url.startsWith("file:///android_asset/studio.html"))) {
                     view.evaluateJavascript("window.__seraphiymBridgeToken='" + bridgeToken + "';", null);
                 }
+                deliverPendingShared();
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
@@ -1117,7 +1266,11 @@ public class MainActivity extends Activity {
                 if ((!needsCamera || cameraGranted) && (!needsMic || micGranted)) {
                     request.grant(request.getResources());
                 } else {
-                    requestPermissions(new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO}, 8);
+                    // 6.13: ask only for what the page actually needs.
+                    java.util.List<String> need = new ArrayList<>();
+                    if (needsMic && !micGranted) need.add(Manifest.permission.RECORD_AUDIO);
+                    if (needsCamera && !cameraGranted) need.add(Manifest.permission.CAMERA);
+                    if (!need.isEmpty()) requestPermissions(need.toArray(new String[0]), 8);
                     request.deny();
                 }
             }
@@ -1153,7 +1306,9 @@ public class MainActivity extends Activity {
 
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         webView.clearCache(true);
-        if (!handleOAuthIntent(getIntent())) webView.loadUrl("file:///android_asset/index.html?v=64");
+        boolean sharedIn = isShareIntent(getIntent());
+        if (!handleOAuthIntent(getIntent())) webView.loadUrl("file:///android_asset/index.html?v=613");
+        if (sharedIn) handleShareIntent(getIntent());
     }
 
     @Override protected void onSaveInstanceState(Bundle outState) {
@@ -1215,7 +1370,250 @@ public class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        handleOAuthIntent(intent);
+        if (handleOAuthIntent(intent)) return;
+        if (isShareIntent(intent)) {
+            // FileManager lives on index.html; go there first if needed.
+            if (!currentPageUrl.startsWith("file:///android_asset/index.html")) {
+                pageReady = false;
+                webView.loadUrl("file:///android_asset/index.html?v=613");
+            }
+            handleShareIntent(intent);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 7 || requestCode == 8) {
+            boolean mic = Build.VERSION.SDK_INT < 23
+                || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+            deliverJs("window.__seraphiymMicGranted && window.__seraphiymMicGranted(" + mic + ");");
+            runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                mic ? "Microphone allowed for Seraphiym."
+                    : "Microphone not allowed — voice typing stays off, typing still works.",
+                Toast.LENGTH_SHORT).show());
+        }
+    }
+
+    // ---- 6.13 share-receive / install helpers ----
+    private boolean isShareIntent(Intent intent) {
+        if (intent == null) return false;
+        String a = intent.getAction();
+        if (Intent.ACTION_SEND.equals(a) || Intent.ACTION_SEND_MULTIPLE.equals(a)) return true;
+        if (Intent.ACTION_VIEW.equals(a)) {
+            Uri d = intent.getData();
+            return d != null && ("content".equals(d.getScheme()) || "file".equals(d.getScheme()));
+        }
+        return false;
+    }
+
+    private void handleShareIntent(Intent intent) {
+        try {
+            java.util.List<Uri> uris = new ArrayList<>();
+            String action = intent.getAction();
+            if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
+                ArrayList<Uri> list = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+                if (list != null) uris.addAll(list);
+            } else if (Intent.ACTION_SEND.equals(action)) {
+                Uri u = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                if (u != null) uris.add(u);
+            } else if (Intent.ACTION_VIEW.equals(action)) {
+                if (intent.getData() != null) uris.add(intent.getData());
+            }
+            String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+            String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+            if (uris.isEmpty() && (text == null || text.isEmpty())) return;
+            receiveUris(uris, text, subject);
+        } catch (Exception e) {
+            runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                "That share could not be received: " + safe(e.getMessage()), Toast.LENGTH_LONG).show());
+        }
+    }
+
+    // Copy each Uri into filesDir/inbox (the share grant is temporary), then
+    // hand the page {name,type,dataUrl} / {name,type,text} via receiveShared.
+    private void receiveUris(final java.util.List<Uri> uris, final String text, final String subject) {
+        new Thread(() -> {
+            JSONArray arr = new JSONArray();
+            int kept = 0;
+            try {
+                for (Uri uri : uris) {
+                    if (uri == null) continue;
+                    String mime = null;
+                    try { mime = getContentResolver().getType(uri); } catch (Exception ignored) {}
+                    String name = displayName(uri);
+                    if (name == null || name.isEmpty()) name = "shared-file" + extForMime(mime);
+                    name = sanitizeFileName(name, "shared-file" + extForMime(mime));
+                    File inbox = new File(getFilesDir(), "inbox");
+                    if (!inbox.exists()) inbox.mkdirs();
+                    File dest = uniqueFile(inbox, name);
+                    long total = 0; boolean tooBig = false;
+                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                    try (InputStream in = getContentResolver().openInputStream(uri);
+                         FileOutputStream out = new FileOutputStream(dest)) {
+                        if (in == null) throw new Exception("could not open " + name);
+                        byte[] buf = new byte[8192]; int n;
+                        while ((n = in.read(buf)) != -1) {
+                            total += n; out.write(buf, 0, n);
+                            if (total <= RECOVER_MAX_BYTES) baos.write(buf, 0, n);
+                            else tooBig = true;
+                        }
+                    }
+                    kept++;
+                    JSONObject o = new JSONObject();
+                    o.put("name", dest.getName());
+                    o.put("type", mime == null ? mimeForName(dest.getName()) : mime);
+                    if (tooBig) {
+                        o.put("text", dest.getName() + " is " + total + " bytes — too large to hand "
+                            + "to the page in one piece, so it is kept in Seraphiym's inbox folder "
+                            + "on this phone instead. Pick it with Pick files to work with it here.");
+                        o.put("name", dest.getName() + ".note.txt");
+                        o.put("type", "text/plain");
+                    } else {
+                        o.put("dataUrl", "data:" + (mime == null ? "application/octet-stream" : mime)
+                            + ";base64," + Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP));
+                    }
+                    arr.put(o);
+                }
+                if (text != null && !text.isEmpty()) {
+                    JSONObject o = new JSONObject();
+                    String name = (subject == null || subject.trim().isEmpty())
+                        ? "shared-text.txt" : sanitizeFileName(subject.trim(), "shared-text.txt");
+                    if (!name.toLowerCase().endsWith(".txt")) name += ".txt";
+                    o.put("name", name); o.put("type", "text/plain"); o.put("text", text);
+                    arr.put(o); kept++;
+                }
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                    "A shared file could not be received: " + safe(e.getMessage()),
+                    Toast.LENGTH_LONG).show());
+            }
+            if (arr.length() == 0) return;
+            final String js = "window.FileManager && FileManager.receiveShared(" + arr.toString() + ");";
+            final int count = kept;
+            runOnUiThread(() -> {
+                Toast.makeText(MainActivity.this,
+                    "Received " + count + " item(s) into Seraphiym File Manager.",
+                    Toast.LENGTH_SHORT).show();
+                if (pageReady && currentPageUrl.startsWith("file:///android_asset/index.html")) {
+                    webView.evaluateJavascript(js, null);
+                } else {
+                    pendingSharedJs = js;
+                    if (!currentPageUrl.startsWith("file:///android_asset/index.html") && webView != null) {
+                        pageReady = false;
+                        webView.loadUrl("file:///android_asset/index.html?v=613");
+                    }
+                }
+            });
+        }).start();
+    }
+
+    private void deliverPendingShared() {
+        if (!pageReady || pendingSharedJs == null || webView == null) return;
+        if (!currentPageUrl.startsWith("file:///android_asset/index.html")) return;
+        final String js = pendingSharedJs; pendingSharedJs = null;
+        runOnUiThread(() -> { try { webView.evaluateJavascript(js, null); } catch (Exception ignored) {} });
+    }
+
+    private void deliverJs(final String js) {
+        runOnUiThread(() -> {
+            try { if (webView != null && pageReady) webView.evaluateJavascript(js, null); }
+            catch (Exception ignored) {}
+        });
+    }
+
+    private String displayName(Uri uri) {
+        try (Cursor c = getContentResolver().query(uri, null, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                int i = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (i >= 0) return c.getString(i);
+            }
+        } catch (Exception ignored) {}
+        try { return uri.getLastPathSegment(); } catch (Exception ignored) { return null; }
+    }
+
+    private static String sanitizeFileName(String name, String fallback) {
+        String n = name == null ? "" : name.trim();
+        int slash = Math.max(n.lastIndexOf('/'), n.lastIndexOf('\\'));
+        if (slash >= 0) n = n.substring(slash + 1);
+        n = n.replaceAll("[\\x00-\\x1F]", "").trim();
+        if (n.isEmpty() || n.equals(".") || n.equals("..")) return fallback;
+        if (n.length() > 120) n = n.substring(n.length() - 120);
+        return n;
+    }
+
+    private static File uniqueFile(File dir, String name) {
+        File f = new File(dir, name);
+        if (!f.exists()) return f;
+        int dot = name.lastIndexOf('.');
+        String stem = dot > 0 ? name.substring(0, dot) : name;
+        String ext = dot > 0 ? name.substring(dot) : "";
+        for (int i = 1; i < 1000; i++) {
+            f = new File(dir, stem + " (" + i + ")" + ext);
+            if (!f.exists()) return f;
+        }
+        return new File(dir, System.currentTimeMillis() + "-" + name);
+    }
+
+    private File writeBridgeFile(String root, String name, byte[] data) throws Exception {
+        File dir = new File(getFilesDir(), root);
+        if (!dir.exists()) dir.mkdirs();
+        File f = new File(dir, sanitizeFileName(name, "shared-file"));
+        try (FileOutputStream out = new FileOutputStream(f)) { out.write(data); }
+        return f;
+    }
+
+    private static String mimeForName(String name) {
+        String n = name == null ? "" : name.toLowerCase();
+        if (n.endsWith(".apk")) return "application/vnd.android.package-archive";
+        if (n.endsWith(".mp3")) return "audio/mpeg";
+        if (n.endsWith(".wav")) return "audio/wav";
+        if (n.endsWith(".m4a")) return "audio/mp4";
+        if (n.endsWith(".mp4")) return "video/mp4";
+        if (n.endsWith(".webm")) return "video/webm";
+        if (n.endsWith(".png")) return "image/png";
+        if (n.endsWith(".jpg") || n.endsWith(".jpeg")) return "image/jpeg";
+        if (n.endsWith(".json")) return "application/json";
+        if (n.endsWith(".txt") || n.endsWith(".md")) return "text/plain";
+        return "application/octet-stream";
+    }
+
+    private static String extForMime(String mime) {
+        if (mime == null) return "";
+        if (mime.equals("application/vnd.android.package-archive")) return ".apk";
+        if (mime.equals("application/json")) return ".json";
+        if (mime.startsWith("audio/")) return ".mp3";
+        if (mime.startsWith("video/")) return ".mp4";
+        if (mime.startsWith("image/")) return ".jpg";
+        if (mime.startsWith("text/")) return ".txt";
+        return "";
+    }
+
+    private void openInstallSettings() {
+        try {
+            Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + getPackageName()));
+            startActivityForResult(i, 47);
+        } catch (Exception e) {
+            Toast.makeText(MainActivity.this,
+                "Could not open install settings: " + safe(e.getMessage())
+                + " — Settings, Apps, Special access, Install unknown apps.",
+                Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void launchInstaller(File apk) {
+        try {
+            Uri uri = SeraphiymFileProvider.uriFor("inbox", apk.getName());
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(uri, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            Toast.makeText(MainActivity.this,
+                "Android's installer could not open: " + safe(e.getMessage()),
+                Toast.LENGTH_LONG).show();
+        }
     }
     private boolean handleOAuthIntent(Intent intent) {
         try {
@@ -1223,7 +1621,7 @@ public class MainActivity extends Activity {
             if (data != null && "seraphiym".equals(data.getScheme()) && "auth".equals(data.getHost())) {
                 String payload = data.getQueryParameter("oauth");
                 if (payload != null && !payload.isEmpty() && webView != null) {
-                    webView.loadUrl("file:///android_asset/index.html?v=62#oauth=" + Uri.encode(payload));
+                    webView.loadUrl("file:///android_asset/index.html?v=613#oauth=" + Uri.encode(payload));
                     return true;
                 }
             }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 6.13: roots SeraphiymFileProvider may hand out as content URIs.
+     inbox/ = files shared/opened into Seraphiym (copied, grant is temporary);
+     shared/ = files Seraphiym shares or installs out. Nothing else. -->
+<paths>
+    <files-path name="inbox" path="inbox/" />
+    <files-path name="shared" path="shared/" />
+    <cache-path name="cache_shared" path="shared/" />
+</paths>

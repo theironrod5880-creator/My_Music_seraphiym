@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- 6.13: install prompt for APKs Earl picks/shares in (Android still asks him). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- 6.10: voice typing (system recognizer) + Bryar's device voice.
          Android 11+ package visibility only; no new permission. -->
@@ -30,7 +32,8 @@
         <activity
             android:name="app.seraphiym.studio.MainActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -41,7 +44,45 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="seraphiym" android:host="auth" />
             </intent-filter>
+            <!-- 6.13 share-receive: other apps can Send to Seraphiym. -->
+            <intent-filter android:label="Send to Seraphiym">
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="application/vnd.android.package-archive" />
+            </intent-filter>
+            <!-- 6.13 open-with: files opened from Files/other apps. -->
+            <intent-filter android:label="Open in Seraphiym">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="application/vnd.android.package-archive" />
+            </intent-filter>
         </activity>
+        <!-- 6.13 file sharing/install out. No AndroidX in the cached manual
+             toolchain, so this is our own ContentProvider with the same
+             contract (content URIs + grantUriPermissions + file_paths). -->
+        <provider
+            android:name="app.seraphiym.studio.SeraphiymFileProvider"
+            android:authorities="app.seraphiym.studio.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
