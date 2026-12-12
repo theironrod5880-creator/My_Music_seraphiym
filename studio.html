@@ -346,7 +346,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 <body>
 <header>
   <button id="hamburgerBtn" class="hamburger-btn" aria-label="Open navigation">☰</button>
-  <button id="headerSearchBtn" class="header-search">Search Seraphiym · 6.15</button>
+  <button id="headerSearchBtn" class="header-search">Search Seraphiym · 6.16</button>
   <div class="header-actions"><button id="accountAvatarBtn" class="account-avatar" aria-label="Account">P</button></div>
 </header>
 <section id="topMainTabs" aria-label="Main tabs">
@@ -3656,7 +3656,108 @@ function markdownLite(text){
 function documentHtml(){
   const title = $('docTitle').value.trim() || 'Untitled';
   const author = $('docAuthor').value.trim() || 'Praise Jah Productions';
-  return '<!doctype html><html><head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title><style>body{font-family:' + $('docFont').value + ';font-size:' + $('docSize').value + 'px;line-height:' + (Number($('docLine').value)/10) + ';text-align:' + $('docAlign').value + ';max-width:760px;margin:40px auto;padding:24px}h1{text-align:center}.author{text-align:center;color:#555}</style></head><body><h1>' + escapeHtml(title) + '</h1><p class="author">' + escapeHtml(author) + '</p>' + markdownLite($('docText').value) + '</body></html>';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title><style>body{font-family:' + $('docFont').value + ';font-size:' + $('docSize').value + 'px;line-height:' + (Number($('docLine').value)/10) + ';text-align:' + $('docAlign').value + ';max-width:760px;margin:40px auto;padding:24px}h1{text-align:center}.author{text-align:center;color:#555}</style></head><body><h1>' + escapeHtml(title) + '</h1><p class="author">' + escapeHtml(author) + '</p>' + markdownLite($('docText').value) + '
+<style id="responsive-616-css">
+/* ===== 6.16 Earl 2026-12-11 20:57: folded viewing pages another
+   15% down from 6.15 (x0.85). Story labels were still clipped:
+   #ttApp .tt-stories max-height:96px/overflow-y:hidden outranked the
+   6.15 rule, and 6.15 sized .story-avatar while the feed renders
+   .tt-story i (72px). Both fixed here. Top overlay controls keep
+   their size. ===== */
+body{font-size:clamp(10.7px,3.06vw,12.24px)}
+#topOverlay{font-size:clamp(14px,4vw,16px)}
+h1{font-size:clamp(13.8px,4.2vw,19.9px)!important}
+h2{font-size:clamp(12.2px,3.83vw,16.1px)!important}
+h3{font-size:clamp(11.5px,3.44vw,13.8px)!important}
+h4{font-size:clamp(10.7px,3.21vw,12.2px)!important}
+#topOverlay>header h1{font-size:clamp(15px,4.6vw,19px)!important}
+.panel,.card,section.panel{padding:clamp(6.1px,2.3vw,10.7px)}
+main button,.tt-screen button{padding:6.8px 9.4px}
+.fold-foot button,.screen-fold-bar button{min-height:44px}
+.tt-media{margin-bottom:10px}
+.tt-media img,.tt-media video{max-height:32.1vh}
+.feed-card{min-height:52vh}
+.tt-card{padding:15px 15px 20px}
+.tt-caption{max-width:calc(100% - 62px)}
+.tt-caption h3{font-size:16.8px}
+.tt-caption p{margin:3px 0}
+.tt-top{gap:11.9px;padding:10.7px 12.2px 6.1px}
+.tt-top b{font-size:13.8px}
+.tt-rail{gap:8px;right:10px;bottom:14px}
+.tt-rail button{width:41px;height:41px;font-size:18.7px}
+.tt-rail span{font-size:10.2px}
+.tt-disc{width:39px;height:39px}
+.tt-row button,.tt-panel button{padding:8.5px 10.2px}
+/* story circles: real classes, labels fully visible, never clipped */
+#ttApp .tt-stories,.tt-stories{max-height:none!important;overflow-x:auto;overflow-y:visible;padding:10px 12px 6px;gap:12px}
+.tt-story{min-width:56px;max-width:96px}
+.tt-story i{width:43px;height:43px;border-width:2px}
+.tt-story b,.story-handle{font-size:10px;line-height:1.25;margin-top:4px;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.story-chip{min-width:49px}
+.story-avatar{width:43px;height:43px}
+/* Google Cloud / account links: prominent, tappable */
+.gcloud-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.gcloud-links a{display:inline-block;background:#e8b93e;color:#17102e;font-weight:900;
+ padding:12px 16px;border-radius:999px;text-decoration:none;font-size:15px}
+.gcloud-links a.secondary{background:#24184d;color:#fff;border:1px solid #7c63d8}
+</style>
+<script id="responsive-616-js">
+/* 6.16: (1) top overlay STARTS OPEN — 6.15's one-time reset could
+   run before TopOverlay existed / after a re-collapse, leaving only
+   the hamburger row (Earl screenshot 20:57). Force open on load and
+   again shortly after; Earl can still collapse it himself after.
+   (2) Google Cloud links in the Drive panel + File Manager. */
+(function(){
+'use strict';
+if(window.__responsive616)return; window.__responsive616=true;
+function openOverlay(){
+  try{localStorage.setItem('seraphiym_top_overlay_collapsed','0');}catch(e){}
+  if(window.TopOverlay&&TopOverlay.setCollapsed)TopOverlay.setCollapsed(false);
+  var o=document.getElementById('topOverlay');
+  if(o)o.classList.remove('top-collapsed');
+  document.body.classList.remove('top-collapsed');
+}
+var userTouched=false;
+document.addEventListener('click',function(e){
+  if(e.target&&e.target.id==='topOverlayToggle')userTouched=true;
+},true);
+function run(){if(!userTouched)openOverlay();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+setTimeout(run,300); setTimeout(run,1200);
+function linksHtml(){
+  return '<div class="gcloud-links" id="gcloudLinks">'
+   +'<a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">☁️ Google Cloud — get Client ID</a>'
+   +'<a class="secondary" href="https://accounts.google.com/" target="_blank" rel="noopener">Google account: theironrod120@gmail.com</a>'
+   +'<a class="secondary" href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Enable Drive API</a>'
+   +'</div>'
+   +'<p class="small">Sign in to Google Cloud as <b>theironrod120@gmail.com</b> (app data only). '
+   +'1) Enable Drive API. 2) OAuth consent screen: External, add yourself as test user. '
+   +'3) Credentials → Create OAuth client ID → Web application. '
+   +'4) Copy the Client ID (…apps.googleusercontent.com — not a secret, never paste a client secret) '
+   +'into the Drive panel below, then Connect → Create folders. Links open in your browser.</p>';
+}
+function addLinks(){
+  if(document.getElementById('gcloudLinks'))return true;
+  var drv=document.getElementById('drvPanel');
+  var host=drv||null;
+  if(!host){
+    var pick=document.getElementById('fmPickBtn');
+    if(pick)host=pick.closest?pick.closest('section.panel,.card,section'):pick.parentNode;
+  }
+  if(!host)return false;
+  var box=document.createElement('div');
+  box.innerHTML='<h3>Google Cloud — Drive setup</h3>'+linksHtml();
+  if(drv)drv.insertBefore(box,drv.children[1]||null);
+  else host.appendChild(box);
+  return true;
+}
+function tryLinks(){try{addLinks();}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tryLinks);else tryLinks();
+setTimeout(tryLinks,400); setTimeout(tryLinks,1500); setTimeout(tryLinks,3000);
+window.Responsive616={openOverlay:openOverlay,addLinks:addLinks};
+})();
+</script>
+</body></html>';
 }
 function renderDocPreview(){
   const themes = {dark:{bg:'#0b0918',fg:'#f4f0ff'}, light:{bg:'#ffffff',fg:'#111827'}, sepia:{bg:'#f4ecd8',fg:'#3f2d20'}};
@@ -4364,7 +4465,7 @@ nav[aria-label="Studio tabs"],#googleBottomBar{display:none!important}
 
 </style>
 <script>
-window.UNI={"app": "studio", "admin": true, "name": "Seraphiym Studio Admin", "version": "in My Music Seraphiym Admin 6.15", "v": 615, "musicName": "My Music Seraphiym Admin"};
+window.UNI={"app": "studio", "admin": true, "name": "Seraphiym Studio Admin", "version": "in My Music Seraphiym Admin 6.16", "v": 616, "musicName": "My Music Seraphiym Admin"};
 /* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
    One key for every app. Canonical localStorage keys (never rename):
    seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
@@ -6840,7 +6941,7 @@ function buildNav(){
   var scrim=document.createElement('div'); scrim.id='sideNavScrim'; scrim.setAttribute('aria-hidden','true');
   scrim.addEventListener('click',function(){closeNav();});
   var nav=document.createElement('aside'); nav.id='sideNav'; nav.setAttribute('role','navigation'); nav.setAttribute('aria-label','Seraphiym menu');
-  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.15</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
+  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.16</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
    +'<div class="side-hide-row"><button type="button" id="sideNavHideTabs" aria-pressed="false">Hide all tabs</button></div>'
    +'<div class="side-groups">';
   for(var gi=0;gi<GROUPS.length;gi++){
