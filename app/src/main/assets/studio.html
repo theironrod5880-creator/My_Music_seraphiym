@@ -346,7 +346,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 <body>
 <header>
   <button id="hamburgerBtn" class="hamburger-btn" aria-label="Open navigation">☰</button>
-  <button id="headerSearchBtn" class="header-search">Search Seraphiym · 6.10</button>
+  <button id="headerSearchBtn" class="header-search">Search Seraphiym · 6.14</button>
   <div class="header-actions"><button id="accountAvatarBtn" class="account-avatar" aria-label="Account">P</button></div>
 </header>
 <section id="topMainTabs" aria-label="Main tabs">
@@ -426,6 +426,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
   <button data-tab="multi">Multi</button>
   <button data-tab="public">Public</button>
   <button data-tab="settings">Settings</button>
+  <button data-tab="files">Files</button>
 </nav>
 
 <section id="googleBottomBar" aria-label="Main options">
@@ -443,7 +444,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
   <h4>Public and system</h4><div class="directory-grid"><button data-open="public">On-phone feed room</button><button data-open="profile">Profile</button><button data-open="shortcuts">Shortcuts</button><button data-open="plans">Plans</button><button data-open="settings">Settings</button><button data-open="home">Home</button></div>
 </section>
 <div id="topBar">
-  <a id="uniReturn" href="index.html?v=610">← My Music</a>
+  <a id="uniReturn" href="index.html?v=614">← My Music</a>
   <div id="topCenter"><b>Bryar</b><span id="topTabName">Seraphiym Studio</span></div>
   <button id="navDirectory">Directory</button>
 </div>
@@ -667,6 +668,52 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
       </div>
       <p id="remixStatus" class="small">Load a song to begin.</p>
     </div>
+    <div class="card" id="mergeCard">
+      <h3>Merge audio &amp; lyrics</h3>
+      <p class="small">Say: “merge audio and extract lyrics and sync them with gospel style”. Pick the files in order, merge them, pull the words out with timestamps, then line the words up to a style. Merging runs on this phone. The words come from your Gemini key on this phone; without a key, Bryar copies the request for Muse and you paste the timed lines back.</p>
+      <label for="mergeFiles">Audio files, in order</label>
+      <input id="mergeFiles" type="file" accept="audio/*" multiple>
+      <ol id="mergeFileList" class="small"></ol>
+      <div class="row">
+        <button id="mergeMoveUp">↑ Move up</button>
+        <button id="mergeMoveDown">↓ Move down</button>
+        <button id="mergeRemove">Remove</button>
+      </div>
+      <label for="mergeCrossfade">Crossfade between files: <span id="mergeCrossfadeText">1.5</span>s</label>
+      <input id="mergeCrossfade" type="range" min="0" max="5" step="0.5" value="1.5">
+      <div class="row">
+        <button class="primary" id="mergeBtn">Merge audio</button>
+        <button id="mergePlay">Play merged</button>
+      </div>
+      <audio id="mergePlayer" controls style="width:100%"></audio>
+      <p id="mergeStatus" class="small">No files yet.</p>
+      <label for="mergeLyrics">Lyrics (timed, from the merged audio)</label>
+      <textarea id="mergeLyrics" placeholder="Tap Extract lyrics — the words land here with timestamps, one line at a time. Or paste timed lines from Muse, one per line, like [00:12] the words."></textarea>
+      <div class="row">
+        <button class="primary" id="mergeExtractBtn">Extract lyrics</button>
+        <button id="mergeCopyRequest">Copy request for Muse</button>
+      </div>
+      <p id="mergeLyricsStatus" class="small"></p>
+      <label for="mergeStyleSel">Sync style</label>
+      <select id="mergeStyleSel">
+        <option value="">Choose a style…</option>
+        <option value="southern">Southern Gothic — banjo, harmonica, slow dragging groove</option>
+        <option value="gospel">Gospel — piano, organ, handclaps, broad chorus</option>
+        <option value="custom">My own style (write it below)</option>
+      </select>
+      <label for="mergeStyleText">My style (only when “My own style”)</label>
+      <input id="mergeStyleText" placeholder="Write this song's own sound">
+      <label for="mergeLead">Lines appear before they are sung: <span id="mergeLeadText">1</span>s</label>
+      <input id="mergeLead" type="range" min="0" max="3" step="0.5" value="1">
+      <div class="row">
+        <button class="primary" id="mergeSyncBtn">Sync lyrics to style</button>
+        <button id="mergePreviewBtn">Preview lines</button>
+      </div>
+      <pre id="mergeSyncPreview" class="small" style="white-space:pre-wrap"></pre>
+      <div class="row"><button class="primary" id="mergeExport">Export all</button></div>
+      <p id="mergeExportStatus" class="small"></p>
+    </div>
+
     <div class="card">
       <h3>Offline Stem Separator</h3>
       <p class="small">Separate a recorded song on this device with no internet. It isolates vocals, instrumental, bass, drums, and melody by stereo position and frequency. Stereo songs separate best.</p>
@@ -1464,6 +1511,80 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
     <div class="daily-head"><h2>Recent Songs</h2><button data-open="library">More ›</button></div>
     <div id="profileRecentSongs"></div>
   </section>
+<section class="tab" id="tab-files">
+<div class="card"><h2>File Manager</h2><p class="small">Your files inbox inside Seraphiym — pick, keep, play, read, import, share. One folded screen at a time: Back / Next, swipe, or say "next screen".</p><h3>Inbox — pick, keep, use</h3>
+<p class="small">Files you pick are kept in this inbox <b>on this phone</b> (app storage), so they are still here when you come back. Nothing is uploaded. Android's own file picker does the choosing — Seraphiym only receives the files you tap, never the rest of the phone.</p>
+<div class="row"><button type="button" id="fmPickBtn">📁 Pick files…</button>
+<button type="button" id="fmPickFolderBtn" class="secondary">Pick a folder…</button></div>
+<input id="fmPick" type="file" multiple accept=".apk,.json,.mp3,.wav,.m4a,.ogg,.mp4,.webm,.mov,.png,.jpg,.jpeg,.gif,.webp,.txt,.md,audio/*,video/*,image/*,text/*,application/json,application/vnd.android.package-archive" style="display:none">
+<input id="fmPickFolder" type="file" multiple webkitdirectory style="display:none">
+<p class="small" id="fmStatus" role="status">Pick a file, or open one already in the inbox.</p>
+<div id="fmInboxList"></div>
+<pre class="out" id="fmPreview">Preview shows here — words, sound, video, picture, or what an APK needs to install.</pre>
+<p class="small"><b>What each kind can do here:</b> MP3 plays, MP4 plays, pictures show, txt/md read and save to Library, a JSON voice pack imports to Bryar, and an APK saves to Downloads for Android's installer (a web page cannot install apps by itself — plain truth, and the build note says what changes that).</p>
+</div>
+<div class="card"><h3>Permissions — asked plainly, never silently</h3>
+<p class="small">Every prompt below says what it is for <b>before</b> Android asks, and says plainly if it fails or is denied. Nothing here runs on its own.</p>
+<div class="row"><button type="button" id="fmMicBtn">🎙 Microphone permission…</button></div>
+<p class="small">Why: voice typing and recording, only when you tap a mic. Deny it and typing still works; allow it later in Settings → Apps → Seraphiym → Permissions → Microphone.</p>
+<div class="row"><button type="button" id="fmInstallPermBtn">📦 Install-unknown-apps permission…</button></div>
+<p class="small">Why: only if you install an APK you picked. Android guards this per app (Settings → Apps → Special access → Install unknown apps). This build cannot open that setting for you — the button explains the exact path, and the build note adds the real prompt.</p>
+<div class="row"><button type="button" id="fmShareTestBtn">↗ Share sheet test…</button></div>
+<p class="small">Why: sending songs, words and files out to other apps. The sheet only sends after you pick where it goes.</p>
+<p class="small"><b>File access:</b> there is no broad storage permission to grant — the system picker (SAF) hands over just the files you choose. That is on purpose: less access, nothing silent.</p>
+</div>
+<div class="card"><h3>Share in, share out, and default apps</h3>
+<p class="small"><b>Sending out:</b> Share… on any inbox file opens Android's share sheet with the real file where the phone allows it. Where this build's bridge carries words only, it says so and saves a copy instead — never a silent fail.</p>
+<p class="small"><b>Receiving in:</b> in the next build Seraphiym appears in other apps' share sheets for sound, video, pictures, words, JSON and APK files, and shared files land in this inbox (the exact manifest change is in the build note panel). Until that build, use Pick files… above — same inbox.</p>
+<p class="small"><b>Default handler:</b> Android has no single "default file manager" switch for every kind. To make an app the usual opener: tap a file in Files, choose the app, tap <b>Always</b>. To undo: Settings → Apps → that app → Open by default → Clear defaults. For APKs, the installer choice follows the install-unknown-apps permission above.</p>
+<p class="small"><b>Downloads:</b> "Save a copy" puts the file in Downloads, where Files by Google or Samsung My Files can see it, move it, or share it on.</p>
+</div>
+<div class="card"><h3>Recommended file managers — honest pros and cons</h3>
+<p class="small"><b>Files by Google</b> — free, no ads. Pros: clean, finds downloads and big files fast, good share sheet. Cons: basic — no dual panes, limited archive and network tools.</p>
+<p class="small"><b>Samsung My Files</b> — free, already on Samsung phones, no ads. Pros: deep phone integration, SD/USB handling, recycle bin. Cons: Samsung only; layout changes between versions.</p>
+<p class="small"><b>FX File Explorer</b> — free tier with a paid Plus. Pros: powerful, clean, strong search and archive tools. Cons: best network/cloud tools are behind Plus.</p>
+<p class="small"><b>MiXplorer</b> — free build from the developer (the Play Store "Silver" edition is paid). Pros: very powerful, tabbed, archives, network, no ads in the free build. Cons: dense settings; the free build installs outside the Play Store, so only take it from the developer's own page.</p>
+<p class="small">Any of these can hand a file to Seraphiym with Pick files… today, and by share sheet after the build note lands.</p>
+</div>
+<div class="card"><h3>Build note — exact manifest &amp; MainActivity changes</h3>
+<p class="small">For the next build (not in this HTML): in <b>app/src/main/AndroidManifest.xml</b>, inside the MainActivity activity (exported=true), add share-receive filters; add the install permission; and add a FileProvider for sharing files out.</p>
+<pre class="fm-note">&lt;uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/&gt;
+
+&lt;intent-filter android:label="Send to Seraphiym"&gt;
+  &lt;action android:name="android.intent.action.SEND"/&gt;
+  &lt;action android:name="android.intent.action.SEND_MULTIPLE"/&gt;
+  &lt;category android:name="android.intent.category.DEFAULT"/&gt;
+  &lt;data android:mimeType="audio/*"/&gt;
+  &lt;data android:mimeType="video/*"/&gt;
+  &lt;data android:mimeType="image/*"/&gt;
+  &lt;data android:mimeType="text/*"/&gt;
+  &lt;data android:mimeType="application/json"/&gt;
+  &lt;data android:mimeType="application/vnd.android.package-archive"/&gt;
+&lt;/intent-filter&gt;
+&lt;intent-filter android:label="Open in Seraphiym"&gt;
+  &lt;action android:name="android.intent.action.VIEW"/&gt;
+  &lt;category android:name="android.intent.category.DEFAULT"/&gt;
+  &lt;category android:name="android.intent.category.BROWSABLE"/&gt;
+  &lt;data android:scheme="content"/&gt;
+  &lt;data android:scheme="file"/&gt;
+  &lt;data android:mimeType="audio/*"/&gt;
+  &lt;data android:mimeType="video/*"/&gt;
+  &lt;data android:mimeType="image/*"/&gt;
+  &lt;data android:mimeType="text/*"/&gt;
+  &lt;data android:mimeType="application/json"/&gt;
+  &lt;data android:mimeType="application/vnd.android.package-archive"/&gt;
+&lt;/intent-filter&gt;
+
+&lt;provider android:name="androidx.core.content.FileProvider"
+  android:authorities="app.seraphiym.studio.fileprovider"
+  android:exported="false" android:grantUriPermissions="true"&gt;
+  &lt;meta-data android:name="android.support.FILE_PROVIDER_PATHS"
+    android:resource="@xml/file_paths"/&gt;
+&lt;/provider&gt;</pre>
+<p class="small">New file <b>app/src/main/res/xml/file_paths.xml</b>: cache-path and files-path entries (name="shared" path="shared/") so shared-out files get content URIs with FLAG_GRANT_READ_URI_PERMISSION.</p>
+<p class="small">In <b>app/src/main/java/app/seraphiym/studio/MainActivity.java</b>: handle the intent in onCreate and onNewIntent — read Intent.EXTRA_STREAM (single Uri or ArrayList for SEND_MULTIPLE) and EXTRA_TEXT, copy each Uri through ContentResolver into filesDir/inbox (the grant is temporary), then call the page: evaluateJavascript("window.FileManager &amp;&amp; FileManager.receiveShared([...])") with name/type and text or a data URL — that door is already built in this HTML. Also: install prompt via Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES for this package when canRequestPackageInstalls() is false, then ACTION_VIEW on the FileProvider URI with the APK mime type; folder picking via ACTION_OPEN_DOCUMENT_TREE beside the existing onShowFileChooser SAF picker; microphone already prompts through the existing bridge. Until that build ships, this station says plainly what it cannot do — no silent fails.</p>
+</div>
+</section>
 </main>
 
 <script>
@@ -1885,7 +2006,7 @@ const aiGuides = {
   bryar:'Bryar window guide: ask in plain words. Bryar answers here and can open the right app window with the steps highlighted.',
   plans:'Setup guide: the public app never asks for an API key. Your server holds the key, decides the plan, and sends the answer back.'
 };
-function tabLabel(name){ return ({home:'Home',explore:'Explore',profile:'Profile',studio:'Beat Studio',song:'Song Studio',video:'Video',visuals:'Visuals',picture:'Picture',vaults:'Vaults',library:'Library',ebooks:'Ebooks',browser:'Home Browser',shortcuts:'Shortcuts',plans:'Plans',multi:'Multi Studio',bryar:'Bryar',settings:'Settings'})[name] || name; }
+function tabLabel(name){ return ({home:'Home',explore:'Explore',profile:'Profile',studio:'Beat Studio',song:'Song Studio',video:'Video',visuals:'Visuals',picture:'Picture',vaults:'Vaults',library:'Library',ebooks:'Ebooks',browser:'Home Browser',shortcuts:'Shortcuts',plans:'Plans',multi:'Multi Studio',bryar:'Bryar',settings:'Settings',files:'File Manager'})[name] || name; }
 function collectContext(tab){
   tab = tab || currentTab;
   if(tab === 'studio') return 'Beat Studio. Mix: ' + $('beatMix').value + '. Tempo: ' + $('tempo').value + ' BPM. Pattern: ' + tracks.map(tr => tr + '=' + pattern[tr].join('')).join('; ');
@@ -4243,7 +4364,7 @@ nav[aria-label="Studio tabs"],#googleBottomBar{display:none!important}
 
 </style>
 <script>
-window.UNI={"app": "studio", "admin": true, "name": "Seraphiym Studio Admin", "version": "in My Music Seraphiym Admin 6.10", "v": 610, "musicName": "My Music Seraphiym Admin"};
+window.UNI={"app": "studio", "admin": true, "name": "Seraphiym Studio Admin", "version": "in My Music Seraphiym Admin 6.14", "v": 614, "musicName": "My Music Seraphiym Admin"};
 /* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
    One key for every app. Canonical localStorage keys (never rename):
    seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
@@ -5340,16 +5461,29 @@ var TASKS={
   {id:'read',label:'Read',page:'studio',tab:'ebooks',target:'readerPage',ebook:'read',
    hint:'Open it from the shelf and read the pages.'},
   {id:'share',label:'Share',page:'studio',tab:'ebooks',target:'exportEpub',ebook:'read',
-   hint:'Export EPUB, or TXT and HTML in Edit mode. Books do not post to the feed by themselves.'}]}
+   hint:'Export EPUB, or TXT and HTML in Edit mode. Books do not post to the feed by themselves.'}]},
+ merge:{label:'Merge & Lyrics',steps:[
+  {id:'files',label:'Files',page:'studio',tab:'song',target:'mergeFiles',
+   hint:'Pick the audio files, in the order they should play. Tap to add more.'},
+  {id:'merge',label:'Merge',page:'studio',tab:'song',target:'mergeBtn',
+   hint:'Merge joins them with a short crossfade. It runs on this phone.'},
+  {id:'lyrics',label:'Lyrics',page:'studio',tab:'song',target:'mergeLyrics',
+   hint:'Extract the words with timestamps. Needs your Gemini key on this phone; without it, Bryar copies the request for Muse.'},
+  {id:'styles',label:'Styles',page:'studio',tab:'song',target:'mergeStyleSel',
+   hint:'Pick a style and Bryar lines the words up to it — each line shows just before it is sung.'},
+  {id:'export',label:'Export',page:'studio',tab:'song',target:'mergeExport',
+   hint:'Merged audio, plain lyrics, timed lyrics, and the style-synced sheet, all to download.'}]}
 };
 var STEP_ALIASES={words:'words',lyrics:'words',chapters:'words',text:'words',
  style:'style',sound:'style',voice:'voice',singer:'voice',make:'make',
  listen:'listen',hear:'listen',picture:'picture',cover:'cover',post:'post',
  clips:'clips',clip:'clips',file:'clips',files:'clips',music:'music',
  watch:'watch',read:'read',share:'share',export:'share',
- 'words on screen':'words','make ebook':'make',ebook:'make'};
+ 'words on screen':'words','make ebook':'make',ebook:'make',
+ 'merge':'merge','sync':'styles','styles':'styles'};
 var STEP_HOME={style:'song',voice:'song',listen:'song',picture:'song',
- clips:'video',music:'video',watch:'video',cover:'book',read:'book',share:'book'};
+ clips:'video',music:'video',watch:'video',cover:'book',read:'book',share:'book',
+ merge:'merge',sync:'merge',styles:'merge'};
 function normalize(t){
  t=String(t==null?'':t).toLowerCase().replace(/[’']/g,"'")
   .replace(/[.!?,;:"()]/g,' ').replace(/\s+/g,' ').trim();
@@ -5402,6 +5536,15 @@ function parse(text,ctx){
  if(/^(play|play it|resume)$/.test(t))return {type:'play'};
  if(/^(pause|pause it)$/.test(t))return {type:'pause'};
  if(/^(stop|stop it|stop the music|stop the song|stop the video)$/.test(t))return {type:'stop'};
+ /* Merge & Lyrics: "merge audio and extract lyrics and sync them with gospel style".
+    Whole utterance only, like every other command — a lyric line that merely
+    contains "merge" is dictation, never a command. */
+ if(/^(merge|join|combine|stitch)( .+)?$/.test(t)){
+  var mStyle=t.match(/\b(?:with|to|in|for)(?: a| an| the)? ([a-z][a-z ]*?) style$/);
+  var mHas=/\b(audios?|songs?|tracks?|files?|takes?|recordings?|lyrics?|sync)\b/.test(t);
+  if(t==='merge'||t==='merge audio'||mHas)
+   return {type:'merge',style:mStyle?mStyle[1].trim():null};
+ }
  if((m=t.match(/^(?:open|go to|show|show me)(?: the)? (feed|create|library|profile|directory|bryar|home|stations)$/)))
   return {type:'open',where:m[1]==='stations'?'directory':m[1]};
  if((m=t.match(/^(?:go to|open|show|show me|back to|take me to)(?: the)? (.+?)(?: step)?$/))){
@@ -5420,7 +5563,9 @@ function checkStep(task,id,facts,flags,accepted){
    make:!!flags.videoMade,watch:!!flags.videoPlayed||!!accepted.watch,
    post:!!flags.posted},
   book:{words:!!facts.docText,cover:!!facts.docTitle,make:!!flags.ebookSaved,
-   read:!!facts.ebookOpen||!!accepted.read,share:!!flags.ebookExported}
+   read:!!facts.ebookOpen||!!accepted.read,share:!!flags.ebookExported},
+  merge:{files:!!facts.mergeFiles,merge:!!flags.merged,lyrics:!!facts.mergeLyrics,
+   styles:!!facts.mergeStyle,export:!!flags.mergeExported}
  }[task]||{};
  return !!ok[id];
 }
@@ -5428,6 +5573,7 @@ var HELP=['Start a song · start a video · start a book',
  'Next · back · go to words / style / voice / listen / post',
  'Make the song · sing it · play · pause · stop',
  'Post it — Bryar always asks first, and the final Publish tap stays yours',
+ 'Merge audio · extract lyrics · sync them with a style',
  'Open feed / create / library / profile / directory',
  'AI mode · manual mode · show tabs · hide tabs',
  'Where am I · all stations · stop talking'];
@@ -5472,6 +5618,9 @@ function gather(){
  var f=S.facts;
  if(el('songLyrics'))f.lyrics=val('songLyrics');
  if(el('songStyle'))f.style=val('songStyle');
+ if(el('mergeFiles'))f.mergeFiles=el('mergeFiles').files&&el('mergeFiles').files.length>0;
+ if(el('mergeLyrics'))f.mergeLyrics=val('mergeLyrics');
+ if(el('mergeStyleSel'))f.mergeStyle=!!(el('mergeStyleSel').value&&el('mergeStyleSel').value!=='');
  if(PAGE==='studio'){
   f.docText=val('docText');f.docTitle=val('ebookTitle')||val('docTitle');
   var r=el('readerMeta');f.ebookOpen=!!(r&&r.textContent.trim()&&!/^No ebook/.test(r.textContent.trim()));
@@ -5569,7 +5718,7 @@ function render(){
  if(!S.active){
   var p=document.createElement('span');p.id='taskProgress';p.textContent='Start:';
   row.appendChild(p);
-  ['song','video','book'].forEach(function(t){
+  ['song','video','book','merge'].forEach(function(t){
    row.appendChild(btn(C.TASKS[t].label,function(){startTask(t,0);}));});
   if(S.task)row.appendChild(btn('Resume '+C.TASKS[S.task].label+' · step '+(S.step+1),
    function(){S.active=true;save();goStep(S.step);}));
@@ -5648,6 +5797,14 @@ function runAction(a){
   announce('Making your song — band and voice together. If you hear nothing, tap Sing my song once; phones sometimes want the tap.');}
  else if(a==='export-video'){if(clickId('exportBtn'))
   announce('Exporting the video in real time. Keep this screen open.');}
+ else if(a==='merge'){
+  if(PAGE==='studio'&&typeof openTab==='function')openTab('song');
+  light('mergeFiles');
+  var st=S.mergeStyle||'';
+  if(st&&el('mergeStyleSel')){var sel=el('mergeStyleSel');
+   var opt=st.indexOf('gospel')>=0?'gospel':(st.indexOf('southern')>=0||st.indexOf('gothic')>=0)?'southern':'custom';
+   sel.value=opt;if(opt==='custom'&&el('mergeStyleText'))el('mergeStyleText').value=st;}
+  announce(st?'Merge and Lyrics — pick your audio files first, in the order they should play. I will sync the words to '+st+' at the Styles step.':'Merge and Lyrics — pick your audio files first, in the order they should play. Then Merge, then Extract lyrics, then pick a style.');}
  else if(a==='post')attachPost();
 }
 function attachPost(){
@@ -5676,7 +5833,7 @@ function execute(c){
  var s=cur();
  if(c.type==='mode'){setMode(c.mode,true);return true;}
  if(c.type==='help'){el('taskHelp').classList.add('open');
-  announce('You can say: start a song, next, back, go to style, make the song, sing it, play, pause, stop, post it, open the feed, manual mode, AI mode, where am I. The whole list is on screen.');
+  announce('You can say: start a song, next, back, go to style, make the song, sing it, merge audio and extract lyrics, sync them with a style, play, pause, stop, post it, open the feed, manual mode, AI mode, where am I. The whole list is on screen.');
   return true;}
  if(c.type==='where'){announce(whereText());render();return true;}
  if(c.type==='start'){startTask(c.task,0);return true;}
@@ -5739,6 +5896,11 @@ function execute(c){
   goStep(C.stepIndex('book','make'),{quiet:true});
   if(PAGE==='studio'&&clickId('addDocumentAsEbook')){
    render();announce('Ebook made and on your shelf. Say next to read it.');}
+  return true;}
+ if(c.type==='merge'){
+  if(!S.task||S.task!=='merge'){S.task='merge';S.active=true;S.flags={};S.accepted={};save();}
+  if(c.style)S.mergeStyle=c.style;save();
+  goStep(0,{action:'merge'});
   return true;}
  if(c.type==='post'){
   if(!S.active||!S.task){announce('Nothing in a task to post yet. Say start a song or start a video first.');return true;}
@@ -5803,6 +5965,8 @@ document.addEventListener('click',function(e){
  else if(S.task==='video'&&id==='playVideoBtn'&&S.facts.clips)f.videoPlayed=true;
  else if(S.task==='book'&&(id==='addDocumentAsEbook'||id==='addDocumentAsEbookTools')&&S.facts.docText)f.ebookSaved=true;
  else if(S.task==='book'&&(id==='exportEpub'||id==='exportEpubTools')&&S.facts.docText)f.ebookExported=true;
+ else if(S.task==='merge'&&id==='mergeBtn')f.merged=true;
+ else if(S.task==='merge'&&id==='mergeExport')f.mergeExported=true;
  else if(id==='ttPublish')f.posted=true;
  else return;
  save();setTimeout(render,60);
@@ -5908,7 +6072,8 @@ if(window.uniCreateHub&&!window.__taskHubWrapped){
   d.appendChild(h);
   [['song','♪ Song','Words → Style → Voice → Make → Listen → Picture/Video → Post'],
    ['video','▣ Video','Clips → Music → Words on screen → Make → Watch → Post'],
-   ['book','▤ Book','Words → Cover → Make ebook → Read → Share']].forEach(function(x){
+   ['book','▤ Book','Words → Cover → Make ebook → Read → Share'],
+   ['merge','⧉ Merge & Lyrics','Files → Merge → Lyrics → Styles → Export']].forEach(function(x){
    var b=document.createElement('button');b.className='uni-door';
    b.innerHTML=x[1]+'<span>'+x[2]+'</span>';
    b.onclick=function(){startTask(x[0],0);};
@@ -5929,6 +6094,1830 @@ try{arrival=sessionStorage.getItem('seraphiym_task_arrival')==='1';
  sessionStorage.removeItem('seraphiym_task_action');}catch(e){}
 if(S.active&&cur()&&cur().page===PAGE&&arrival)
  setTimeout(function(){goStep(S.step,{action:action||undefined});},120);
+})();
+</script>
+<script id="merge-lyrics-station">
+/* ===== MERGE AUDIO + EXTRACT LYRICS + SYNC WITH STYLES (2026-12-11) =====
+   Bryar command: "merge audio and extract lyrics and sync them with
+   gospel style" (any style name; "merge audio" alone opens the station).
+   1. Pick audio files, in order. 2. Merge on this phone (WebAudio,
+   crossfade, WAV out — no server, no key). 3. Extract timed lyrics
+   with your Gemini key on this phone (native generateContent, audio
+   inline); no key means Bryar copies the request for Muse and you
+   paste the timed lines back — the station never invents timestamps.
+   4. Sync: each line is shown (lead) seconds before it is sung, in
+   the chosen style. 5. Export: merged WAV, plain lyrics, timed
+   lyrics, style-synced SRT, style sheet. */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+if(!$('mergeFiles'))return;
+var files=[],sel=-1,mergedBlob=null,mergedDur=0,mergedName='merged-audio',syncText='';
+function say(id,t){var e=$(id);if(e)e.textContent=t;}
+function fmt(s){s=Math.max(0,s);var m=Math.floor(s/60),r=s-m*60;
+ return (m<10?'0':'')+m+':'+(r<10?'0':'')+r.toFixed(1);}
+function fmtSrt(s){s=Math.max(0,s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),
+ r=s%60,ms=Math.floor((r%1)*1000);
+ return (h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(Math.floor(r)<10?'0':'')+Math.floor(r)+','+(ms<100?'0':'')+(ms<10?'0':'')+ms;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function download(blob,name){var a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);
+ a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);}
+function list(){
+ var ol=$('mergeFileList');ol.innerHTML='';
+ files.forEach(function(f,i){
+  var li=document.createElement('li');li.textContent=(i+1)+'. '+f.name+
+   (f.dur?' ('+f.dur.toFixed(1)+'s)':'');
+  if(i===sel)li.style.fontWeight='900';
+  li.onclick=function(){sel=i;list();};ol.appendChild(li);});
+}
+var actx=null;
+function ctx(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+ if(actx.state==='suspended')actx.resume();return actx;}
+$('mergeFiles').addEventListener('change',function(){
+ var add=Array.prototype.slice.call(this.files||[]);
+ if(!add.length)return;
+ say('mergeStatus','Reading '+add.length+' file(s)…');
+ var c=ctx(),done=0;
+ add.forEach(function(file){
+  var r=new FileReader();
+  r.onload=function(){c.decodeAudioData(r.result.slice(0),function(buf){
+   files.push({name:file.name,buf:buf,dur:buf.duration});
+   if(++done===add.length){sel=files.length-1;list();
+    say('mergeStatus',files.length+' file(s) ready, in order. Tap Merge audio.');}
+  },function(){if(++done===add.length){list();say('mergeStatus','One file could not be read as audio — the rest are ready.');}});};
+  r.readAsArrayBuffer(file);});
+ this.value='';
+});
+$('mergeMoveUp').onclick=function(){if(sel>0){var t=files[sel-1];files[sel-1]=files[sel];files[sel]=t;sel--;list();}};
+$('mergeMoveDown').onclick=function(){if(sel>=0&&sel<files.length-1){var t=files[sel+1];files[sel+1]=files[sel];files[sel]=t;sel++;list();}};
+$('mergeRemove').onclick=function(){if(sel>=0){files.splice(sel,1);sel=Math.min(sel,files.length-1);list();say('mergeStatus',files.length?files.length+' file(s) left.':'No files left.');}};
+$('mergeCrossfade').addEventListener('input',function(){$('mergeCrossfadeText').textContent=this.value;});
+$('mergeLead').addEventListener('input',function(){$('mergeLeadText').textContent=this.value;});
+function wavBlob(buf){
+ var n=buf.length,ch=Math.min(2,buf.numberOfChannels),sr=buf.sampleRate,
+  bytes=44+n*ch*2,ab=new ArrayBuffer(bytes),v=new DataView(ab),o=0;
+ function ws(s){for(var i=0;i<s.length;i++)v.setUint8(o++,s.charCodeAt(i));}
+ function w32(x){v.setUint32(o,x,true);o+=4;}function w16(x){v.setUint16(o,x,true);o+=2;}
+ ws('RIFF');w32(bytes-8);ws('WAVE');ws('fmt ');w32(16);w16(1);w16(ch);w32(sr);
+ w32(sr*ch*2);w16(ch*2);w16(16);ws('data');w32(n*ch*2);
+ var L=buf.getChannelData(0),R=ch>1?buf.getChannelData(1):L;
+ for(var i=0;i<n;i++){for(var c=0;c<ch;c++){var s=Math.max(-1,Math.min(1,(c?R:L)[i]));
+  v.setInt16(o,Math.round(s*32767),true);o+=2;}}
+ return new Blob([ab],{type:'audio/wav'});
+}
+$('mergeBtn').onclick=function(){
+ if(!files.length){say('mergeStatus','Pick audio files first.');return;}
+ var cf=parseFloat($('mergeCrossfade').value)||0;
+ var total=files.reduce(function(a,f){return a+f.dur;},0)-cf*(files.length-1);
+ total=Math.max(1,total);
+ say('mergeStatus','Merging '+files.length+' file(s)…');
+ var off=new OfflineAudioContext(2,Math.ceil(total*44100),44100),t=0;
+ files.forEach(function(f,i){
+  var s=off.createBufferSource();s.buffer=f.buf;
+  var g=off.createGain();
+  if(i>0){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+cf);}
+  if(i<files.length-1){g.gain.setValueAtTime(1,t+f.dur-cf);g.gain.linearRampToValueAtTime(0,t+f.dur);}
+  s.connect(g);g.connect(off.destination);s.start(t);t+=f.dur-cf;});
+ off.startRendering().then(function(buf){
+  mergedBlob=wavBlob(buf);mergedDur=buf.duration;
+  mergedName='merged-'+files[0].name.replace(/\.[^.]+$/,'')+'-plus-'+(files.length-1)+'-more';
+  var p=$('mergePlayer');p.src=URL.createObjectURL(mergedBlob);
+  say('mergeStatus','Merged: '+mergedDur.toFixed(1)+' seconds, '+files.length+' file(s), '+cf+'s crossfade. Play it above, then Extract lyrics.');
+ }).catch(function(e){say('mergeStatus','Merge failed on this phone: '+(e&&e.message||e));});
+};
+$('mergePlay').onclick=function(){var p=$('mergePlayer');if(p.src)p.play();else say('mergeStatus','Merge first — nothing to play yet.');};
+function geminiKey(){try{
+ return (localStorage.getItem('seraphiym_ai_key_gemini')||localStorage.getItem('seraphiym_ai_key')||'').trim();
+}catch(e){return '';}}
+function geminiModel(){try{
+ return (localStorage.getItem('seraphiym_ai_model_gemini')||'gemini-3.8-flash').trim();
+}catch(e){return 'gemini-3.8-flash';}}
+function b64(blob){return new Promise(function(res,rej){var r=new FileReader();
+ r.onload=function(){res(String(r.result).split(',')[1]||'');};r.onerror=rej;r.readAsDataURL(blob);});}
+function parseTimed(text){
+ var out=[];
+ String(text||'').split(/\r?\n/).forEach(function(line){
+  var m=line.match(/^\s*\[?(\d+):(\d+(?:\.\d+)?)\]?\s*[-–]?\s*(.+?)\s*$/);
+  if(m)out.push({start:parseInt(m[1],10)*60+parseFloat(m[2]),text:m[3]});
+  else if(line.trim())out.push({start:null,text:line.trim()});});
+ return out;
+}
+window.mergeParseTimed=parseTimed;
+function timedText(lines){
+ return lines.map(function(l){return (l.start==null?'[??:??]':'['+fmt(l.start)+']')+' '+l.text;}).join('\n');
+}
+$('mergeExtractBtn').onclick=function(){
+ if(!mergedBlob){say('mergeLyricsStatus','Merge the audio first — there is nothing to transcribe yet.');return;}
+ var key=geminiKey();
+ if(!key){say('mergeLyricsStatus','No Gemini key on this phone, so I cannot hear the words here. Tap “Copy request for Muse”, paste it to Muse, and paste the timed lines back into the box above.');
+  return;}
+ var model=geminiModel();
+ say('mergeLyricsStatus','Listening to '+mergedDur.toFixed(0)+' seconds with '+model+'…');
+ b64(mergedBlob).then(function(data){
+  return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',
+   {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+    body:JSON.stringify({contents:[{parts:[
+     {text:'Transcribe these sung lyrics exactly as sung, one line per line. Start each line with its start time like [00:12]. Do not add words that were not sung. Do not summarise.'},
+     {inlineData:{mimeType:'audio/wav',data:data}}]}]})});
+ }).then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j};});})
+ .then(function(res){
+  var txt='';
+  try{txt=((res.j.candidates||[])[0].content.parts||[]).map(function(p){return p.text||'';}).join('\n').trim();}catch(e){}
+  if(!res.ok||!txt){say('mergeLyricsStatus','Google did not transcribe it ('+(res.status||'no connection')+'). '+(res.j&&res.j.error&&res.j.error.message?res.j.error.message:'Tap “Copy request for Muse” instead.'));return;}
+  var lines=parseTimed(txt);
+  $('mergeLyrics').value=timedText(lines);
+  say('mergeLyricsStatus','Heard '+lines.length+' line(s)'+(lines.some(function(l){return l.start==null;})?' — some lines came back without times; check them before syncing.':'')+' — check the words against your sheet, then pick a style.');
+ }).catch(function(e){say('mergeLyricsStatus','Transcription failed: '+(e&&e.message||e)+'. Tap “Copy request for Muse” instead.');});
+};
+$('mergeCopyRequest').onclick=function(){
+ var names=files.map(function(f){return f.name;}).join(', ')||'the merged audio';
+ var req='Muse, transcribe this merged audio with word-accurate lyrics and a [mm:ss] start time for every line, one line per line, exactly as sung — do not add words. Files merged, in order: '+names+'. Merged length: '+mergedDur.toFixed(1)+' seconds. Return only the timed lines.';
+ function done(t){say('mergeLyricsStatus','Request copied. Paste it to Muse, then paste the timed lines it returns into the Lyrics box above.');}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(req).then(done,function(){fallback();});
+ else fallback();
+ function fallback(){var ta=document.createElement('textarea');ta.value=req;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done();}catch(e){say('mergeLyricsStatus','Copy did not work here — the request is: '+req);}ta.remove();}
+};
+function styleName(){
+ var s=$('mergeStyleSel').value;
+ if(s==='southern')return 'Southern Gothic';
+ if(s==='gospel')return 'Gospel';
+ if(s==='custom')return ($('mergeStyleText').value.trim()||'My own style');
+ return '';
+}
+function styleNote(){
+ var s=$('mergeStyleSel').value;
+ if(s==='southern')return 'banjo and harmonica, sparse verses opening into a broad chorus';
+ if(s==='gospel')return 'piano and organ, handclaps, broad chorus';
+ if(s==='custom')return ($('mergeStyleText').value.trim()||'your own sound');
+ return '';
+}
+function buildSync(){
+ var lines=parseTimed($('mergeLyrics').value);
+ var lead=parseFloat($('mergeLead').value)||0;
+ var name=styleName();
+ if(!name){say('mergeLyricsStatus','Pick a style first.');return null;}
+ if(!lines.length){say('mergeLyricsStatus','No lyrics yet — extract them, or paste timed lines in.');return null;}
+ if(lines.some(function(l){return l.start==null;})){
+  say('mergeLyricsStatus','Some lines have no time — extract the lyrics, or paste timed lines like [00:12] the words, before syncing. Times are never guessed.');
+  return null;}
+ var out=['Revolving Door — synced to '+name+' ('+styleNote()+')','Lines appear '+lead+'s before they are sung.',''];
+ lines.forEach(function(l){
+  out.push('['+fmt(Math.max(0,l.start-lead))+'] ('+name+') '+l.text);});
+ syncText=out.join('\n');
+ return {lines:lines,lead:lead,name:name};
+}
+$('mergeSyncBtn').onclick=function(){
+ var r=buildSync();if(!r)return;
+ $('mergeSyncPreview').textContent=syncText;
+ say('mergeLyricsStatus','Synced '+r.lines.length+' line(s) to '+r.name+' — each line shows '+r.lead+'s before it is sung. Export all to download it.');
+};
+$('mergePreviewBtn').onclick=function(){
+ var r=buildSync();if(!r)return;
+ var show=r.lines.slice(0,8).map(function(l){return '['+fmt(Math.max(0,l.start-r.lead))+'] '+l.text;}).join('\n');
+ $('mergeSyncPreview').textContent=show+(r.lines.length>8?'\n… and '+(r.lines.length-8)+' more line(s) — Export all for the full sheet.':'');
+ say('mergeLyricsStatus','Preview of the first lines, synced to '+r.name+'.');
+};
+$('mergeExport').onclick=function(){
+ if(!mergedBlob){say('mergeExportStatus','Nothing to export yet — merge the audio first.');return;}
+ var lines=parseTimed($('mergeLyrics').value);
+ var plain=lines.map(function(l){return l.text;}).join('\n');
+ var base='revolving-door-merge';
+ download(mergedBlob,base+'.wav');
+ if(plain){var b=new Blob([plain],{type:'text/plain'});download(b,base+'-lyrics.txt');}
+ if(lines.length&&lines.every(function(l){return l.start!=null;})){
+  download(new Blob([timedText(lines)],{type:'text/plain'}),base+'-lyrics-timed.txt');}
+ var r=buildSync();
+ if(r){
+  var srt=r.lines.map(function(l,i){
+   var end=(i+1<r.lines.length)?r.lines[i+1].start:l.start+3;
+   return (i+1)+'\n'+fmtSrt(Math.max(0,l.start-r.lead))+' --> '+fmtSrt(Math.max(0,end-r.lead))+'\n'+l.text+'\n';}).join('\n');
+  download(new Blob([srt],{type:'text/plain'}),base+'-synced-'+r.name.toLowerCase().replace(/[^a-z]+/g,'-')+'.srt');
+  download(new Blob([syncText],{type:'text/plain'}),base+'-synced-'+r.name.toLowerCase().replace(/[^a-z]+/g,'-')+'.txt');
+ }
+ say('mergeExportStatus','Exported: merged WAV'+(plain?', plain lyrics':'')+(r?', timed lyrics and the '+r.name+'-synced sheet':'')+'. Check Downloads. The final post stays your tap.');
+};
+})();
+</script>
+
+<style id="fold-steps-css">
+/* ===== FOLD STEPS — Earl ruling 2026-12-11 =====
+   Eternal scroll -> single folded pages/steps. One panel open per
+   group, rest collapsed. Content stays in the top area; the bottom
+   dock is not touched at all. */
+.fold-unit{scroll-margin-top:12px}
+button.fold-head{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:10px 12px;margin:0 0 2px;text-align:left;font:inherit;font-weight:800;color:inherit!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:12px;cursor:pointer}
+button.fold-head .fold-glyph{flex:0 0 auto;width:20px;text-align:center}
+button.fold-head .fold-pos{flex:0 0 auto;font-size:12px;font-weight:400;opacity:.75;white-space:nowrap}
+button.fold-head .fold-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.fold-head .fold-done{flex:0 0 auto;color:#8df0b2}
+button.fold-head .fold-sum{flex:0 1 auto;min-width:0;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;font-size:12px;opacity:.7}
+.fold-unit.fold-closed{display:none!important} /* 6.13 folding screens: folded away, one open at a time */
+.fold-foot{display:flex;align-items:center;gap:8px;margin-top:10px}
+.fold-foot .fold-pos2{flex:1;text-align:center;font-size:12px;opacity:.75}
+.fold-foot button{min-height:44px;padding:8px 14px;border-radius:999px;font-weight:800;cursor:pointer}
+</style>
+<script id="fold-steps-js">
+/* ===== FOLD STEPS — Earl ruling 2026-12-11 =====
+   Eternal scroll -> single folded pages/steps. One panel open per
+   group, rest collapsed; a step opens as Bryar/AI moves to it;
+   "Step N of M" on every header; completed steps collapse to a
+   header summary; Back re-opens the prior step in the group.
+   ADDITIVE ONLY: headers/footers are injected, no node is moved,
+   no id or class is renamed, dock / AI-Manual / voice nav / merge
+   workflow / model code are untouched. Merge folds as one step
+   (its Files/Merge/Lyrics/Styles/Export flow stays sequential
+   inside the open card, driven by the existing task row + Bryar);
+   nothing inside the merge card is re-wrapped or moved. In Studio
+   a tab's units are its direct cards plus the cards inside its
+   mode panels (ids ending Panel/Mode, e.g. ebookReadMode,
+   settingsAboutPanel) — list/grid containers are never units. */
+(function(){
+'use strict';
+if(window.__foldStepsInstalled)return; window.__foldStepsInstalled=true;
+var PAGE=(window.UNI&&window.UNI.app==='main')?'main':'studio';
+var STORE='seraphiym_fold_v1';
+var STAY={listen:1,watch:1,read:1}; /* enjoy-steps: never auto-advanced away from */
+var COMPLETE={ /* completion-button id -> [task, step it completes] */
+ renderSongBtn:['song','make'],singPlayBtn:['song','make'],
+ songExportWavBtn:['song','make'],singExportBtn:['song','make'],
+ exportBtn:['video','make'],
+ addDocumentAsEbook:['book','make'],addDocumentAsEbookTools:['book','make'],
+ exportEpub:['book','share'],exportEpubTools:['book','share'],
+ mergeBtn:['merge','merge'],mergeExport:['merge','export']};
+function el(id){return document.getElementById(id);}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
+function loadOpen(){try{return JSON.parse(store(STORE)||'{}')||{};}catch(e){return {};}}
+var openMap=loadOpen();
+function saveOpen(){try{store(STORE,JSON.stringify(openMap));}catch(e){}}
+function txt(n){return n?String(n.textContent||'').replace(/\s+/g,' ').trim():'';}
+function isVisible(n){if(!n)return false;try{return !!(n.offsetWidth||n.offsetHeight||(n.getClientRects&&n.getClientRects().length));}catch(e){return true;}}
+function depth(n){var d=0;while(n){d++;n=n.parentNode;}return d;}
+function titleOf(u){var h=u.querySelector('h2')||u.querySelector('h3')||u.querySelector('h4');var t=h?txt(h):'';return t||u.id||'Step';}
+function kids(parent,test){var out=[],c=parent.children||[];for(var i=0;i<c.length;i++){if(test(c[i]))out.push(c[i]);}return out;}
+var groups=[];
+function containerShown(u){var n=u.parentNode;while(n&&n!==document.body){
+    if(n.style&&n.style.display==='none')return false;
+    if(n.classList&&n.classList.contains('tab')&&!n.classList.contains('active'))return false;
+    if(n.classList&&n.classList.contains('fold-closed'))return false;
+    n=n.parentNode;}return true;}
+function visibleUnits(g){var out=[];for(var i=0;i<g.units.length;i++){if(containerShown(g.units[i]))out.push(g.units[i]);}return out;}
+function refreshHeads(g){
+  var vis=visibleUnits(g);
+  for(var i=0;i<g.units.length;i++){
+    var u=g.units[i]; if(!u.__foldHead)continue;
+    var open=(g.openEl===u);
+    var vi=vis.indexOf(u);
+    if(open)u.classList.remove('fold-closed');else u.classList.add('fold-closed');
+    u.__foldHead.setAttribute('aria-expanded',open?'true':'false');
+    u.__foldGlyph.textContent=open?'\u25BE':'\u25B8';
+    u.__foldPos.textContent=(vi>=0)?('Step '+(vi+1)+' of '+vis.length):'';
+    if(u.__foldPos2)u.__foldPos2.textContent=(vi>=0)?('Step '+(vi+1)+' of '+vis.length+' \u00B7 '+g.label):'';
+    if(u.__foldFoot){var fb=u.__foldFoot.querySelector('.fold-back'),fn=u.__foldFoot.querySelector('.fold-next');
+      if(fb)fb.disabled=vi<=0;if(fn)fn.disabled=vi<0||vi>=vis.length-1;}
+  }
+}
+function summaryOf(u){
+  var s=u.querySelector('[id$="Status"]');
+  var t=s?txt(s):'';
+  if(t)return t.slice(0,60);
+  var fields=u.querySelectorAll('textarea,input,select');
+  for(var i=0;i<fields.length;i++){var f=fields[i];if(!f)continue;var ty=f.type||'';if(ty==='file'||ty==='checkbox'||ty==='radio'||ty==='range'||ty==='hidden'||ty==='button'||ty==='submit')continue;var v=String(f.value||'').trim();if(v)return v.slice(0,60);}
+  var p=u.querySelector('p.small'); if(p){var t2=txt(p); if(t2)return t2.slice(0,60);}
+  return '';
+}
+function doneOf(u){
+  try{
+    if(!window.TaskNavCore||!window.taskNav)return false;
+    var st=window.taskNav.state(); if(!st||!st.active||!st.task)return false;
+    var steps=window.TaskNavCore.TASKS[st.task].steps||[];
+    for(var i=0;i<steps.length;i++){var s=steps[i];var t=el(s.target);if(t&&(u===t||u.contains(t))){if(window.TaskNavCore.checkStep(st.task,s.id,st.facts||{},st.flags||{},st.accepted||{}))return true;}}
+  }catch(e){}
+  return false;
+}
+function refreshSummary(u){
+  if(!u.__foldSum)return;
+  var s=summaryOf(u); var d=doneOf(u);
+  var sumTxt=d?(s||'Done \u2713'):s;
+  if(u.__foldSum.textContent!==sumTxt)u.__foldSum.textContent=sumTxt;
+  if(u.__foldDone)u.__foldDone.textContent=d?'\u2713':'';
+}
+function openUnit(g,u,scroll){
+  if(!g||!u)return false;
+  if(!containerShown(u)||g.units.indexOf(u)<0){var vis=visibleUnits(g);if(!vis.length)return false;u=vis[0];}
+  g.openEl=u;
+  openMap[g.key]=g.units.indexOf(u); saveOpen();
+  refreshHeads(g);
+  u.scrollTop=0;var mn=document.querySelector('main');if(mn)mn.scrollTop=0; /* folded screen: no scroll chase */
+  refreshSummary(u);
+  return true;
+}
+function closeUnit(g,u){
+  if(g.openEl===u){g.openEl=null;openMap[g.key]=-1;saveOpen();refreshHeads(g);}
+}
+function toggleUnit(g,u){if(g.openEl===u){refreshHeads(g);return;}openUnit(g,u,false);} /* one screen always open */
+function stepUnit(g,u,dir){
+  var vis=visibleUnits(g); var i=vis.indexOf(u); var n=vis[i+dir];
+  if(n)openUnit(g,n,true);
+}
+function ensureGroup(g){
+  var vis=visibleUnits(g);
+  var key='';
+  for(var i=0;i<vis.length;i++){key+=g.units.indexOf(vis[i])+',';}
+  if(key!==g._visKey){
+    /* visible set changed: station/tab switched, or a mode panel
+       (read/edit, settings/about) flipped. Open the remembered
+       step if it is visible, else the first visible step. A plain
+       manual collapse does not change the set, so it is never
+       fought and re-opened. */
+    g._visKey=key;
+    if(vis.length&&(!g.openEl||!isVisible(g.openEl)||g.units.indexOf(g.openEl)<0)){
+      var want=null;
+      var idx=openMap[g.key];
+      if(typeof idx==='number'&&vis.indexOf(g.units[idx])>=0)want=g.units[idx];
+      g.openEl=want||vis[0];
+      openMap[g.key]=g.units.indexOf(g.openEl); saveOpen();
+    }
+    refreshHeads(g);
+  }
+}
+function injectHead(g,u){
+  if(u.__foldHead)return;
+  var head=document.createElement('button');
+  head.type='button'; head.className='fold-head';
+  head.setAttribute('aria-expanded','true');
+  var glyph=document.createElement('span'); glyph.className='fold-glyph'; glyph.textContent='\u25BE';
+  var pos=document.createElement('span'); pos.className='fold-pos';
+  var title=document.createElement('span'); title.className='fold-title'; title.textContent=titleOf(u);
+  var done=document.createElement('span'); done.className='fold-done';
+  var sum=document.createElement('span'); sum.className='fold-sum';
+  head.appendChild(glyph);head.appendChild(pos);head.appendChild(title);head.appendChild(done);head.appendChild(sum);
+  head.addEventListener('click',function(){toggleUnit(g,u);});
+  u.insertBefore(head,u.firstChild);
+  var foot=document.createElement('div'); foot.className='fold-foot';
+  var back=document.createElement('button'); back.type='button'; back.className='fold-back'; back.textContent='\u2039 Back';
+  var mid=document.createElement('span'); mid.className='fold-pos2';
+  var next=document.createElement('button'); next.type='button'; next.className='fold-next'; next.textContent='Next \u203A';
+  back.addEventListener('click',function(){stepUnit(g,u,-1);});
+  next.addEventListener('click',function(){stepUnit(g,u,1);});
+  foot.appendChild(back);foot.appendChild(mid);foot.appendChild(next);
+  u.appendChild(foot);
+  u.classList.add('fold-unit');
+  u.__foldHead=head; u.__foldGlyph=glyph; u.__foldPos=pos;
+  u.__foldDone=done; u.__foldSum=sum; u.__foldFoot=foot; u.__foldPos2=mid;
+  u.__foldGroup=g;
+}
+function buildGroups(){
+  var fresh=[],i,j;
+  if(PAGE==='main'){
+    var main=document.querySelector('main'); if(!main)return;
+    var secs=kids(main,function(e){return e.tagName==='SECTION'&&e.classList.contains('panel');});
+    for(i=0;i<secs.length;i++){
+      var sec=secs[i];
+      var label=titleOf(sec);
+      fresh.push({key:'station:'+label,label:label,units:[sec],openEl:null,_visKey:'\u0000'});
+      var subs=kids(sec,function(e){return e.tagName==='DIV'&&e.classList.contains('panel');});
+      if(subs.length)fresh.push({key:'station:'+label+':subs',label:label,units:subs,openEl:null,_visKey:'\u0000'});
+    }
+  }else{
+    var tabs=document.querySelectorAll('section.tab');
+    for(i=0;i<tabs.length;i++){
+      var tab=tabs[i];
+      var cards=[];
+      var topKids=tab.children||[];
+      for(var k=0;k<topKids.length;k++){
+        var c=topKids[k];
+        if(c.classList.contains('card')){cards.push(c);continue;}
+        if(c.tagName==='DIV'&&c.id&&/(Panel|Mode)$/.test(c.id)){
+          var inner=kids(c,function(e){return e.classList.contains('card');});
+          for(var m=0;m<inner.length;m++)cards.push(inner[m]);
+        }
+      }
+      if(cards.length)fresh.push({key:'tab:'+tab.id,label:titleOf(tab),units:cards,openEl:null,_visKey:'\u0000'});
+    }
+  }
+  for(i=0;i<fresh.length;i++){
+    var ng=fresh[i];
+    for(j=0;j<groups.length;j++){
+      if(groups[j].key===ng.key){ng.openEl=groups[j].openEl;ng._visKey=groups[j]._visKey;break;}
+    }
+    if(!ng.openEl){
+      var idx=openMap[ng.key];
+      if(typeof idx==='number'&&ng.units[idx])ng.openEl=ng.units[idx];
+    }
+  }
+  groups=fresh;
+  for(i=0;i<groups.length;i++){for(j=0;j<groups[i].units.length;j++){injectHead(groups[i],groups[i].units[j]);}}
+  for(i=0;i<groups.length;i++){ensureGroup(groups[i]);}
+}
+function containingUnits(node){
+  var found=[];
+  for(var i=0;i<groups.length;i++){for(var j=0;j<groups[i].units.length;j++){var u=groups[i].units[j];if(u===node||u.contains(node))found.push(u);}}
+  found.sort(function(a,b){return depth(a)-depth(b);});
+  return found;
+}
+function openChain(node){
+  var chain=containingUnits(node);
+  for(var i=0;i<chain.length;i++){var u=chain[i];var g=u.__foldGroup;if(g)openUnit(g,u,false);}
+}
+var lastTaskKey='';
+function taskFollow(){
+  var cur=null;
+  try{
+    if(window.taskNav&&window.TaskNavCore){
+      var st=window.taskNav.state();
+      if(st&&st.active&&st.task){
+        var steps=window.TaskNavCore.TASKS[st.task].steps||[];
+        var s=steps[st.step];
+        if(s){
+          cur=s;
+          var key=st.task+':'+st.step;
+          if(key!==lastTaskKey){
+            lastTaskKey=key;
+            var t=el(s.target);
+            if(t)openChain(t);
+          }
+        }
+      }
+    }
+  }catch(e){}
+  if(!cur)lastTaskKey='';
+}
+function maybeAutoAdvance(task,stepId){
+  setTimeout(function(){
+    try{
+      if(!window.taskNav||!window.TaskNavCore)return;
+      var st=window.taskNav.state(); if(!st||!st.active||st.task!==task)return;
+      var steps=window.TaskNavCore.TASKS[task].steps||[];
+      if(st.step>=steps.length-1)return;
+      var s=steps[st.step]; if(!s||s.id!==stepId)return;
+      if(STAY[s.id])return;
+      if(!window.TaskNavCore.checkStep(task,stepId,st.facts||{},st.flags||{},st.accepted||{}))return;
+      window.taskNav.execute({type:'next'});
+    }catch(e){}
+  },900);
+}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('button'):null;
+  if(!b||!b.id)return;
+  if(b.id==='mergeExtractBtn'){
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      try{
+        var st=window.taskNav&&window.taskNav.state();
+        var lyrics=el('mergeLyrics');
+        if(st&&st.active&&st.task==='merge'&&lyrics&&String(lyrics.value||'').trim()){
+          var steps=window.TaskNavCore.TASKS.merge.steps||[];
+          var s=steps[st.step];
+          if(s&&s.id==='lyrics'){clearInterval(iv);window.taskNav.execute({type:'next'});return;}
+        }
+      }catch(err){}
+      if(tries>=6)clearInterval(iv);
+    },2000);
+    return;
+  }
+  var map=COMPLETE[b.id]; if(!map)return;
+  try{
+    if(!window.taskNav)return; var st=window.taskNav.state();
+    if(!st||!st.active||st.task!==map[0])return;
+    var steps=window.TaskNavCore.TASKS[map[0]].steps||[];
+    var s=steps[st.step]; if(!s||s.id!==map[1])return;
+    if(STAY[s.id])return;
+    if(st.step>=steps.length-1)return;
+  }catch(err){return;}
+  maybeAutoAdvance(map[0],map[1]);
+},true);
+function watchTaskRow(){
+  var row=el('taskRow');
+  if(row&&window.MutationObserver&&!row.__foldWatched){
+    row.__foldWatched=true;
+    var mo=new MutationObserver(function(){taskFollow();});
+    mo.observe(row,{childList:true,subtree:false});
+  }
+}
+var hlObs=null;
+function watchHighlights(){
+  if(hlObs||!window.MutationObserver)return;
+  try{
+    hlObs=new MutationObserver(function(muts){
+      for(var i=0;i<muts.length;i++){
+        var t=muts[i].target;
+        if(t&&t.classList&&t.classList.contains('task-hl')){openChain(t);}
+      }
+    });
+    hlObs.observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});
+  }catch(e){hlObs=null;}
+}
+var rescanTimer=null;
+function watchAdded(){
+  if(!window.MutationObserver)return;
+  try{
+    var mo=new MutationObserver(function(muts){
+      for(var i=0;i<muts.length;i++){
+        var nodes=muts[i].addedNodes||[];
+        for(var j=0;j<nodes.length;j++){
+          var n=nodes[j];
+          if(n&&n.nodeType===1&&(n.classList.contains('card')||n.classList.contains('panel')||n.tagName==='SECTION'||(n.querySelector&&n.querySelector('.card,.panel')))){
+            if(rescanTimer)clearTimeout(rescanTimer);
+            rescanTimer=setTimeout(function(){buildGroups();},400);
+            return;
+          }
+        }
+      }
+    });
+    mo.observe(document.body,{childList:true,subtree:true});
+  }catch(e){}
+}
+var tick=0;
+setInterval(function(){
+  if(document.visibilityState&&document.visibilityState!=='visible')return;
+  tick++;
+  taskFollow();
+  for(var i=0;i<groups.length;i++){ensureGroup(groups[i]);}
+  if(tick%3===0){for(var a=0;a<groups.length;a++){for(var b=0;b<groups[a].units.length;b++){refreshSummary(groups[a].units[b]);}}}
+  watchTaskRow();
+},700);
+buildGroups();
+watchTaskRow();watchHighlights();watchAdded();
+if(document.addEventListener){document.addEventListener('DOMContentLoaded',function(){buildGroups();watchTaskRow();});}
+window.FoldSteps={groups:function(){return groups;},openChain:openChain,taskFollow:taskFollow,buildGroups:buildGroups,
+ step:function(dir){var best=null;for(var i=0;i<groups.length;i++){var g=groups[i];
+   if(g.openEl&&visibleUnits(g).length>1&&containerShown(g.openEl))best=g;}
+  if(!best)return false;stepUnit(best,best.openEl,dir);return true;},
+ openUnit:function(u){if(u&&u.__foldGroup)return openUnit(u.__foldGroup,u,false);return false;}};
+})();
+</script>
+
+
+<style id="side-nav-css">
+/* ===== SIDEBAR NAV — Earl add 2026-12-11 =====
+   "Hide all tabs or open a sidebar and control tabs like a drop
+   down on a desktop." Hamburger in the centred top bar opens a
+   slide-in sidebar (left, overlay, closes on tap-out / ✕ / Esc).
+   Tabs are dropdown/accordion groups. Works in AI mode too. The
+   dock is never resized or moved; only a Hide-tabs button is added
+   to its handle row (Studio) / bottom bar (My Music). */
+body.side-nav-studio #topBar{grid-template-columns:auto auto minmax(0,1fr) auto}
+body.side-nav-main header{position:relative}
+body.side-nav-main header h1{padding-left:56px;padding-right:56px}
+.side-nav-btn{flex:0 0 auto;min-width:48px;min-height:48px;padding:0 10px;border-radius:12px;font-size:24px;line-height:1;font-weight:800;cursor:pointer;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:inherit}
+body.side-nav-main header .side-nav-btn{position:absolute;left:12px;top:12px}
+#sideNavScrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;opacity:0;pointer-events:none;transition:opacity .2s ease}
+body.side-nav-open #sideNavScrim{opacity:1;pointer-events:auto}
+#sideNav{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);z-index:10001;background:#14112a;color:#fff;transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:0 0 40px rgba(0,0,0,.5);display:flex;flex-direction:column}
+body.side-nav-open #sideNav{transform:none}
+#sideNav .side-head{display:flex;align-items:center;gap:8px;padding:14px;border-bottom:1px solid rgba(255,255,255,.14)}
+#sideNav .side-head b{flex:1;font-size:17px}
+#sideNav .side-ver{opacity:.6;font-size:12px}
+#sideNavClose{flex:0 0 auto;min-width:48px;min-height:48px;border-radius:50%;font-size:20px;line-height:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.side-hide-row{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.14)}
+.side-hide-row button{width:100%;min-height:48px;border-radius:12px;font-weight:800;background:rgba(230,185,79,.16);border:1px solid rgba(230,185,79,.5);color:#fff;cursor:pointer}
+.side-group{border-bottom:1px solid rgba(255,255,255,.08)}
+.side-group-head{display:flex;width:100%;min-height:52px;padding:12px 14px;align-items:center;gap:8px;background:none;border:0;color:#fff;font:inherit;font-weight:800;text-align:left;cursor:pointer}
+.side-group-head .chev{flex:0 0 auto;width:20px;text-align:center}
+.side-group-head .cnt{margin-left:auto;opacity:.55;font-size:12px;font-weight:400}
+.side-group-list{display:none;padding:2px 8px 10px}
+.side-group.open .side-group-list{display:block}
+.side-item{display:flex;width:100%;min-height:48px;padding:10px 12px;align-items:center;gap:10px;background:none;border:0;border-radius:10px;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.side-item.on{background:rgba(230,185,79,.18);box-shadow:inset 3px 0 0 #e6b94f}
+.side-item .ic{flex:0 0 auto;width:22px;text-align:center}
+.side-foot{margin-top:auto;padding:12px 14px;border-top:1px solid rgba(255,255,255,.14);display:grid;gap:8px}
+.side-foot button{min-height:48px;border-radius:12px;font-weight:800;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.side-note{font-size:12px;opacity:.65;text-align:center}
+body.side-nav-studio.side-tabs-hidden #topMainTabs,body.side-nav-studio.side-tabs-hidden nav[aria-label="Studio tabs"],body.side-nav-studio.side-tabs-hidden #navBar,body.side-nav-studio.side-tabs-hidden #topTabsPanel{display:none!important}
+body.side-nav-main.side-tabs-hidden #tabBar,body.side-nav-main.side-tabs-hidden #ttBottom{display:none!important}
+body.side-nav-dock6 #uniBar{grid-template-columns:repeat(6,1fr)}
+@media (min-width:900px){#sideNav{width:340px}.side-group:hover .side-group-list{display:block}}
+</style>
+<script id="side-nav-js">
+/* ===== SIDEBAR NAV — Earl add 2026-12-11 =====
+   "Hide all tabs or open a sidebar and control tabs like a drop
+   down on a desktop." Hamburger in the centred top bar opens a
+   slide-in sidebar (left, overlay, closes on tap-out / ✕ / Esc).
+   Tab list as dropdown/accordion groups (Feed / Create / Bryar /
+   Library / Profile + stations); desktop-style dropdown menus for
+   grouped tabs (click to drop down; hover drops down on wide
+   screens). "Hide all tabs" toggle in the sidebar and in the dock.
+   Works in AI mode too — the sidebar is the manual escape hatch:
+   it never flips AI/Manual mode and never touches the dock height,
+   the task row, or any station code. ADDITIVE ONLY. */
+(function(){
+'use strict';
+if(window.__sideNavInstalled)return; window.__sideNavInstalled=true;
+var PAGE=(window.UNI&&window.UNI.app==='main')?'main':'studio';
+var KEY='seraphiym_tabs_hidden';
+var V=(window.UNI&&window.UNI.v)||610;
+function el(id){return document.getElementById(id);}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
+function isVisible(n){if(!n)return false;try{return !!(n.offsetWidth||n.offsetHeight||(n.getClientRects&&n.getClientRects().length));}catch(e){return true;}}
+var GROUPS = PAGE==='studio' ? [
+ {label:'Feed',items:[['home','\u2302','Home'],['public','\u25A6','Feed room'],['explore','\u2315','Explore']]},
+ {label:'Create',items:[['song','\u266A','Song'],['studio','\u1F941','Beat'],['video','\u1F3AC','Video'],['picture','\u1F5BC','Picture'],['visuals','\u2726','Visuals'],['multi','\u229E','Multi Studio'],['ebooks','\u1F4D6','Ebooks']]},
+ {label:'Bryar',items:[['bryar','B','Bryar'],['shortcuts','\u26A1','Shortcuts']]},
+ {label:'Library',items:[['library','\u2630','Library'],['vaults','\u1F5C4','Vaults']]},
+ {label:'Profile',items:[['profile','\u25C9','Profile'],['plans','\u2605','Plans'],['settings','\u2699','Settings']]}
+] : [
+ {label:'Feed',kind:'tt',items:[['home','\u2302','Home'],['friends','\u265F','Friends'],['create','\uFF0B','Create post'],['inbox','\u2709','Inbox'],['profile','\u25C9','Profile']]},
+ {label:'Create',kind:'station',items:[['Song','\u266A','Song'],['Video','\u1F3AC','Video'],['Picture','\u1F5BC','Picture'],['Voice','\u1F399','Voice'],['Documents','\u1F4C4','Documents'],['Instrumental','\u1F941','Instrumental'],['AI Tools','\u1F916','AI Tools']]},
+ {label:'Bryar',kind:'station',items:[['Bryar','B','Bryar']]},
+ {label:'Library',kind:'station',items:[['Vaults','\u1F5C4','Vaults'],['AEGIS','\u1F6E1','AEGIS'],['Browser','\u1F310','Browser']]},
+ {label:'Profile',kind:'station',items:[['Share','\u2197','Share'],['Account','\u25C9','Account']]}
+];
+function goStudio(tab){
+  if(typeof window.uniGo==='function'){window.uniGo(tab);return;}
+  if(typeof openTab==='function'){openTab(tab);return;}
+  var b=document.querySelector('[data-open="'+tab+'"]'); if(b)b.click();
+}
+function goStation(name){
+  if(typeof window.uniGo==='function'){window.uniGo(name);return;}
+  if(typeof showTab==='function'){showTab(name);return;}
+  var b=document.querySelector('[data-studio-tab="'+name+'"]'); if(b)b.click();
+}
+function goFeed(name){
+  if(typeof ttScreen==='function'){ttScreen(name);document.body.classList.add('tt-open');return;}
+  var b=document.querySelector('[data-tt-screen="'+name+'"]'); if(b)b.click();
+}
+function goItem(key){
+  if(PAGE==='studio'){goStudio(key);return;}
+  if(key.indexOf('tt:')===0){goFeed(key.slice(3));return;}
+  if(key.indexOf('station:')===0){goStation(key.slice(8));return;}
+}
+function currentKey(){
+  if(PAGE==='studio'){
+    var tabs=document.querySelectorAll('section.tab');
+    for(var i=0;i<tabs.length;i++){if(tabs[i].classList.contains('active')&&tabs[i].id)return tabs[i].id.replace(/^tab-/,'');}
+    if(typeof window.currentTab==='string'&&window.currentTab)return window.currentTab;
+    return '';
+  }
+  if(document.body.classList.contains('tt-open')){
+    var act=document.querySelector('[data-tt-screen].active');
+    if(act&&act.dataset.ttScreen)return 'tt:'+act.dataset.ttScreen;
+  }
+  try{
+    if(typeof tabDefs!=='undefined'&&tabDefs){
+      var secs=document.querySelectorAll('main section.panel');
+      for(var d=0;d<tabDefs.length;d++){
+        for(var s=0;s<secs.length;s++){
+          var h=secs[s].querySelector('h2');
+          if(h&&String(h.textContent||'').trim()===tabDefs[d][1]&&isVisible(secs[s]))return 'station:'+tabDefs[d][0];
+        }
+      }
+    }
+  }catch(e){}
+  return '';
+}
+function refreshCurrent(){
+  var nav=el('sideNav'); if(!nav)return;
+  var key=currentKey();
+  var items=nav.querySelectorAll('.side-item');
+  for(var i=0;i<items.length;i++){items[i].classList.toggle('on',items[i].getAttribute('data-nav')===key);}
+}
+function closeAllGroups(){
+  var nav=el('sideNav'); if(!nav)return;
+  var gs=nav.querySelectorAll('.side-group');
+  for(var i=0;i<gs.length;i++){gs[i].classList.remove('open');var h=gs[i].querySelector('.side-group-head');if(h){h.setAttribute('aria-expanded','false');var c=h.querySelector('.chev');if(c)c.textContent='\u25B8';}}
+}
+function openGroup(g){
+  g.classList.add('open');
+  var h=g.querySelector('.side-group-head');
+  if(h){h.setAttribute('aria-expanded','true');var c=h.querySelector('.chev');if(c)c.textContent='\u25BE';}
+}
+function toggleGroup(head){
+  var g=head.parentNode; if(!g)return;
+  if(g.classList.contains('open')){closeAllGroups();}
+  else{closeAllGroups();openGroup(g);}
+}
+var lastFocus=null;
+function setExpanded(v){
+  var btns=document.querySelectorAll('.side-nav-btn,#hamburgerBtn');
+  for(var i=0;i<btns.length;i++){btns[i].setAttribute('aria-expanded',v?'true':'false');}
+}
+function openNav(){
+  lastFocus=document.activeElement;
+  refreshCurrent();
+  var cur=document.querySelector('.side-item.on');
+  if(cur&&cur.closest){var g=cur.closest('.side-group');if(g){closeAllGroups();openGroup(g);}}
+  document.body.classList.add('side-nav-open');
+  setExpanded(true);
+  var c=el('sideNavClose'); if(c&&c.focus)c.focus();
+}
+function closeNav(){
+  document.body.classList.remove('side-nav-open');
+  setExpanded(false);
+  if(lastFocus&&lastFocus.focus){try{lastFocus.focus();}catch(e){}}
+}
+function toggleNav(){if(document.body.classList.contains('side-nav-open'))closeNav();else openNav();}
+function tabsHidden(){return store(KEY)==='1';}
+function applyHideTabs(){
+  var hidden=tabsHidden();
+  document.body.classList.toggle('side-tabs-hidden',hidden);
+  var b1=el('sideNavHideTabs');
+  if(b1){b1.textContent=hidden?'Show tabs':'Hide all tabs';b1.setAttribute('aria-pressed',hidden?'true':'false');}
+  var b2=el('sideNavDockHide');
+  if(b2){
+    if(PAGE==='studio'){b2.textContent=hidden?'Show tabs':'Hide tabs';}
+    else{b2.setAttribute('aria-label',hidden?'Show all tabs':'Hide all tabs');}
+    b2.setAttribute('aria-pressed',hidden?'true':'false');
+    b2.classList.toggle('on',!hidden);
+  }
+}
+function toggleHideTabs(){store(KEY,tabsHidden()?'0':'1');applyHideTabs();}
+function ensureDockButton(){
+  var host=(PAGE==='studio')?el('wfHandle'):el('uniBar');
+  if(!host||el('sideNavDockHide'))return;
+  var b=document.createElement('button');
+  b.type='button'; b.id='sideNavDockHide';
+  if(PAGE==='studio'){b.textContent='Hide tabs';}
+  else{b.innerHTML='<span class="uni-ic">\u25A4</span>Tabs';b.setAttribute('aria-label','Hide all tabs');document.body.classList.add('side-nav-dock6');}
+  b.addEventListener('click',function(){toggleHideTabs();});
+  host.appendChild(b);
+  applyHideTabs();
+}
+function buildNav(){
+  if(el('sideNav'))return;
+  var scrim=document.createElement('div'); scrim.id='sideNavScrim'; scrim.setAttribute('aria-hidden','true');
+  scrim.addEventListener('click',function(){closeNav();});
+  var nav=document.createElement('aside'); nav.id='sideNav'; nav.setAttribute('role','navigation'); nav.setAttribute('aria-label','Seraphiym menu');
+  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.14</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
+   +'<div class="side-hide-row"><button type="button" id="sideNavHideTabs" aria-pressed="false">Hide all tabs</button></div>'
+   +'<div class="side-groups">';
+  for(var gi=0;gi<GROUPS.length;gi++){
+    var gr=GROUPS[gi];
+    html+='<div class="side-group"><button type="button" class="side-group-head" aria-expanded="false"><span class="chev">\u25B8</span><span>'+gr.label+'</span><span class="cnt">'+gr.items.length+'</span></button><div class="side-group-list">';
+    for(var ii=0;ii<gr.items.length;ii++){
+      var it=gr.items[ii];
+      var key=(PAGE==='studio')?it[0]:((gr.kind==='tt'?'tt:':'station:')+it[0]);
+      html+='<button type="button" class="side-item" data-nav="'+key+'"><span class="ic">'+it[1]+'</span><span>'+it[2]+'</span></button>';
+    }
+    html+='</div></div>';
+  }
+  html+='</div><div class="side-foot"><button type="button" id="sideNavCross">'+(PAGE==='studio'?'\u2190 My Music':'Open Studio \u2192')+'</button>'
+   +'<button type="button" id="sideNavAllStations">All stations</button>'
+   +'<div class="side-note">Tabs stay hidden in AI mode. This menu is the way back.</div></div>';
+  nav.innerHTML=html;
+  document.body.appendChild(scrim);
+  document.body.appendChild(nav);
+  el('sideNavClose').addEventListener('click',function(){closeNav();});
+  el('sideNavHideTabs').addEventListener('click',function(){toggleHideTabs();});
+  el('sideNavCross').addEventListener('click',function(){closeNav();location.href=(PAGE==='studio'?'index.html':'studio.html')+'?v='+V;});
+  el('sideNavAllStations').addEventListener('click',function(){closeNav();try{if(window.taskNav)window.taskNav.execute({type:'exit'});}catch(e){}});
+  var heads=nav.querySelectorAll('.side-group-head');
+  for(var i=0;i<heads.length;i++){heads[i].addEventListener('click',function(){toggleGroup(this);});}
+  var items=nav.querySelectorAll('.side-item');
+  for(var j=0;j<items.length;j++){items[j].addEventListener('click',function(){var k=this.getAttribute('data-nav');closeNav();goItem(k);});}
+}
+function addHamburger(){
+  if(el('sideNavBtn'))return;
+  var b=document.createElement('button');
+  b.type='button'; b.id='sideNavBtn'; b.className='side-nav-btn';
+  b.setAttribute('aria-label','Open menu'); b.setAttribute('aria-expanded','false');
+  b.textContent='\u2630';
+  b.addEventListener('click',function(){toggleNav();});
+  if(PAGE==='studio'){var top=el('topBar'); if(top){top.insertBefore(b,top.firstChild);}}
+  else{var hd=document.querySelector('header'); if(hd){hd.insertBefore(b,hd.firstChild);}}
+}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var h=(t&&t.closest)?t.closest('#hamburgerBtn'):null;
+  if(h){e.preventDefault();e.stopPropagation();toggleNav();}
+},true);
+document.body.classList.add('side-nav','side-nav-'+PAGE);
+buildNav(); addHamburger(); applyHideTabs(); ensureDockButton();
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.body.classList.contains('side-nav-open'))closeNav();});
+setInterval(function(){ensureDockButton();if(document.body.classList.contains('side-nav-open'))refreshCurrent();},1000);
+if(document.addEventListener){document.addEventListener('DOMContentLoaded',function(){buildNav();addHamburger();ensureDockButton();});}
+window.SideNav={open:openNav,close:closeNav,toggle:toggleNav,tabsHidden:tabsHidden,toggleHideTabs:toggleHideTabs,currentKey:currentKey};
+})();
+</script>
+
+<style id="top-overlay-613-css">
+/* ===== 6.13 TOP OVERLAY + FOLDING SCREENS (Earl, 2026-12-11) =====
+   Top 25dvh is the stationary overlay (title/Bryar centred, tabs and
+   controls beside, Ask Bryar + mic, media, workflow Back/Next,
+   AI/Manual, hamburger, one nav row). Content/feed live in the bottom
+   75%: padding-top is the overlay height, so nothing written sits
+   under it. Collapsing shrinks the overlay to a thin title bar and
+   the content padding shrinks with it; the choice is remembered.
+   Screens fold like tools: one panel/post open at a time, the rest
+   folded away, Back/Next (tap, swipe, or "next screen" by voice)
+   folds the open one and opens the next, with a progress count.
+   No eternal scroll through screens; a single open panel that is
+   taller than the space scrolls inside itself, bounded. */
+:root{--top-h:25dvh;--top-thin:calc(54px + env(safe-area-inset-top))}
+body.top-collapsed{--top-h:var(--top-thin)}
+html,body{height:100dvh}
+body{display:flex;flex-direction:column;overflow:hidden;padding-top:0!important;padding-bottom:0!important}
+#topOverlay{position:fixed;top:0;left:0;right:0;height:25dvh;height:var(--top-h);z-index:950;
+display:flex;flex-direction:column;background:rgba(13,11,29,.99);color:var(--uni-cream,#f5efe0);
+border-bottom:2px solid var(--uni-gold,#e6b94f);box-sizing:border-box;overflow:hidden;
+padding-top:env(safe-area-inset-top)}
+#topOverlay>*{flex:0 0 auto;min-width:0}
+#topOverlay.top-collapsed>*:not(.top-title-row){display:none!important}
+#topOverlay .top-title-row{flex:0 0 auto}
+#topOverlay.top-collapsed .top-title-row{flex:1 1 auto;display:flex;align-items:center}
+#topOverlayToggle{flex:0 0 auto;min-width:48px;min-height:44px;border-radius:12px;padding:6px 10px;
+font-weight:900;white-space:nowrap;cursor:pointer}
+/* Studio title row inside the overlay */
+#topOverlay #topBar{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;
+align-items:center;gap:6px;padding:4px 8px;background:transparent;border-bottom:1px solid var(--uni-line,#352f5c);box-sizing:border-box}
+#topOverlay #topCenter{min-width:0;text-align:center;line-height:1.1}
+#topOverlay #topCenter b{display:block;font-size:18px;color:var(--uni-gold,#e6b94f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topOverlay #topTabName{display:block;font-size:11px;color:var(--uni-muted,#b9b1d6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topOverlay #uniReturn,#topOverlay #navDirectory{min-height:44px;display:flex;align-items:center;justify-content:center;
+border-radius:999px;padding:6px 10px;font-weight:900;white-space:normal;overflow-wrap:anywhere;text-align:center}
+#topOverlay .side-nav-btn{position:static!important;min-width:48px;min-height:44px}
+/* My Music title row inside the overlay */
+#topOverlay>header{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 8px;text-align:center;box-sizing:border-box}
+#topOverlay>header h1{flex:1 1 auto;min-width:0;margin:0;font-size:19px;text-align:center;overflow-wrap:anywhere}
+#topOverlay>header p.sub{flex:1 1 100%;margin:0;font-size:11px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+#topOverlay.top-collapsed>header p.sub{display:none}
+#topOverlay #ttOpen{flex:0 0 auto;margin:0;min-height:44px}
+/* workflow steps + hint */
+#topOverlay #taskBar{padding:2px 6px;background:transparent}
+#topOverlay #taskRow button{min-height:40px}
+#topOverlay #taskMode button{min-height:36px}
+#topOverlay #taskHint{font-size:11px;line-height:1.25;max-height:2.6em;overflow-y:auto;padding:1px 2px 0}
+#topOverlay #taskConfirm{flex:0 0 auto}
+/* tabs / controls beside, one scrolling row each, never a bottom bar */
+#topOverlay #tabBar,#topOverlay nav[aria-label="Studio tabs"],#topOverlay #navBar{
+position:static!important;left:auto;right:auto;bottom:auto;flex:0 0 auto;display:flex;gap:6px;
+overflow-x:auto;scrollbar-width:none;padding:4px 6px;margin:0;box-shadow:none;max-height:54px;box-sizing:border-box}
+#topOverlay #tabBar::-webkit-scrollbar,#topOverlay nav[aria-label="Studio tabs"]::-webkit-scrollbar{display:none}
+body.task-ai #topOverlay #tabBar,body.task-ai #topOverlay nav[aria-label="Studio tabs"],
+body.task-ai #topOverlay #navBar{display:none!important}
+#topOverlay #navBar button{flex:0 0 auto;min-height:44px;white-space:nowrap}
+#topOverlay .tt-top{display:none;flex:0 0 auto;align-items:center;gap:10px;padding:4px 8px;
+overflow-x:auto;scrollbar-width:none;background:transparent;flex-wrap:nowrap}
+body.tt-open #topOverlay .tt-top{display:flex}
+#topOverlay .tt-top>*{flex:0 0 auto}
+/* Ask Bryar typing + mic (My Music direct; Studio inside the dock pane) */
+#topOverlay>#bryarBar{position:static;flex:0 0 auto;padding:4px 8px;background:transparent;border:0;box-shadow:none;margin:0}
+#topOverlay>#bryarBar .row{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;margin:0}
+#topOverlay #bryarBarInput{flex:1 1 120px;min-width:0;min-height:44px}
+#topOverlay #bryarBarReply{font-size:12px;max-height:2.8em;overflow-y:auto;margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
+#topMediaRow{flex:0 0 auto;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:2px 8px}
+#topMediaRow button{flex:0 0 auto;min-height:40px;border-radius:999px;padding:6px 14px;font-weight:900;white-space:nowrap}
+/* Studio workflow dock becomes the overlay's flexible middle */
+#topOverlay #wfDock{position:static;flex:1 1 auto;min-height:0;height:auto;display:flex;flex-direction:column;
+background:transparent;border-top:0;box-sizing:border-box}
+body.wf-typing #topOverlay #wfDock{height:auto}
+#topOverlay #wfHandle{flex:0 0 auto;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:3px 6px}
+#topOverlay #wfHandle::-webkit-scrollbar{display:none}
+#topOverlay #wfHandle .wf-tab,#topOverlay #wfToggle,#topOverlay #taskBack,#topOverlay #taskNext{min-height:40px}
+#topOverlay #wfPanes{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 4px}
+#topOverlay #wfDock.wf-collapsed #wfPanes,#topOverlay #wfDock.wf-collapsed .wf-tab{display:none}
+#topOverlay #wfDock #bryarBar,#topOverlay #wfDock #playerDock{position:static;left:auto;right:auto;bottom:auto;
+margin:0;box-shadow:none;border:0;background:transparent;padding:2px 0}
+#topOverlay #bryarInput{min-height:44px}
+/* the one nav row: inside the overlay, never fixed to the bottom */
+#topOverlay #uniBar{position:static!important;left:auto;right:auto;bottom:auto;flex:0 0 auto;
+display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:transparent;border-top:1px solid var(--uni-line,#352f5c);
+padding:2px 2px calc(2px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:visible}
+body.side-nav-dock6 #topOverlay #uniBar{grid-template-columns:repeat(6,1fr)}
+#topOverlay #uniBar button{min-height:46px;min-width:0;padding:2px;line-height:1.1;overflow-wrap:anywhere}
+#topOverlay #uniBar button .uni-ic{font-size:19px}
+#uniBar.uni-vanish{display:grid} /* nav lives in the overlay; it does not vanish */
+/* ===== content: bottom 75%, folded screens, no eternal scroll ===== */
+main{flex:1 1 auto;min-height:0;box-sizing:border-box;overflow:hidden!important;
+display:flex;flex-direction:column;padding-top:calc(var(--top-h) + 6px)!important;
+padding-bottom:calc(8px + env(safe-area-inset-bottom))!important;scroll-padding-top:calc(var(--top-h) + 6px);scroll-padding-bottom:8px}
+main>section.panel{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:0}
+main>section.tab.active{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
+main>section.tab.active>*{flex:0 0 auto;min-width:0}
+main>section.tab.active>.card{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+main>section.tab.active>div[id$="Panel"],main>section.tab.active>div[id$="Mode"]{
+flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+main>section.tab.active>div[id$="Panel"]>.card,main>section.tab.active>div[id$="Mode"]>.card{
+flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+main #previewWrap{flex:0 0 auto;padding:4px;text-align:center}
+main #previewWrap canvas{max-height:26dvh;width:auto;max-width:100%}
+.fold-unit.fold-closed{display:none!important}
+.fold-unit:not(.fold-closed){min-height:0}
+.fold-unit .fold-foot{position:sticky;bottom:0;background:rgba(13,11,29,.96);padding:6px 2px;z-index:2}
+.screen-fold-closed{display:none!important}
+.screen-fold-bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 4px}
+.screen-fold-bar button{flex:0 0 auto;min-height:44px;border-radius:999px;padding:8px 16px;font-weight:900;cursor:pointer}
+.screen-fold-bar button:disabled{opacity:.4}
+.screen-fold-progress{flex:1 1 auto;text-align:center;font-weight:800;overflow-wrap:anywhere}
+/* feed: below the overlay, one post folded open at a time */
+#ttApp{padding-top:var(--top-h)!important;padding-bottom:0!important;box-sizing:border-box}
+#ttApp .tt-screen{flex:1 1 auto;min-height:0;overflow:hidden;padding-bottom:0}
+#ttApp .tt-screen.active{display:flex;flex-direction:column}
+#ttApp .tt-feed{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;scroll-snap-type:none}
+#ttApp .tt-card{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#ttApp .tt-stories{flex:0 0 auto;max-height:96px;overflow-x:auto;overflow-y:hidden}
+#ttBottom{display:none!important}
+.tt-menu{position:fixed;top:calc(var(--top-h) + 8px);right:10px;z-index:940;max-height:calc(100dvh - var(--top-h) - 24px);overflow-y:auto}
+/* hub / library screens: below the overlay, folded chunks */
+#uniScreen{top:var(--top-h)!important;bottom:0!important;padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));overflow:hidden}
+#uniScreen.open{display:flex;flex-direction:column}
+#uniScreen .uni-chunk{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#uniScreen .screen-fold-bar{border-top:1px solid var(--uni-line,#352f5c)}
+/* sheets clear the overlay and reach the bottom; nothing floats over content */
+#directoryPanel,#topTabsPanel,#accountMenu{top:calc(var(--top-h) + 8px)!important;bottom:8px!important;
+left:8px;right:8px;width:auto;max-height:none;overflow-y:auto;overscroll-behavior:contain;z-index:940}
+#slyToast{bottom:12px!important}
+#googleBottomBar,#actionTabset,#controlCenter,#bryarMini,#playerMini{display:none!important}
+/* File Manager station */
+.fm-item{border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+.fm-item .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fm-item button{min-height:44px;border-radius:999px;padding:8px 14px;font-weight:800}
+#fmPreview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:46dvh;overflow-y:auto}
+#fmPreview audio,#fmPreview video{width:100%;max-height:40dvh}
+.fm-note{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.45}
+</style>
+<script id="top-overlay-613-js">
+/* ===== 6.13 TOP OVERLAY + FOLDING SCREENS + FILE MANAGER =====
+   Additive: real nodes are MOVED into the overlay (every id and
+   handler kept), nothing is renamed or duplicated. Folded screens
+   page one panel/post at a time. File Manager is a real station in
+   both pages; its inbox persists on this phone (IndexedDB). */
+(function(){
+'use strict';
+if(window.__topOverlay613)return; window.__topOverlay613=true;
+var PAGE=(window.UNI&&window.UNI.app==='main')?'main':'studio';
+function el(id){return document.getElementById(id);}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+/* ---------- the overlay ---------- */
+var overlay=document.createElement('section');
+overlay.id='topOverlay';overlay.setAttribute('aria-label','Bryar controls — top of the screen');
+document.body.insertBefore(overlay,document.body.firstChild);
+var toggle=document.createElement('button');
+toggle.type='button';toggle.id='topOverlayToggle';
+var COLLAPSE_KEY='seraphiym_top_overlay_collapsed';
+var syncing=false;
+function paintToggle(){
+ var c=overlay.classList.contains('top-collapsed');
+ toggle.textContent=c?'Controls ▾':'▴';
+ toggle.setAttribute('aria-label',c?'Open the top controls':'Collapse the top controls to a thin bar');
+ toggle.setAttribute('aria-expanded',c?'false':'true');
+ document.body.classList.toggle('top-collapsed',c);
+}
+function setCollapsed(c,saveIt){
+ overlay.classList.toggle('top-collapsed',!!c);
+ if(saveIt!==false)store(COLLAPSE_KEY,c?'1':'0');
+ paintToggle();
+ /* keep Studio's remembered dock state in step, through its own toggle */
+ var dock=el('wfDock');
+ if(dock&&!syncing&&dock.classList.contains('wf-collapsed')!==!!c){
+  syncing=true;var wt=el('wfToggle');if(wt)wt.click();syncing=false;
+ }
+}
+toggle.onclick=function(){setCollapsed(!overlay.classList.contains('top-collapsed'));};
+
+function move(node){if(node&&node.parentNode!==overlay)overlay.appendChild(node);return node;}
+var titleRow=null;
+if(PAGE==='studio'){
+ titleRow=move(el('topBar'));
+ move(el('taskBar'));
+ move(document.querySelector('nav[aria-label="Studio tabs"]'));
+ move(el('navBar'));
+ move(el('wfDock'));
+ var wt=el('wfToggle');
+ if(wt)wt.addEventListener('click',function(){
+  if(syncing)return;var dock=el('wfDock');
+  if(dock)setCollapsed(dock.classList.contains('wf-collapsed'));
+ });
+}else{
+ titleRow=move(document.querySelector('header'));
+ move(el('taskBar'));
+ move(el('taskConfirm'));
+ var ttTop=document.querySelector('#ttApp .tt-top');move(ttTop);
+ move(el('tabBar'));
+ move(el('bryarBar'));
+ var media=document.createElement('div');media.id='topMediaRow';
+ media.setAttribute('aria-label','Media and doors');
+ media.innerHTML='<button type="button" id="topMediaPlay">▶ Play</button>'
+  +'<button type="button" id="topMediaStop">■ Stop</button>'
+  +'<button type="button" id="topFilesBtn">📁 Files</button>';
+ overlay.appendChild(media);
+ var ttOpen=el('ttOpen');if(ttOpen)media.appendChild(ttOpen);
+ el('topMediaPlay').onclick=function(){
+  if(typeof togglePlay==='function'){togglePlay();}
+  else{var b=el('instPlayBtn');if(b)b.click();}
+ };
+ el('topMediaStop').onclick=function(){
+  if(typeof stopInstrumental==='function'){stopInstrumental();}
+  else{var b=el('instStopBtn');if(b)b.click();}
+ };
+ move(el('uniBar'));
+ /* preview is content now: it sits in the bottom 75%, above the station */
+ var main=document.querySelector('main'),prev=el('previewWrap');
+ if(main&&prev&&prev.parentNode!==main)main.insertBefore(prev,main.firstChild);
+}
+if(titleRow){titleRow.classList.add('top-title-row');titleRow.appendChild(toggle);}
+else overlay.insertBefore(toggle,overlay.firstChild);
+if(PAGE==='studio'){
+ var filesBtn=document.createElement('button');
+ filesBtn.type='button';filesBtn.id='topFilesBtn';filesBtn.className='wf-tab';filesBtn.textContent='📁 Files';
+ var handle=el('wfHandle');if(handle)handle.appendChild(filesBtn);
+}
+function openFiles(){
+ document.body.classList.remove('tt-open','side-nav-open','directory-open');
+ if(window.uniCloseHub)try{uniCloseHub();}catch(e){}
+ if(PAGE==='main'){if(typeof showTab==='function')showTab('Files');}
+ else if(typeof openTab==='function')openTab('files');
+ var st=el('fmStatus');if(st&&!st.textContent)st.textContent='Pick a file, or open one already in the inbox.';
+}
+var fb=el('topFilesBtn');if(fb)fb.onclick=openFiles;
+/* Files door in the sidebar Library group too */
+(function(){
+ var groups=document.querySelectorAll('#sideNav .side-group');
+ for(var i=0;i<groups.length;i++){
+  var head=groups[i].querySelector('.side-group-head');
+  if(head&&/Library/.test(head.textContent||'')){
+   var list=groups[i].querySelector('.side-group-list');if(!list)return;
+   var b=document.createElement('button');b.type='button';b.className='side-item';b.id='sideNavFiles';
+   b.innerHTML='<span class="ic">📁</span><span>File Manager</span>';
+   b.onclick=function(){document.body.classList.remove('side-nav-open');openFiles();};
+   list.appendChild(b);return;
+  }
+ }
+})();
+setCollapsed(store(COLLAPSE_KEY)==='1',false);
+window.TopOverlay={el:overlay,setCollapsed:setCollapsed,
+ isCollapsed:function(){return overlay.classList.contains('top-collapsed');},openFiles:openFiles};
+
+/* ---------- folding screens: one open, Back/Next, progress ---------- */
+var registries=[];
+function itemsOf(reg){
+ var out=[],kids=reg.container.children||[];
+ for(var i=0;i<kids.length;i++){
+  var k=kids[i];
+  if(k.classList&&k.classList.contains('screen-fold-bar'))continue;
+  if(reg.selector){if(k.matches&&k.matches(reg.selector))out.push(k);}
+  else if(k.nodeType===1)out.push(k);
+ }
+ return out;
+}
+function applyReg(reg){
+ var items=itemsOf(reg);
+ if(reg.index>=items.length)reg.index=Math.max(0,items.length-1);
+ if(reg.index<0)reg.index=0;
+ items.forEach(function(it,i){
+  it.classList.add('screen-fold-unit');
+  it.classList.toggle('screen-fold-closed',i!==reg.index);
+ });
+ if(reg.bar){
+  reg.bar.style.display=items.length>1?'':'none';
+  reg.progress.textContent=items.length?(reg.label+' '+(reg.index+1)+' of '+items.length):'';
+  reg.back.disabled=reg.index<=0;
+  reg.next.disabled=reg.index>=items.length-1;
+ }
+ return items.length;
+}
+function registerFold(container,selector,label){
+ if(!container||container.__screenFold)return container?container.__screenFold:null;
+ var bar=document.createElement('div');bar.className='screen-fold-bar';
+ bar.innerHTML='<button type="button" class="screen-fold-back">‹ Back</button>'
+  +'<span class="screen-fold-progress" role="status"></span>'
+  +'<button type="button" class="screen-fold-next">Next ›</button>';
+ var reg={container:container,selector:selector||null,label:label||'Screen',index:0,bar:bar,
+  back:bar.querySelector('.screen-fold-back'),next:bar.querySelector('.screen-fold-next'),
+  progress:bar.querySelector('.screen-fold-progress')};
+ reg.step=function(dir){var n=itemsOf(reg).length;
+  reg.index=Math.max(0,Math.min(n-1,reg.index+dir));applyReg(reg);
+  var open=itemsOf(reg)[reg.index];if(open)open.scrollTop=0;return reg.index;};
+ reg.back.onclick=function(){reg.step(-1);};
+ reg.next.onclick=function(){reg.step(1);};
+ if(container.parentNode)container.parentNode.insertBefore(bar,container.nextSibling);
+ container.__screenFold=reg;registries.push(reg);applyReg(reg);
+ if(window.MutationObserver){
+  var t=null;
+  new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){applyReg(reg);},60);})
+   .observe(container,{childList:true});
+ }
+ return reg;
+}
+/* hub screens: chunk the generated hub by its headings, fold the chunks */
+var uniReg=null;
+function foldUniScreen(){
+ var scr=el('uniScreen');if(!scr)return;
+ var kids=[].slice.call(scr.children||[]).filter(function(k){
+  return !(k.classList&&k.classList.contains('screen-fold-bar'));});
+ if(!kids.length||kids.every(function(k){return k.classList&&k.classList.contains('uni-chunk');}))return;
+ var chunks=[],cur=null;
+ kids.forEach(function(k){
+  if(!cur||k.tagName==='H2'||k.tagName==='H3'){
+   cur=document.createElement('div');cur.className='uni-chunk';chunks.push(cur);
+  }
+  cur.appendChild(k);
+ });
+ chunks.forEach(function(c){scr.appendChild(c);});
+ if(!uniReg)uniReg=registerFold(scr,'.uni-chunk','Screen');
+ else applyReg(uniReg);
+}
+if(el('uniScreen')&&window.MutationObserver){
+ var uniTimer=null;
+ new MutationObserver(function(){clearTimeout(uniTimer);uniTimer=setTimeout(foldUniScreen,80);})
+  .observe(el('uniScreen'),{childList:true});
+}
+[['ttFeed','.tt-card','Post'],['ttFriendFeed','.tt-card','Post'],
+ ['publicFeed','.feed-card','Post'],['ttInboxList',null,'Note'],
+ ['vaultList',null,'Vault'],['songList',null,'Song'],
+ ['libraryList',null,'Source'],['personalSourceList',null,'Source'],
+ ['ebookList',null,'Book'],['mySongsList',null,'Song'],['fmInboxList','.fm-item','File']
+].forEach(function(spec){registerFold(el(spec[0]),spec[1],spec[2]);});
+
+function isShown(node){
+ if(!node)return false;
+ var n=node;
+ while(n&&n!==document.body){
+  if(n.style&&n.style.display==='none')return false;
+  if(n.classList&&n.classList.contains('fold-closed'))return false;
+  if(n.classList&&n.classList.contains('screen-fold-closed'))return false;
+  if(n.classList&&n.classList.contains('tab')&&!n.classList.contains('active'))return false;
+  if(n.classList&&n.classList.contains('tt-screen')&&!n.classList.contains('active'))return false;
+  n=n.parentNode;
+ }
+ if(node.id==='ttFeed'||node.id==='ttFriendFeed')
+  return document.body.classList.contains('tt-open');
+ return true;
+}
+function currentReg(){
+ var scr=el('uniScreen');
+ if(scr&&scr.classList.contains('open')&&uniReg&&itemsOf(uniReg).length>1)return uniReg;
+ var best=null;
+ registries.forEach(function(r){
+  if(r===uniReg)return;
+  if(itemsOf(r).length>1&&isShown(r.container))best=r;
+ });
+ return best;
+}
+function stepScreen(dir){
+ var reg=currentReg();
+ if(reg){reg.step(dir);return true;}
+ if(window.FoldSteps&&FoldSteps.step)return FoldSteps.step(dir);
+ return false;
+}
+window.ScreenFold={register:registerFold,step:stepScreen,current:currentReg,registries:function(){return registries;}};
+
+/* swipe: left = next screen, right = back (not on fields/sliders/canvas) */
+var startX=null,startY=null;
+document.addEventListener('touchstart',function(e){
+ var t=e.touches&&e.touches[0];if(!t){startX=null;return;}
+ var target=e.target;
+ if(target&&target.closest&&target.closest('input,textarea,select,canvas,video,audio,#topOverlay,.keys,.grid,#taskRow'))
+  {startX=null;return;}
+ startX=t.clientX;startY=t.clientY;
+},{passive:true});
+document.addEventListener('touchend',function(e){
+ if(startX===null)return;
+ var t=e.changedTouches&&e.changedTouches[0];
+ var sx=startX,sy=startY;startX=null;startY=null;
+ if(!t)return;
+ var dx=t.clientX-sx,dy=t.clientY-sy;
+ if(Math.abs(dx)>70&&Math.abs(dx)>1.6*Math.abs(dy))stepScreen(dx<0?1:-1);
+},{passive:true});
+
+/* voice + typed screen commands ("next" alone stays the workflow's) */
+function screenCommand(text){
+ var t=String(text||'').toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+ if(/^(next screen|next post|fold next|screen next|next fold)$/.test(t)){stepScreen(1);return true;}
+ if(/^(previous screen|back screen|fold back|previous post|screen back)$/.test(t)){stepScreen(-1);return true;}
+ if(/^(open )?(file manager|files)$/.test(t)){openFiles();return true;}
+ if(/^(collapse|hide) (the )?(top )?(controls|overlay)$/.test(t)){setCollapsed(true);return true;}
+ if(/^(open|show) (the )?(top )?(controls|overlay)$/.test(t)){setCollapsed(false);return true;}
+ return false;
+}
+if(window.__wfVoiceResult){
+ var origVoice=window.__wfVoiceResult;
+ window.__wfVoiceResult=function(text,error){
+  if(!error&&text&&screenCommand(text))return;
+  origVoice(text,error);
+ };
+}
+window.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('#bryarBarAsk,#bryarAsk'):null;
+ if(!b)return;
+ var input=el(b.id==='bryarAsk'?'bryarInput':'bryarBarInput');
+ if(input&&input.value&&screenCommand(input.value)){
+  input.value='';e.preventDefault();e.stopPropagation();
+ }
+},true);
+window.addEventListener('keydown',function(e){
+ if(e.key!=='Enter')return;
+ var t=e.target;
+ if(t&&(t.id==='bryarBarInput'||t.id==='bryarInput')&&t.value&&screenCommand(t.value)){
+  t.value='';e.preventDefault();e.stopPropagation();
+ }
+},true);
+
+/* ---------- File Manager ---------- */
+var fmItems=[];
+function fmStatus(t){var s=el('fmStatus');if(s)s.textContent=t;}
+function kindOf(name,type){
+ var n=String(name||'').toLowerCase();
+ if(/\.apk$/.test(n))return 'APK app';
+ if(/\.json$/.test(n))return 'JSON';
+ if(/\.(mp3|wav|m4a|ogg)$/.test(n)||/^audio\//.test(type||''))return 'Audio';
+ if(/\.(mp4|webm|mov)$/.test(n)||/^video\//.test(type||''))return 'Video';
+ if(/\.(png|jpe?g|gif|webp)$/.test(n)||/^image\//.test(type||''))return 'Picture';
+ if(/\.(txt|md)$/.test(n)||/^text\//.test(type||''))return 'Text';
+ return 'File';
+}
+function fmtSize(n){if(!n&&n!==0)return '';if(n<1024)return n+' B';
+ if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(1)+' MB';}
+function fmDb(){
+ return new Promise(function(res,rej){
+  if(!window.indexedDB){rej(new Error('IndexedDB is not available here'));return;}
+  var r=indexedDB.open('seraphiym-files-inbox',1);
+  r.onupgradeneeded=function(){r.result.createObjectStore('files',{keyPath:'id'});};
+  r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};
+ });
+}
+function fmSave(item){
+ return fmDb().then(function(db){
+  return new Promise(function(res,rej){
+   var tx=db.transaction('files','readwrite');
+   tx.objectStore('files').put({id:item.id,name:item.name,size:item.size,type:item.type,
+    lastModified:item.lastModified,kind:item.kind,blob:item.blob});
+   tx.oncomplete=res;tx.onerror=function(){rej(tx.error);};
+  });
+ });
+}
+function fmLoad(){
+ return fmDb().then(function(db){
+  return new Promise(function(res){
+   var q=db.transaction('files').objectStore('files').getAll();
+   q.onsuccess=function(){res(q.result||[]);};q.onerror=function(){res([]);};
+  });
+ }).catch(function(){return [];});
+}
+function fmDelete(id){
+ return fmDb().then(function(db){
+  return new Promise(function(res){
+   var tx=db.transaction('files','readwrite');
+   tx.objectStore('files').delete(id);tx.oncomplete=res;tx.onerror=res;
+  });
+ }).catch(function(){});
+}
+function renderInbox(){
+ var list=el('fmInboxList');if(!list)return;
+ if(!fmItems.length){
+  list.innerHTML='<p class="small">Inbox is empty. Pick a file above — APK, JSON voice pack, MP3, MP4, picture, txt or md — and it is kept here on this phone.</p>';
+  return;
+ }
+ list.innerHTML=fmItems.map(function(it){
+  var acts=['<button type="button" data-fm-act="preview" data-fm-id="'+it.id+'">Open / preview</button>',
+   '<button type="button" data-fm-act="library" data-fm-id="'+it.id+'">Save to Library</button>'];
+  if(it.kind==='JSON')acts.push('<button type="button" data-fm-act="voice" data-fm-id="'+it.id+'">Import as voice pack</button>');
+  if(it.kind==='APK app')acts.push('<button type="button" data-fm-act="install" data-fm-id="'+it.id+'">Install…</button>');
+  acts.push('<button type="button" data-fm-act="share" data-fm-id="'+it.id+'">Share…</button>');
+  acts.push('<button type="button" data-fm-act="download" data-fm-id="'+it.id+'">Save a copy</button>');
+  acts.push('<button type="button" data-fm-act="remove" data-fm-id="'+it.id+'">Remove</button>');
+  return '<div class="fm-item"><b>'+esc(it.name)+'</b><br><span class="small">'
+   +esc(it.kind)+' · '+esc(fmtSize(it.size))
+   +(it.lastModified?' · '+esc(new Date(it.lastModified).toLocaleString()):'')
+   +'</span><div class="row">'+acts.join('')+'</div></div>';
+ }).join('');
+ var reg=list.__screenFold;if(reg)applyReg(reg);
+}
+function addFiles(fileList,sourceLabel){
+ var files=[].slice.call(fileList||[]);
+ if(!files.length){fmStatus('No file was picked — nothing changed.');return;}
+ var done=0,failed=[];
+ files.forEach(function(f){
+  var item={id:'fm-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),
+   name:f.name||'shared-file',size:f.size||0,type:f.type||'',
+   lastModified:f.lastModified||Date.now(),kind:kindOf(f.name,f.type),blob:f};
+  fmItems.unshift(item);
+  fmSave(item).then(function(){done++;if(done+failed.length===files.length)finish();})
+   .catch(function(){failed.push(item.name);if(done+failed.length===files.length)finish();});
+ });
+ renderInbox();
+ function finish(){
+  renderInbox();
+  fmStatus(files.length+' file(s) '+(sourceLabel||'picked')+' and kept in the inbox on this phone.'
+   +(failed.length?' Could not persist: '+failed.join(', ')+' — those stay only until the app closes.':''));
+ }
+}
+function itemById(id){for(var i=0;i<fmItems.length;i++)if(fmItems[i].id===id)return fmItems[i];return null;}
+function downloadItem(it){
+ var url=URL.createObjectURL(it.blob);
+ var a=document.createElement('a');a.href=url;a.download=it.name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(url);},4000);
+}
+function saveToLibrary(it){
+ function put(text,note){
+  var list=[];
+  try{list=JSON.parse(localStorage.getItem('seraphiym_personal_library')||'[]')||[];}catch(e){list=[];}
+  if(!Array.isArray(list))list=[];
+  list.unshift({id:'fm-lib-'+it.id,title:it.name,tags:'file manager '+it.kind,text:text});
+  try{localStorage.setItem('seraphiym_personal_library',JSON.stringify(list));
+   fmStatus(note+' It is in Library sources now.');}
+  catch(e){fmStatus('Library storage is full or blocked ('+e.message+'). The file itself is still safe in the inbox above.');}
+ }
+ if(it.kind==='Text'||it.kind==='JSON'){
+  it.blob.text().then(function(t){
+   if(t.length>400000){fmStatus('That text is too large for Library sources ('+fmtSize(it.size)+'). It stays in the inbox; a voice pack JSON belongs in Import as voice pack, not Library.');return;}
+   put(t,'Saved "'+it.name+'" to Library.');
+  }).catch(function(e){fmStatus('Could not read that file: '+e.message);});
+ }else{
+  put('File kept in the File Manager inbox on this phone: '+it.name+' ('+it.kind+', '+fmtSize(it.size)+'). Open File Manager to play, share or install it.',
+   'Saved "'+it.name+'" to Library as a pointer; the file itself stays in the inbox (Library holds words, not big media).');
+ }
+}
+function importVoicePack(it){
+ it.blob.text().then(function(t){
+  var pack;
+  try{pack=JSON.parse(t);}catch(e){fmStatus('That JSON could not be read: '+e.message);return;}
+  var keys=Object.keys(pack.samples||{});
+  if(!keys.length){fmStatus('That JSON has no "samples" — it is not a Bryar voice pack. Nothing was imported.');return;}
+  var input=el('bvImportPack');
+  if(input&&window.DataTransfer){
+   try{
+    var dt=new DataTransfer();dt.items.add(new File([it.blob],it.name,{type:'application/json'}));
+    input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));
+    fmStatus('Voice pack handed to Bryar ('+keys.length+' samples'+(pack.version?', pack '+pack.version:'')+'). Watch the voice status in Song.');
+    return;
+   }catch(e){/* fall through to direct store */}
+  }
+  if(!window.indexedDB){fmStatus('No on-phone storage here to hold the pack. Open My Music and load it in Song.');return;}
+  var r=indexedDB.open('seraphiym_my_voice',1);
+  r.onupgradeneeded=function(){r.result.createObjectStore('samples');};
+  r.onerror=function(){fmStatus('Could not open the voice store: '+(r.error&&r.error.message));};
+  r.onsuccess=function(){
+   var db=r.result,tx=db.transaction('samples','readwrite'),store=tx.objectStore('samples');
+   keys.forEach(function(k){
+    var bin=atob(pack.samples[k]),b=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
+    store.put(new Blob([b]),'bryar|'+k);
+   });
+   tx.oncomplete=function(){fmStatus('Voice pack stored on this phone ('+keys.length+' samples). Open My Music — Bryar sings with it there. Measured pitch notes ride with the embedded pack; a different pack keeps its samples, and My Music reads pitch from its own pack file.');};
+   tx.onerror=function(){fmStatus('Storing the pack failed: '+(tx.error&&tx.error.message));};
+  };
+ }).catch(function(e){fmStatus('Could not read that file: '+e.message);});
+}
+function previewItem(it){
+ var box=el('fmPreview');if(!box)return;
+ var url=URL.createObjectURL(it.blob);
+ if(it.kind==='Audio'){box.innerHTML='<b>'+esc(it.name)+'</b><br><audio controls src="'+url+'"></audio>';}
+ else if(it.kind==='Video'){box.innerHTML='<b>'+esc(it.name)+'</b><br><video controls playsinline src="'+url+'"></video>';}
+ else if(it.kind==='Picture'){box.innerHTML='<b>'+esc(it.name)+'</b><br><img alt="" style="max-width:100%" src="'+url+'">';}
+ else if(it.kind==='Text'||it.kind==='JSON'){
+  it.blob.text().then(function(t){
+   box.textContent=it.name+'\n\n'+t.slice(0,8000)+(t.length>8000?'\n\n… ('+fmtSize(it.size)+' total; first part shown, the whole file is in the inbox)':'');
+  }).catch(function(e){box.textContent='Could not read it: '+e.message;});
+ }else if(it.kind==='APK app'){
+  box.textContent=it.name+' — Android app package, '+fmtSize(it.size)+'.\n\n'
+   +'Plain truth: a web page inside the app cannot install an APK by itself, and this build has no install bridge yet. '
+   +'Tap Install… and Seraphiym saves a copy to Downloads; tap that download and Android\'s own installer opens. '
+   +'Android will ask to allow installs from the app you tapped in (Settings → Apps → Special access → Install unknown apps) — that prompt is Android\'s, and only you can allow it. '
+   +'The build note in this station says exactly what the next build adds so the prompt comes from Seraphiym itself.';
+ }else box.textContent=it.name+' — '+it.kind+', '+fmtSize(it.size)+'. No preview for this kind here; Share or Save a copy to open it in another app.';
+ fmStatus('Showing '+it.name+' below the inbox.');
+}
+function shareItem(it){
+ var file;
+ try{file=new File([it.blob],it.name,{type:it.type||'application/octet-stream'});}catch(e){file=null;}
+ if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+  fmStatus('Opening the Android share sheet with '+it.name+'…');
+  navigator.share({files:[file],title:it.name}).then(function(){fmStatus('Shared '+it.name+'.');})
+   .catch(function(e){fmStatus(e&&e.name==='AbortError'?'Share cancelled — nothing sent.':'Share failed: '+(e&&e.message)+'. Use Save a copy instead.');});
+  return;
+ }
+ if(window.AndroidShare&&AndroidShare.shareText){
+  AndroidShare.shareText(it.name,'Shared from Seraphiym File Manager: '+it.name,'');
+  fmStatus('This build\'s share bridge carries words only, so the sheet opened with the file name, not the file. Save a copy, then share that from Files. The build note adds real file sharing.');
+  return;
+ }
+ fmStatus('No share sheet is reachable from here. Saving a copy instead — share that from your file manager.');
+ downloadItem(it);
+}
+var inboxList=el('fmInboxList');
+if(inboxList)inboxList.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('[data-fm-act]'):null;if(!b)return;
+ var it=itemById(b.getAttribute('data-fm-id'));if(!it)return;
+ var act=b.getAttribute('data-fm-act');
+ if(act==='preview')previewItem(it);
+ else if(act==='library')saveToLibrary(it);
+ else if(act==='voice')importVoicePack(it);
+ else if(act==='share')shareItem(it);
+ else if(act==='download'){downloadItem(it);fmStatus('Saving a copy of '+it.name+' — check Downloads.');}
+ else if(act==='install'){
+  fmStatus('Saving '+it.name+' to Downloads first — then tap that download and Android\'s installer opens. If Android asks about installing unknown apps, allow it for the app you tapped in; Seraphiym cannot allow it for you in this build.');
+  downloadItem(it);
+ }
+ else if(act==='remove'){
+  fmItems=fmItems.filter(function(x){return x.id!==it.id;});
+  fmDelete(it.id);renderInbox();fmStatus('Removed '+it.name+' from the inbox. The original file on the phone is untouched.');
+ }
+});
+function wirePicker(btnId,inputId,explain){
+ var btn=el(btnId),input=el(inputId);if(!btn||!input)return;
+ btn.onclick=function(){fmStatus(explain);input.click();};
+ input.addEventListener('change',function(){
+  addFiles(input.files,'picked');input.value='';
+ });
+}
+wirePicker('fmPickBtn','fmPick',
+ 'Opening Android\'s file picker (the system picker — Seraphiym only receives the files you choose, nothing else on the phone).');
+wirePicker('fmPickFolderBtn','fmPickFolder',
+ 'Opening the picker for a folder. Some phones show files instead of folders here — if yours does, pick the files themselves; the build note adds the true folder prompt.');
+var micBtn=el('fmMicBtn');
+if(micBtn)micBtn.onclick=function(){
+ fmStatus('Microphone: Bryar uses it only when you tap a mic or record button, to hear your words on this phone. Android will ask now if it has not already.');
+ var tok=window.__seraphiymBridgeToken||'';
+ if(window.AndroidPermissions&&AndroidPermissions.requestMic){
+  try{
+   var r=AndroidPermissions.requestMic(tok);
+   fmStatus(r==='granted'?'Microphone is already allowed for Seraphiym.'
+    :'Android\'s microphone prompt is showing — allow it, then the mic buttons work. If you deny it, voice typing stays off and typing still works.');
+   return;
+  }catch(e){fmStatus('The app bridge could not ask for the microphone: '+e.message);}
+ }
+ if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+   stream.getTracks().forEach(function(t){t.stop();});
+   fmStatus('Microphone allowed here. Nothing was recorded — that was only the permission check.');
+  }).catch(function(e){fmStatus('Microphone was not allowed ('+e.name+'). Voice typing stays off; typing still works. You can allow it later in Settings → Apps → Seraphiym → Permissions.');});
+ }else fmStatus('No microphone prompt is reachable from this page. In the app, Android asks the first time you tap a mic button.');
+};
+var installBtn=el('fmInstallPermBtn');
+if(installBtn)installBtn.onclick=function(){
+ fmStatus('Installing apps: Android guards this per app. In this build Seraphiym cannot open that setting itself — go to Settings → Apps → Special access → Install unknown apps, pick the app you will tap the APK in (Files or Seraphiym after the next build), and allow it. Nothing is installed silently, ever.');
+};
+var shareTestBtn=el('fmShareTestBtn');
+if(shareTestBtn)shareTestBtn.onclick=function(){
+ if(navigator.share){
+  fmStatus('Opening the share sheet with a test line — pick an app, or back out; nothing is sent until you choose.');
+  navigator.share({title:'Seraphiym',text:'Share test from Seraphiym File Manager.'})
+   .then(function(){fmStatus('Share sheet worked.');})
+   .catch(function(e){fmStatus(e&&e.name==='AbortError'?'Share cancelled — the sheet itself works.':'Share failed: '+(e&&e.message));});
+ }else if(window.AndroidShare&&AndroidShare.shareText){
+  AndroidShare.shareText('Seraphiym','Share test from Seraphiym File Manager.','');
+  fmStatus('Share sheet opened through the app bridge (words only in this build).');
+ }else fmStatus('No share sheet is reachable from this page. In the app it opens from Share buttons; here, Save a copy and share the file from Files.');
+};
+fmLoad().then(function(saved){
+ var have={};saved.forEach(function(x){have[x.id]=1;});
+ fmItems=saved.concat(fmItems.filter(function(x){return !have[x.id];}))
+  .sort(function(a,b){return (b.lastModified||0)-(a.lastModified||0);});
+ renderInbox();
+ if(fmItems.length)fmStatus(fmItems.length+' file(s) already in the inbox on this phone.');
+});
+renderInbox();
+window.FileManager={open:openFiles,items:function(){return fmItems;},addFiles:addFiles,
+ /* Native share-receive (next build) hands shared files in here:
+    {name,type,text} for words, {name,type,dataUrl} for a file. */
+ receiveShared:function(shared){
+  try{
+   var list=Array.isArray(shared)?shared:[shared];
+   var files=list.map(function(s){
+    if(s.dataUrl){
+     var parts=String(s.dataUrl).split(','),bin=atob(parts[1]||''),b=new Uint8Array(bin.length);
+     for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
+     return new File([b],s.name||'shared-file',{type:s.type||'application/octet-stream'});
+    }
+    return new File([s.text||''],s.name||'shared-text.txt',{type:s.type||'text/plain'});
+   });
+   openFiles();addFiles(files,'shared into Seraphiym');
+   return 'received '+files.length;
+  }catch(e){fmStatus('A shared file could not be received: '+e.message);return 'error: '+e.message;}
+ }};
+})();
+</script>
+<script id="seraphiym-drive-panel-js">
+/* ===== Google Drive — app data vault (2026-12-11) =====
+   Earl's ruling: a dedicated Google account (15 GB free) holds Seraphiym
+   app data. Least-privilege scope drive.file only: the app sees only files
+   it created. Token in memory only, never stored. No client secret ever.
+   Connect: native AndroidDrive bridge when the APK provides it, else
+   Google Identity Services in the browser (Google may refuse embedded
+   WebViews — the status line says so plainly, never a silent fail). */
+(function(){
+'use strict';
+if(window.__seraphiymDriveInstalled)return; window.__seraphiymDriveInstalled=true;
+var SCOPE='https://www.googleapis.com/auth/drive.file';
+var CID_KEY='seraphiym_drive_client_id_v1';
+var FOLDERS=['Songs','Videos','VoicePacks','Books','Backups','FeedMedia','AppData'];
+var token=null, tokenExp=0, folderIds={}, rootId=null, accountLabel='';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(n){n=+n||0;if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';if(n<1073741824)return (n/1048576).toFixed(1)+' MB';return (n/1073741824).toFixed(2)+' GB';}
+function status(t){var s=$('drvStatus');if(s)s.textContent=t;}
+function clientId(){var f=$('drvClientId');return ((f&&f.value)||'').trim();}
+function connected(){return !!token && Date.now()<tokenExp;}
+function api(path,opts){
+  opts=opts||{}; opts.headers=Object.assign({'Authorization':'Bearer '+token},opts.headers||{});
+  return fetch('https://www.googleapis.com/'+path,opts).then(function(r){
+    if(r.status===401){token=null;throw new Error('Google sign-in expired or was refused. Tap Connect and sign in again.');}
+    if(!r.ok)return r.text().then(function(t){throw new Error('Drive said '+r.status+': '+t.slice(0,200));});
+    return r;
+  });
+}
+function apiJson(path,opts){return api(path,opts).then(function(r){return r.json();});}
+function refreshQuota(){
+  if(!connected())return Promise.resolve();
+  return apiJson('drive/v3/about?fields=user(displayName,emailAddress),storageQuota(limit,usage)').then(function(a){
+    accountLabel=(a.user&&(a.user.emailAddress||a.user.displayName))||'';
+    var q=a.storageQuota||{}, used=+q.usage||0, limit=+q.limit||0;
+    var pct=limit?Math.round(used/limit*100):0;
+    var warn=pct>=90?' — nearly full: delete old takes or move masters before uploading video.':(pct>=80?' — filling up: phone-light videos only.':'');
+    status('Connected'+(accountLabel?' as '+accountLabel:'')+'. Drive vault: '+fmt(used)+' used of '+(limit?fmt(limit):'15 GB')+' ('+pct+'%).'+warn);
+  }).catch(function(e){status(e.message);});
+}
+function findFolder(name,parentId){
+  var q="name='"+name.replace(/'/g,"\\'")+"' and mimeType='application/vnd.google-apps.folder' and trashed=false"+(parentId?" and '"+parentId+"' in parents":'');
+  return apiJson('drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id,name)&pageSize=5')
+    .then(function(r){return (r.files&&r.files[0]&&r.files[0].id)||null;});
+}
+function makeFolder(name,parentId){
+  var body={name:name,mimeType:'application/vnd.google-apps.folder'};
+  if(parentId)body.parents=[parentId];
+  return apiJson('drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.id;});
+}
+function ensureFolders(){
+  if(!connected()){status('Not connected. Paste the Client ID, tap Connect, sign in with the app-data account first.');return Promise.resolve(false);}
+  status('Building the Seraphiym folder tree in Drive…');
+  return findFolder('Seraphiym',null).then(function(id){
+    return id||makeFolder('Seraphiym',null);
+  }).then(function(id){
+    rootId=id;
+    var chain=Promise.resolve();
+    FOLDERS.forEach(function(name){
+      chain=chain.then(function(){return findFolder(name,rootId);})
+        .then(function(id){return id||makeFolder(name,rootId);})
+        .then(function(id){folderIds[name]=id;});
+    });
+    return chain;
+  }).then(function(){
+    status('Folders ready: Seraphiym / '+FOLDERS.join(', ')+'. Upload finished work; sealed and family-private material never uploads.');
+    return refreshQuota().then(function(){return true;});
+  }).catch(function(e){status('Folder setup failed: '+e.message);return false;});
+}
+function manifest(entry){
+  /* Best-effort visible manifest in Backups/ — never blocks the upload. */
+  if(!folderIds.Backups)return Promise.resolve();
+  var name='_seraphiym-manifest.json';
+  var q="name='"+name+"' and '"+folderIds.Backups+"' in parents and trashed=false";
+  return apiJson('drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id)&pageSize=1').then(function(r){
+    var id=r.files&&r.files[0]&&r.files[0].id;
+    var read=id?api('drive/v3/files/'+id+'?alt=media').then(function(x){return x.text();}).catch(function(){return '[]';}):Promise.resolve('[]');
+    return read.then(function(t){
+      var list; try{list=JSON.parse(t);if(!Array.isArray(list))list=[];}catch(e){list=[];}
+      list.push(entry); list=list.slice(-500);
+      var blob=new Blob([JSON.stringify(list,null,1)],{type:'application/json'});
+      if(id)return api('upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:blob});
+      var fd=new FormData();
+      fd.append('metadata',new Blob([JSON.stringify({name:name,parents:[folderIds.Backups]})],{type:'application/json'}));
+      fd.append('file',blob);
+      return api('upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',body:fd});
+    });
+  }).catch(function(){/* manifest is a record, not the vault itself */});
+}
+function upload(){
+  var pick=$('drvPick'), dest=($('drvDest')||{}).value||'Songs';
+  if(!connected()){status('Not connected. Connect first — nothing was uploaded.');return;}
+  if(!pick||!pick.files||!pick.files.length){status('Pick a file first, then tap Upload.');return;}
+  var file=pick.files[0];
+  ensureFolders().then(function(ok){
+    if(!ok)return;
+    var parent=folderIds[dest];
+    status('Uploading '+file.name+' ('+fmt(file.size)+') to Seraphiym/'+dest+'…');
+    /* Resumable session: works for small files and large videos alike. */
+    return api('upload/drive/v3/files?uploadType=resumable&fields=id,name,size,md5Checksum',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-Upload-Content-Type':file.type||'application/octet-stream','X-Upload-Content-Length':String(file.size)},
+      body:JSON.stringify({name:file.name,parents:[parent]})
+    }).then(function(r){
+      var loc=r.headers.get('Location');
+      if(!loc)throw new Error('Drive did not open an upload session.');
+      return fetch(loc,{method:'PUT',headers:{'Content-Type':file.type||'application/octet-stream'},body:file});
+    }).then(function(r){
+      if(!r.ok)throw new Error('Upload failed with Drive status '+r.status+'. The file is still on this phone.');
+      return r.json();
+    }).then(function(done){
+      status('Uploaded: '+done.name+' → Seraphiym/'+dest+' ('+fmt(done.size||file.size)+'). Same-name files are kept side by side, never silently overwritten.');
+      return manifest({name:done.name,folder:dest,size:+(done.size||file.size),md5:done.md5Checksum||'',at:new Date().toISOString()})
+        .then(refreshQuota).then(listFiles);
+    });
+  }).catch(function(e){status(e.message);});
+}
+function listFiles(){
+  var dest=($('drvDest')||{}).value||'Songs', box=$('drvList');
+  if(!connected()){status('Not connected. Connect first to see the vault.');return Promise.resolve();}
+  return ensureFolders().then(function(ok){
+    if(!ok||!box)return;
+    var q="'"+folderIds[dest]+"' in parents and trashed=false";
+    return apiJson('drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id,name,size,mimeType,modifiedTime)&orderBy=modifiedTime desc&pageSize=100')
+      .then(function(r){
+        var files=r.files||[];
+        if(!files.length){box.innerHTML='<p class="small">Seraphiym/'+esc(dest)+' is empty in Drive.</p>';return;}
+        box.innerHTML=files.map(function(f){
+          return '<div class="row"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(f.name)+' <span class="small">('+fmt(f.size)+')</span></span>'+
+            '<button type="button" class="secondary" data-drv-dl="'+esc(f.id)+'" data-drv-name="'+esc(f.name)+'">Download</button></div>';
+        }).join('');
+        box.querySelectorAll('[data-drv-dl]').forEach(function(b){
+          b.addEventListener('click',function(){download(b.getAttribute('data-drv-dl'),b.getAttribute('data-drv-name'));});
+        });
+      });
+  }).catch(function(e){status(e.message);});
+}
+function download(id,name){
+  if(!connected()){status('Not connected. Connect first — nothing was downloaded.');return;}
+  status('Downloading '+name+' from Drive…');
+  api('drive/v3/files/'+encodeURIComponent(id)+'?alt=media').then(function(r){return r.blob();})
+    .then(function(blob){
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download=name||'seraphiym-file';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+      status('Downloaded '+name+' ('+fmt(blob.size)+'). It is in Downloads; use File Manager Pick files to bring it into the inbox.');
+    }).catch(function(e){status(e.message);});
+}
+function setToken(t,expiresIn){
+  token=t; tokenExp=Date.now()+((+expiresIn||3600)-60)*1000;
+  status('Connected. Checking the vault…');
+  ensureFolders();
+}
+function connect(){
+  var cid=clientId();
+  if(cid){try{localStorage.setItem(CID_KEY,cid);}catch(e){}}
+  if(window.AndroidDrive&&typeof window.AndroidDrive.connect==='function'){
+    status('Opening Google sign-in… choose the app-data account.');
+    try{window.AndroidDrive.connect('drive-connect',cid);}catch(e){status('Native Google sign-in failed: '+e.message);}
+    return;
+  }
+  if(!cid){status('Paste the OAuth Client ID first (one-time setup in the guide). It is not a secret; never paste a client secret or a password.');return;}
+  status('Opening Google sign-in… choose the app-data account. If Google refuses inside the app view, open this app in the phone browser and connect there — same Drive.');
+  var load=function(){
+    try{
+      var tc=google.accounts.oauth2.initTokenClient({client_id:cid,scope:SCOPE,
+        callback:function(resp){
+          if(resp&&resp.access_token)setToken(resp.access_token,resp.expires_in);
+          else status('Google sign-in did not complete'+(resp&&resp.error?': '+resp.error:'')+'. Nothing was connected.');
+        },
+        error_callback:function(err){status('Google sign-in was refused or closed ('+((err&&err.type)||'unknown')+'). In the Android app this can be Google blocking embedded views — use the browser version, or the native bridge in the next APK.');}});
+      tc.requestAccessToken({prompt:''});
+    }catch(e){status('Google sign-in could not start: '+e.message);}
+  };
+  if(window.google&&google.accounts&&google.accounts.oauth2){load();return;}
+  var s=document.createElement('script');
+  s.src='https://accounts.google.com/gsi/client'; s.async=true;
+  s.onload=load;
+  s.onerror=function(){status('Could not load Google sign-in (no connection?). Nothing was connected.');};
+  document.head.appendChild(s);
+}
+function disconnect(){
+  if(token){try{fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(token),{method:'POST'});}catch(e){}}
+  token=null; tokenExp=0; folderIds={}; rootId=null; accountLabel='';
+  var box=$('drvList'); if(box)box.innerHTML='';
+  status('Disconnected. The Drive files stay in the app-data account; connect again any time.');
+}
+window.SeraphiymDrive={
+  connect:connect, disconnect:disconnect, upload:upload, list:listFiles,
+  ensureFolders:ensureFolders, status:refreshQuota,
+  nativeToken:function(t,exp){setToken(t,exp);},
+  nativeError:function(m){status('Google sign-in failed: '+m);}
+};
+function build(){
+  var anchor=$('fmPickBtn'); if(!anchor||$('drvPanel'))return;
+  var section=anchor.closest?anchor.closest('section.panel'):null;
+  var host=section||anchor.parentNode;
+  var panel=document.createElement('div');
+  panel.className='panel'; panel.id='drvPanel';
+  panel.innerHTML=
+    '<h3>Google Drive — app data vault</h3>'+
+    '<p class="small">A dedicated Google account (15 GB free) holds finished Seraphiym work: songs, videos, voice packs, books, backups. The app can see <b>only files it created</b> (least-privilege <b>drive.file</b> scope) — never the rest of any Drive. Sealed and family-private material never uploads. The public feed stays on the Seraphiym server; Drive is your vault, not a public backend.</p>'+
+    '<p class="small" id="drvStatus" role="status">Not connected. Create the app-data account, paste the one-time OAuth Client ID below, then Connect.</p>'+
+    '<label>OAuth Client ID (one-time, not a secret) <input id="drvClientId" type="text" autocomplete="off" placeholder="…apps.googleusercontent.com"></label>'+
+    '<div class="row"><button type="button" id="drvConnectBtn">Connect Drive…</button>'+
+    '<button type="button" id="drvDisconnectBtn" class="secondary">Disconnect</button>'+
+    '<button type="button" id="drvFoldersBtn" class="secondary">Create folders</button></div>'+
+    '<label>Folder <select id="drvDest">'+FOLDERS.map(function(f){return '<option value="'+f+'">Seraphiym/'+f+'</option>';}).join('')+'</select></label>'+
+    '<div class="row"><input id="drvPick" type="file" style="flex:1;min-width:0">'+
+    '<button type="button" id="drvUploadBtn">Upload to Drive</button>'+
+    '<button type="button" id="drvListBtn" class="secondary">List folder</button></div>'+
+    '<div id="drvList"></div>'+
+    '<p class="small">Uploads keep same-name files side by side — nothing is silently overwritten, and deletes are only ever your tap in Drive (trash first). Videos: upload phone-light copies; full-quality masters eat the 15 GB. Google may refuse sign-in inside an embedded app view — then connect in the phone browser version; the next APK adds the native Google sign-in bridge.</p>';
+  host.appendChild(panel);
+  try{var saved=localStorage.getItem(CID_KEY);if(saved)$('drvClientId').value=saved;}catch(e){}
+  $('drvConnectBtn').addEventListener('click',connect);
+  $('drvDisconnectBtn').addEventListener('click',disconnect);
+  $('drvFoldersBtn').addEventListener('click',ensureFolders);
+  $('drvUploadBtn').addEventListener('click',upload);
+  $('drvListBtn').addEventListener('click',listFiles);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
+
+</script>
+
+<style id="responsive-614-css">
+/* ===== 6.14 RESPONSIVE FIT (Earl screenshot 2026-12-11 20:23) =====
+   Content was wider than the phone: right edge clipped, type/cards
+   oversized, top overlay collapsed to the hamburger row, nested fold
+   heads duplicated the heading under them, Back bars ran off-screen.
+   This layer: nothing wider than the viewport at 360px, type scales
+   with clamp(), every overlay control row fits inside 25dvh. */
+html,body{width:100%;max-width:100%;overflow-x:hidden!important}
+*,*::before,*::after{box-sizing:border-box}
+img,video,canvas,iframe,table,pre{max-width:100%}
+pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
+body{font-size:clamp(14px,4vw,16px);line-height:1.45}
+h1{font-size:clamp(18px,5.5vw,26px)!important;overflow-wrap:anywhere}
+h2{font-size:clamp(16px,5vw,21px)!important;overflow-wrap:anywhere}
+h3{font-size:clamp(15px,4.5vw,18px)!important;overflow-wrap:anywhere}
+h4{font-size:clamp(14px,4.2vw,16px)!important;overflow-wrap:anywhere}
+p,li,label,button,span,div,a{overflow-wrap:break-word}
+main{width:100%;max-width:100%!important;padding-left:8px!important;padding-right:8px!important}
+.panel,.card,section.panel{width:auto!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;padding:clamp(8px,3vw,14px)}
+input,select,textarea{max-width:100%;min-width:0}
+.row>*{min-width:0}
+button{max-width:100%;white-space:normal}
+.grid{grid-template-columns:minmax(40px,64px) repeat(16,minmax(0,1fr))!important;gap:2px!important}
+.mixer{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))!important}
+.keys{max-width:100%}
+.directory-grid{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))!important}
+/* fold heads: title wraps instead of running off the right edge */
+button.fold-head{width:100%;max-width:100%;flex-wrap:wrap}
+button.fold-head .fold-title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;min-width:0}
+button.fold-head .fold-pos{font-size:clamp(10px,3vw,12px)}
+.fold-dup-title{display:none!important} /* heading already shown in its fold head */
+.fold-single-head{display:none!important} /* Step 1 of 1: no fold head/foot needed */
+/* Back/Next bars fit 360px: buttons shrink, progress wraps between */
+.fold-foot,.screen-fold-bar{display:flex;width:100%;max-width:100%;gap:6px;align-items:center;box-sizing:border-box}
+.fold-foot button,.screen-fold-bar button{flex:0 1 auto;min-width:0;min-height:44px;padding:8px 14px;border-radius:999px;font-weight:900;white-space:nowrap}
+.fold-foot .fold-pos2,.screen-fold-progress{flex:1 1 auto;min-width:0;text-align:center;overflow-wrap:anywhere;font-size:clamp(11px,3.4vw,14px)}
+.fold-foot-nested-dup{display:none!important}
+/* top overlay: ALL rows visible inside 25dvh, rows share the height */
+#topOverlay{width:100%;max-width:100vw;left:0;right:0;height:25dvh;height:var(--top-h);overflow:hidden}
+#topOverlay>*{flex:1 1 0;min-height:0;min-width:0;max-width:100%}
+#topOverlay .top-title-row{flex:0 0 auto;max-height:76px}
+#topOverlay>header{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 8px;width:100%}
+#topOverlay>header .side-nav-btn{flex:0 0 auto;order:-1;min-width:44px;min-height:44px}
+#topOverlay>header h1{flex:1 1 auto;min-width:0;text-align:center;font-size:clamp(15px,4.6vw,19px)!important;line-height:1.15;margin:0}
+#topOverlay>header p.sub{flex:1 1 100%;order:3;margin:0;text-align:center;font-size:11px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+#topOverlayToggle{flex:0 0 auto;min-width:44px;min-height:44px}
+#topOverlay #topBar{width:100%;grid-template-columns:auto auto minmax(0,1fr) auto auto}
+#topOverlay #taskBar,#topOverlay #tabBar,#topOverlay nav[aria-label="Studio tabs"],#topOverlay #navBar,#topOverlay #topMediaRow{overflow-x:auto;overflow-y:hidden;max-width:100%;align-items:center}
+#topOverlay #bryarBar .row{flex-wrap:nowrap}
+#topOverlay #bryarBarInput,#topOverlay #bryarInput{flex:1 1 auto;min-width:0}
+#topOverlay button{min-height:36px}
+#topOverlay #uniBar{width:100%;max-width:100%}
+#topOverlay #uniBar button{min-width:0;overflow-wrap:anywhere}
+#topOverlay #wfDock{flex:1 1 0;min-height:0}
+#topOverlay #wfPanes{overflow-y:auto;min-height:0}
+main{padding-top:calc(var(--top-h) + 6px)!important}
+@media (max-width:480px){
+  .panel,.card{border-radius:12px}
+  button{padding:9px 12px}
+  #topOverlay button{padding:5px 9px;font-size:clamp(12px,3.6vw,15px)}
+}
+</style>
+<script id="responsive-614-js">
+/* 6.14: start with the top controls OPEN once (6.13 could persist
+   collapsed, leaving only the hamburger row), drop duplicated fold
+   headings / single-step heads / nested duplicate Back bars. */
+(function(){
+'use strict';
+if(window.__responsive614)return; window.__responsive614=true;
+try{
+  if(!localStorage.getItem('seraphiym_614_overlay_opened')){
+    localStorage.setItem('seraphiym_614_overlay_opened','1');
+    localStorage.setItem('seraphiym_top_overlay_collapsed','0');
+    if(window.TopOverlay)TopOverlay.setCollapsed(false);
+  }
+}catch(e){}
+function norm(t){return String(t||'').replace(/\s+/g,' ').trim().toLowerCase();}
+function dedupe(){
+  var heads=document.querySelectorAll('button.fold-head');
+  heads.forEach(function(head){
+    var unit=head.parentElement; if(!unit)return;
+    var pos=head.querySelector('.fold-pos');
+    var single=pos&&/step 1 of 1$/i.test(norm(pos.textContent));
+    head.classList.toggle('fold-single-head',!!single);
+    var foot=unit.querySelector(':scope > .fold-foot');
+    if(foot)foot.classList.toggle('fold-single-head',!!single);
+    var title=head.querySelector('.fold-title');
+    if(!title)return;
+    var kids=unit.children;
+    for(var i=0;i<kids.length;i++){
+      var k=kids[i];
+      if(/^H[1-4]$/.test(k.tagName)&&norm(k.textContent)===norm(title.textContent)){
+        k.classList.add('fold-dup-title'); break;
+      }
+    }
+  });
+  /* nested Back bars: keep the innermost visible foot, hide ancestors' */
+  document.querySelectorAll('.fold-foot').forEach(function(foot){
+    var unit=foot.parentElement; if(!unit)return;
+    var inner=unit.querySelector('.fold-unit:not(.fold-closed) > .fold-foot:not(.fold-single-head)');
+    foot.classList.toggle('fold-foot-nested-dup',!!(inner&&inner!==foot));
+  });
+}
+function run(){try{dedupe();}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+setTimeout(run,400); setTimeout(run,1500);
+document.addEventListener('click',function(){setTimeout(run,60);},true);
+window.Responsive614={dedupe:run};
 })();
 </script>
 </body>
