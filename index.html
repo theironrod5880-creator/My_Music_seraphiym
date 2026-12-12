@@ -4189,7 +4189,7 @@ main{padding-bottom:calc(16px + var(--uni-bar))!important;scroll-padding-bottom:
 
 </style>
 <script>
-window.UNI={"app": "main", "admin": true, "name": "My Music Seraphiym Admin", "version": "6.20", "v": 620};
+window.UNI={"app": "main", "admin": true, "name": "My Music Seraphiym Admin", "version": "6.21", "v": 621};
 /* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
    One key for every app. Canonical localStorage keys (never rename):
    seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
@@ -6130,7 +6130,7 @@ function buildNav(){
   var scrim=document.createElement('div'); scrim.id='sideNavScrim'; scrim.setAttribute('aria-hidden','true');
   scrim.addEventListener('click',function(){closeNav();});
   var nav=document.createElement('aside'); nav.id='sideNav'; nav.setAttribute('role','navigation'); nav.setAttribute('aria-label','Seraphiym menu');
-  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.20</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
+  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.21</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
    +'<div class="side-hide-row"><button type="button" id="sideNavHideTabs" aria-pressed="false">Hide all tabs</button></div>'
    +'<div class="side-groups">';
   for(var gi=0;gi<GROUPS.length;gi++){
@@ -9097,5 +9097,400 @@ window.FeedPage620={open:openMain,mode:function(){return mode;},
  homeOpen:homeOpen};
 })();
 </script>
+<style id="editor-621-css">
+/* 6.21 Multifunctional Editor (Earl): Suno/TikTok-Studio-style layout,
+   original code. Only working features — nothing we cannot produce. */
+#ed621{padding-bottom:76px}
+#ed621 .e-head{display:flex;align-items:center;gap:8px}
+#ed621 .e-head h2{flex:1;margin:4px 0;font-size:22px}
+#ed621 select,#ed621 input[type=text],#ed621 textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;margin:4px 0;font:inherit;background:#1d1438;color:#fff;border:1px solid rgba(255,255,255,.28)}
+#ed621 label{font-weight:800;font-size:14px;display:block;margin-top:10px}
+#ed621 button{min-height:48px;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;margin:3px;font:inherit}
+#ed621 .gold{background:#e8b93e;color:#17102e;border:0}
+#ed621 .ghost{background:#2a1d55;color:#fff;border:1px solid rgba(255,255,255,.3)}
+#ed621 .e-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:12px;margin:10px 0}
+#ed621 .e-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#ed621 .chip{min-height:40px;padding:6px 13px;background:#241650;color:#ffe9a8;border:1px solid rgba(232,185,62,.5);font-size:14px}
+#ed621 .chip.on{background:#e8b93e;color:#17102e}
+#ed621 .e-create{width:100%;min-height:62px;font-size:20px;background:linear-gradient(90deg,#7c3aed,#e8b93e);color:#fff;border:0;border-radius:16px;margin:12px 0 4px}
+#ed621 .e-note{font-size:13px;color:#cfc7e8;line-height:1.4;margin:6px 0}
+#ed621 .e-warn{background:#4a1020;border:1px solid #e0245e;border-radius:12px;padding:10px;margin:8px 0;font-size:14px;line-height:1.45;display:none}
+#ed621 .e-warn.show{display:block}
+#ed621 .e-toggle{display:flex;align-items:center;gap:10px;font-weight:800;margin:10px 0}
+#ed621 .e-toggle input{width:26px;height:26px;accent-color:#e8b93e}
+#ed621 input[type=range]{width:100%;accent-color:#e8b93e;min-height:36px}
+#ed621 details.e-fold{margin:10px 0}
+#ed621 details.e-fold>summary{min-height:48px;display:flex;align-items:center;font-weight:900;cursor:pointer;background:#241650;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:0 14px}
+#ed621 .e-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+#ed621 .e-grid figure{margin:0;position:relative}
+#ed621 .e-grid img,#ed621 .e-grid video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#000;display:block}
+#ed621 .e-grid figcaption{font-size:11px;color:#cfc7e8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ed621 .e-grid figure.sel img{outline:3px solid #e8b93e}
+#ed621 .e-bar{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:rgba(10,6,24,.96);padding:8px 0 4px;margin-top:14px;border-top:1px solid rgba(232,185,62,.45)}
+#ed621 .e-bar button{background:#1d1438;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px}
+#ed621 .e-bar button.on{background:#e8b93e;color:#17102e}
+#ed621 .e-mode{font-size:17px;font-weight:900}
+#ed621 .e-seg{display:flex;gap:6px;margin:8px 0}
+#ed621 .e-seg button{flex:1;background:#241650;color:#fff;border:1px solid rgba(255,255,255,.3)}
+#ed621 .e-seg button.on{background:#e8b93e;color:#17102e;border-color:#e8b93e}
+</style>
+<script id="editor-621-js">
+/* 6.21 Editor front (Earl ruling: leave out what we cannot produce).
+   Real engines only: instrumental bank + WAV export, Bryar sampled-voice
+   singing (labeled), recording/timeline/reel tools (kept below), real
+   phone TTS for Speech, real media picker for Visuals. Lyrics/style
+   writing uses Earl's own AI key when set; offline = labeled template. */
+(function(){
+'use strict';
+if(window.__editor621)return; window.__editor621=true;
+function el(id){return document.getElementById(id);}
+var CHIPS=['southern gospel','southern gothic','quiet prayer','mud road blues',
+ 'harvest hymn','white horse ride','porch stomp','slow testimony',
+ 'deep warm male vocal','piano and fiddle','boot stomp and banjo','soft organ'];
+var BANKMATCH={'southern gospel':0,'southern gothic':1,'harvest hymn':2,
+ 'white horse ride':3,'quiet prayer':4,'mud road blues':5};
+var warned=false, pickedMedia=null;
+function status(t){var s=el('e621Status');if(s)s.textContent=t;
+ var o=el('edStatus');if(o)o.textContent=t;}
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ---------- floor check: plain warnings before Create ---------- */
+function floorCheck(text){
+ var t=' '+String(text||'').toLowerCase()+' ',w=[];
+ if(/\bcross\b/.test(t))w.push('The death word is in there. Jesus died on a tree, a stake — that other word stays out.');
+ if(/\b2034\b/.test(t))w.push('A closing year is printed. No one knows the day or hour — the final epoch is written 1914 – ??.');
+ if(/jehovah'?s witnesses|watchtower/.test(t))w.push('Organization naming is in there. It stays out of public material unless you say otherwise.');
+ if(/(happy|merry|celebrat\w*|party)[^.]{0,30}(birthday|christmas|easter|halloween|holiday)|birthday (party|celebration)|christmas (party|celebration)/.test(t))
+  w.push('Birthday/holiday celebration material is in there. Teaching why it is wrong is fine — celebrating it is not.');
+ return w;
+}
+function showWarn(list){
+ var box=el('e621Warn');if(!box)return;
+ if(!list.length){box.className='e-warn';box.innerHTML='';warned=false;return;}
+ box.className='e-warn show';
+ box.innerHTML='<b>Bryar floor check — read before you create:</b><br>'+list.map(esc).join('<br>')
+  +'<br>Fix it, or tap Create again to go ahead as written.';
+}
+
+/* ---------- Bryar command bar ---------- */
+function offlineTemplate(cmd){
+ var topic=cmd.replace(/^(make|write|create|sing|a song about|song about)\s+/i,'').trim()||'the road Jehovah walked with me';
+ var title=topic.split(/\s+/).slice(0,5).join(' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
+ return {title:title,
+  style:'southern gospel, deep warm male vocal, piano and fiddle',
+  lyrics:'[Verse]\nI was down in the mud with nowhere to turn,\n'+topic+' — a lesson I had to learn.\nJehovah reached down and He lifted me,\nNow I walk in the light where His people are free.\n\n[Chorus]\nPraise Jehovah, He found me,\nPraise Jehovah, He set me free.\nFrom the mud to the Kingdom road,\nHe carries me, He carries me.'};
+}
+async function bryarFill(){
+ var cmd=el('e621Cmd').value.trim();
+ if(!cmd){status('Tell Bryar what to make first — type it or tap the mic.');return;}
+ var mode=el('e621Mode').value;
+ status('Bryar is working…');
+ var online=(typeof aiProvider==='function'&&typeof aiCall==='function'
+   &&['gemini','deepseek','claude','custom'].indexOf(aiProvider())>=0
+   &&typeof aiKeyOf==='function'&&aiKeyOf(aiProvider()));
+ if(online){
+  try{
+   var sys='You are Bryar, a Bible-based songwriting helper. Jesus died on a tree/stake — never use the word for a cross. Never print a closing year. No birthday or holiday celebration. Reply with ONLY JSON: {"title":"...","lyrics":"[Verse]\\n...\\n[Chorus]\\n...","style":"genre, mood, vocal, instruments","script":"spoken script if asked"}';
+   var res=await aiCall(aiProvider(),sys,'Command: '+cmd+'\nMode: '+mode
+     +(el('e621Exclude').value.trim()?'\nExclude: '+el('e621Exclude').value.trim():''),1600);
+   if(res&&res.text){
+    var m=res.text.match(/\{[\s\S]*\}/),d=m?JSON.parse(m[0]):null;
+    if(d){applyFill(d);status('Bryar filled it in with your AI key. Read it, change anything, then tap Create.');return;}
+   }
+   status('Your AI did not answer in a usable form'+(res&&res.error?': '+res.error:'')+' — offline template used instead, labeled below.');
+  }catch(e){status('AI call failed plainly: '+e.message+' — offline template used instead.');}
+ }else{
+  status('No AI key set, so this is an offline template — plain starter words, not AI writing. Set a key in AI Tools for real writing.');
+ }
+ applyFill(offlineTemplate(cmd));
+}
+function applyFill(d){
+ if(d.title){el('e621Title').value=d.title;var st=el('songTitle');if(st)st.value=d.title;}
+ if(d.lyrics)el('e621Lyrics').value=d.lyrics;
+ if(d.style)el('e621Styles').value=d.style;
+ if(d.script)el('e621Script').value=d.script;
+ syncChips();showWarn(floorCheck(allText()));
+}
+function allText(){return [el('e621Title').value,el('e621Lyrics').value,el('e621Styles').value,
+ el('e621Script').value,el('e621SpTitle').value].join('\n');}
+
+/* ---------- create: real engines, honest labels ---------- */
+function pickBankFromStyle(){
+ var s=el('e621Styles').value.toLowerCase(),sel=el('edBank');
+ if(!sel)return;
+ for(var k in BANKMATCH){if(s.indexOf(k)>=0){sel.value=BANKMATCH[k];
+  sel.dispatchEvent(new Event('change',{bubbles:true}));return;}}
+}
+function createSong(){
+ var inst=el('e621Inst').checked,lyrics=el('e621Lyrics').value.trim();
+ var w=floorCheck(allText());
+ if(w.length&&!warned){showWarn(w);warned=true;status('Floor check flagged something. Read the warning, then tap Create again only if you mean it.');return;}
+ showWarn([]);warned=false;
+ pickBankFromStyle();
+ var feel=el('songFeel');if(feel)feel.value=el('e621Duration').value;
+ var ss=el('songStyle');if(ss)ss.value=el('e621Styles').value;
+ var st=el('songTitle');if(st&&el('e621Title').value.trim())st.value=el('e621Title').value.trim();
+ if(inst){
+  var use=el('edBankUse');if(use)use.click();
+  var play=el('edBankPlay');if(play)play.click();
+  status('Instrumental playing from the bank — real on-device sound, not a studio recording. Export WAV is in Studio tools below.');
+  openTools();return;
+ }
+ if(!lyrics){status('No lyrics yet. Write them, or tell Bryar above and tap Bryar, do the work.');return;}
+ var sl=el('singLyrics')||el('songLyrics');if(sl){sl.value=lyrics;sl.dispatchEvent(new Event('input',{bubbles:true}));}
+ var btn=el('singPlayBtn');
+ if(btn){el('editorWin').classList.remove('open');
+  if(typeof showTab==='function')showTab('Song');else if(typeof openTab==='function')openTab('song');
+  btn.click();
+  status('Bryar is singing your words with his sampled voice over the band. Honest limit: it is a sampled voice on this phone, not a studio singer.');}
+ else status('Singing engine not found on this page — nothing was faked. Open the Song studio.');
+}
+function createSpeech(){
+ var script=el('e621Script').value.trim();
+ if(!script){status('Write the script first, or tell Bryar above.');return;}
+ var w=floorCheck(script+' '+el('e621SpTitle').value);
+ if(w.length&&!warned){showWarn(w);warned=true;status('Floor check flagged something. Read it, then tap Speak again only if you mean it.');return;}
+ showWarn([]);warned=false;
+ if(el('e621Backing').checked){pickBankFromStyle();var p=el('edBankPlay');if(p)p.click();}
+ if(!window.speechSynthesis){status('This phone view has no speech voice — nothing was faked.');return;}
+ speechSynthesis.cancel();
+ var u=new SpeechSynthesisUtterance(script);
+ var tone=el('e621Tone').value;
+ u.rate=tone==='slow'?0.85:tone==='bright'?1.05:0.95;
+ u.pitch=tone==='deep'?0.8:tone==='bright'?1.1:1.0;
+ speechSynthesis.speak(u);
+ status('Speaking with the phone voice'+(el('e621Backing').checked?' over the backing instrumental':'')
+  +'. Honest limit: real phone speech, not a recorded narrator. Variety slider sets backing choice only.');
+ var v=+el('e621SpVariety').value,sel=el('edBank');
+ if(sel&&v>70){sel.value=Math.floor(Math.random()*sel.options.length);
+  sel.dispatchEvent(new Event('change',{bubbles:true}));}
+}
+
+/* ---------- visuals: real picker, real picture station ---------- */
+function mediaPicked(files){
+ var grid=el('e621Grid');grid.innerHTML='';pickedMedia=null;
+ if(!files.length){status('No media picked.');return;}
+ Array.prototype.forEach.call(files,function(f,i){
+  var url=URL.createObjectURL(f),fig=document.createElement('figure');
+  var isVid=/^video\//.test(f.type);
+  fig.innerHTML=(isVid?'<video src="'+url+'" muted playsinline></video>'
+    :'<img src="'+url+'" alt="">')+'<figcaption>'+esc(f.name)+'</figcaption>';
+  fig.onclick=function(){
+   grid.querySelectorAll('figure').forEach(function(x){x.classList.remove('sel');});
+   fig.classList.add('sel');pickedMedia=f;
+   status('Picked: '+f.name+'. Tap Open in Picture Editor to work on it.');
+  };
+  grid.appendChild(fig);
+  if(i===0)fig.click();
+ });
+ status(files.length+' file(s) picked from your phone. Tap one, then open it in the Picture Editor.');
+}
+function openPicture(){
+ if(!pickedMedia){status('Pick a photo first.');return;}
+ if(/^video\//.test(pickedMedia.type)){
+  var vp=el('edVideoPick');
+  if(vp){try{var dt=new DataTransfer();dt.items.add(pickedMedia);vp.files=dt.files;
+   vp.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}
+  setMode('reel');status('Video loaded in the reel cutter below.');return;
+ }
+ var pf=el('picFile');
+ if(pf){try{var dt2=new DataTransfer();dt2.items.add(pickedMedia);pf.files=dt2.files;
+  pf.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}
+ el('editorWin').classList.remove('open');
+ if(typeof showTab==='function')showTab('Picture');
+ else if(typeof openTab==='function')openTab('picture');
+ status('Opened in the Picture Editor — real editing tools there. No AI picture was made.');
+}
+
+/* ---------- modes / simple-advanced ---------- */
+function setMode(m){
+ el('e621Mode').value=m;
+ ['Song','Speech','Visuals','Reel'].forEach(function(x){
+  var p=el('e621Pane'+x);if(p)p.style.display=(x.toLowerCase()===m)?'':'none';});
+ if(m==='reel')openTools();
+ status({song:'Song: words + style, then Create. Bryar sings sampled-voice, or instrumental only.',
+  speech:'Speech: write a script, Bryar speaks it with the phone voice.',
+  visuals:'Visuals: pick real photos/videos from your phone and edit them. Nothing is AI-generated here.',
+  reel:'Reel: cut video, record, timeline and export — the studio tools below.'}[m]);
+}
+function setSimple(simple){
+ el('e621SimpleBtn').className=simple?'on':'';
+ el('e621AdvBtn').className=simple?'':'on';
+ el('e621Adv').style.display=simple?'none':'';
+ el('e621SimpleNote').style.display=simple?'':'none';
+}
+function openTools(){var d=el('e621Tools');if(d)d.open=true;}
+function syncChips(){
+ var s=el('e621Styles').value.toLowerCase();
+ document.querySelectorAll('#e621Chips .chip').forEach(function(c){
+  c.classList.toggle('on',s.indexOf(c.dataset.chip)>=0);});
+}
+
+/* ---------- build ---------- */
+function build(){
+ var w=el('editorWin');
+ if(!w||el('ed621'))return false;
+ var tools=document.createElement('details');
+ tools.id='e621Tools';tools.className='e-fold';
+ var sum=document.createElement('summary');
+ sum.textContent='🎚 Studio tools — instrumental bank, timeline, record, reel cut, export';
+ tools.appendChild(sum);
+ var holder=document.createElement('div');
+ while(w.firstChild)holder.appendChild(w.firstChild);
+ tools.appendChild(holder);
+ var front=document.createElement('div');front.id='ed621';
+ front.innerHTML=
+  '<div class="e-head"><h2>✂️ Editor</h2>'
+ +'<button type="button" class="gold" id="e621Close">Close ✕</button></div>'
+ +'<div class="e-card"><label for="e621Cmd">🤲 Bryar does the work — tell him what to make</label>'
+ +'<div class="e-row"><input type="text" id="e621Cmd" style="flex:1" placeholder="e.g. a southern gospel song about Jehovah finding me in the mud">'
+ +'<button type="button" class="ghost" id="e621Mic" style="display:none">🎙 Speak</button></div>'
+ +'<button type="button" class="gold" id="e621Bryar" style="width:100%">✨ Bryar, do the work</button>'
+ +'<p class="e-note">With your AI key set, Bryar writes real lyrics and style. No key: a labeled offline template. Either way you read and change it before Create.</p></div>'
+ +'<label for="e621Mode">What are we making?</label>'
+ +'<select id="e621Mode" class="e-mode">'
+ +'<option value="song">🎵 Song</option><option value="speech">🗣 Speech</option>'
+ +'<option value="visuals">🖼 Visuals — your photos &amp; video</option>'
+ +'<option value="reel">🎬 Reel — cut video</option></select>'
+ +'<p id="e621Status" class="e-note" role="status"></p>'
+ +'<div class="e-warn" id="e621Warn"></div>'
+
+ /* SONG */
+ +'<div id="e621PaneSong">'
+ +'<div class="e-seg"><button type="button" id="e621SimpleBtn" class="on">Simple</button>'
+ +'<button type="button" id="e621AdvBtn">Advanced</button></div>'
+ +'<p class="e-note" id="e621SimpleNote">Simple: tell Bryar above, he fills the words and style. Or write the words yourself below.</p>'
+ +'<div class="e-row"><button type="button" class="ghost" id="e621AddAudio">+ Audio</button>'
+ +'<button type="button" class="ghost" id="e621AddVoice">+ Voice</button></div>'
+ +'<label for="e621Lyrics">Lyrics — write words, or a prompt for Bryar</label>'
+ +'<textarea id="e621Lyrics" rows="7" placeholder="[Verse]&#10;Your lines here&#10;[Chorus]&#10;..."></textarea>'
+ +'<div id="e621Adv" style="display:none">'
+ +'<label for="e621Styles">Styles — genre, mood, vocal, instruments</label>'
+ +'<textarea id="e621Styles" rows="2" placeholder="southern gospel, deep warm male vocal, piano and fiddle"></textarea>'
+ +'<div class="e-row" id="e621Chips"></div>'
+ +'<details class="e-fold"><summary>More options</summary><div class="e-card">'
+ +'<label for="e621Title">Title</label><input type="text" id="e621Title" placeholder="Song title">'
+ +'<label for="e621Exclude">Exclude — words/sounds to keep out (guides Bryar writing; the band engine cannot remove sounds)</label>'
+ +'<input type="text" id="e621Exclude" placeholder="e.g. no drums">'
+ +'<label for="e621Vocal">Vocal</label><select id="e621Vocal">'
+ +'<option value="bryar">Bryar sampled voice (real, on this phone)</option>'
+ +'<option value="mine">My recording — record in Studio tools</option></select>'
+ +'<label for="e621Variety">Variety — higher picks a different backing more often</label>'
+ +'<input type="range" id="e621Variety" min="0" max="100" value="30">'
+ +'<label for="e621Duration">Length feel</label><select id="e621Duration">'
+ +'<option value="tight">Tight — shorter</option><option value="natural" selected>Natural</option>'
+ +'<option value="roomy">Roomy — longer</option></select>'
+ +'</div></details></div>'
+ +'<label class="e-toggle"><input type="checkbox" id="e621Inst"> Instrumental only — no singing</label>'
+ +'<button type="button" class="e-create" id="e621Create">Create</button>'
+ +'<p class="e-note">Honest limits: Create plays the real instrumental bank, or Bryar sings your words in his sampled voice over the band. It is not a studio recording and not Suno.</p>'
+ +'</div>'
+
+ /* SPEECH */
+ +'<div id="e621PaneSpeech" style="display:none">'
+ +'<label class="e-toggle"><input type="checkbox" id="e621Backing" checked> Backing music on</label>'
+ +'<label for="e621Script">Script — words to speak</label>'
+ +'<textarea id="e621Script" rows="6" placeholder="Write what Bryar should say"></textarea>'
+ +'<label for="e621Tone">Tone</label><select id="e621Tone">'
+ +'<option value="warm">Warm</option><option value="deep">Deep and slow</option>'
+ +'<option value="slow">Slow and plain</option><option value="bright">Bright</option></select>'
+ +'<details class="e-fold"><summary>Advanced options</summary><div class="e-card">'
+ +'<label for="e621SpTitle">Title</label><input type="text" id="e621SpTitle" placeholder="Speech title">'
+ +'<label for="e621SpVariety">Variety — higher changes the backing pick</label>'
+ +'<input type="range" id="e621SpVariety" min="0" max="100" value="30">'
+ +'</div></details>'
+ +'<button type="button" class="e-create" id="e621Speak">Speak it</button>'
+ +'<button type="button" class="ghost" id="e621SpeakStop">■ Stop speaking</button>'
+ +'<p class="e-note">Real phone speech voice. Not a recorded narrator, and no fake voice is claimed.</p>'
+ +'</div>'
+
+ /* VISUALS */
+ +'<div id="e621PaneVisuals" style="display:none">'
+ +'<div class="e-row"><button type="button" class="gold" id="e621PickMedia">🖼 Pick photos / video</button>'
+ +'<button type="button" class="ghost" id="e621OpenPic">Open picked in Picture Editor</button></div>'
+ +'<input type="file" id="e621Media" accept="image/*,video/*" multiple style="display:none">'
+ +'<p class="e-note">Your phone picker shows Recents and albums. Picked media previews here; editing happens in the real Picture Editor. No AI pictures are generated in this app.</p>'
+ +'<div class="e-grid" id="e621Grid"></div>'
+ +'</div>'
+
+ /* REEL */
+ +'<div id="e621PaneReel" style="display:none">'
+ +'<p class="e-note">Reel cutting, recording, timeline and export are the Studio tools right below — opened for you.</p>'
+ +'</div>'
+
+ +'<nav class="e-bar" aria-label="Editor bottom bar">'
+ +'<button type="button" id="e621Home">🏠 Home</button>'
+ +'<button type="button" id="e621CreateTab" class="on">＋ Create</button>'
+ +'<button type="button" id="e621Library">☰ Library</button></nav>';
+ w.appendChild(front);w.appendChild(tools);
+
+ var chips=el('e621Chips');
+ CHIPS.forEach(function(c){
+  var b=document.createElement('button');b.type='button';b.className='chip';
+  b.dataset.chip=c;b.textContent=c;
+  b.onclick=function(){
+   var box=el('e621Styles'),cur=box.value.trim();
+   if(cur.toLowerCase().indexOf(c)>=0){
+    box.value=cur.split(',').map(function(x){return x.trim();})
+     .filter(function(x){return x.toLowerCase()!==c;}).join(', ');
+   }else box.value=cur?cur+', '+c:c;
+   syncChips();pickBankFromStyle();
+  };
+  chips.appendChild(b);
+ });
+ el('e621Close').onclick=function(){w.classList.remove('open');
+  if(window.speechSynthesis)speechSynthesis.cancel();};
+ el('e621Mode').onchange=function(){setMode(this.value);};
+ el('e621SimpleBtn').onclick=function(){setSimple(true);};
+ el('e621AdvBtn').onclick=function(){setSimple(false);};
+ el('e621Bryar').onclick=bryarFill;
+ el('e621Cmd').addEventListener('keydown',function(e){if(e.key==='Enter')bryarFill();});
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(SR){var mic=el('e621Mic');mic.style.display='';
+  mic.onclick=function(){try{var r=new SR();r.lang='en-US';
+   r.onresult=function(e){el('e621Cmd').value=e.results[0][0].transcript;bryarFill();};
+   r.onerror=function(){status('Mic did not hear that — type it instead.');};
+   r.start();status('Listening… speak your command.');}
+   catch(e){status('Mic unavailable here — type it instead.');}};}
+ el('e621AddAudio').onclick=function(){openTools();
+  var p=el('edAudioPick');if(p)p.click();
+  status('Pick an audio file — it lands on the Voice track in Studio tools.');};
+ el('e621AddVoice').onclick=function(){openTools();
+  status('Record your voice in Studio tools below, or Bryar sings with his sampled voice pack. Test voice lives in the Song studio.');
+  var t=el('songTestVoiceBtn');if(t&&el('e621Vocal').value==='bryar')status('Bryar sampled voice is the vocal. Record your own in Studio tools, or tap Create to hear him sing.');};
+ el('e621Create').onclick=function(){
+  if(el('e621Vocal').value==='mine'&&!el('e621Inst').checked){
+   openTools();status('Your vocal: record in Studio tools, then Play timeline to hear it over the instrumental. Export WAV there too.');return;}
+  var v=+el('e621Variety').value,sel=el('edBank');
+  if(sel&&v>70&&Math.random()<v/100){sel.value=Math.floor(Math.random()*sel.options.length);
+   sel.dispatchEvent(new Event('change',{bubbles:true}));}
+  createSong();};
+ el('e621Speak').onclick=createSpeech;
+ el('e621SpeakStop').onclick=function(){if(window.speechSynthesis)speechSynthesis.cancel();
+  status('Stopped speaking.');};
+ el('e621PickMedia').onclick=function(){el('e621Media').click();};
+ el('e621Media').onchange=function(e){mediaPicked(e.target.files);};
+ el('e621OpenPic').onclick=openPicture;
+ el('e621Home').onclick=function(){w.classList.remove('open');
+  var h=el('sideNavShell');if(h)h.click();};
+ el('e621CreateTab').onclick=function(){setMode('song');w.scrollTop=0;};
+ el('e621Library').onclick=function(){
+  var b=document.querySelector('#shellNav button[data-door="library"]');
+  if(b)b.click();else{w.classList.remove('open');
+   if(typeof showTab==='function')showTab('Song');}};
+ ['e621Lyrics','e621Styles','e621Title','e621Script'].forEach(function(id){
+  el(id).addEventListener('input',function(){warned=false;});});
+ setMode('song');setSimple(true);
+ return true;
+}
+function tick(){build();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+[400,1000,2000,3500,6000].forEach(function(t){setTimeout(tick,t);});
+var mo=new MutationObserver(function(){build();});
+if(document.body)mo.observe(document.body,{childList:true});
+window.Editor621={build:build,setMode:setMode,floorCheck:floorCheck};
+})();
+</script>
+
 </body>
 </html>
