@@ -346,7 +346,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 <body>
 <header>
   <button id="hamburgerBtn" class="hamburger-btn" aria-label="Open navigation">☰</button>
-  <button id="headerSearchBtn" class="header-search">Search Seraphiym · 6.14</button>
+  <button id="headerSearchBtn" class="header-search">Search Seraphiym · 6.15</button>
   <div class="header-actions"><button id="accountAvatarBtn" class="account-avatar" aria-label="Account">P</button></div>
 </header>
 <section id="topMainTabs" aria-label="Main tabs">
@@ -444,7 +444,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
   <h4>Public and system</h4><div class="directory-grid"><button data-open="public">On-phone feed room</button><button data-open="profile">Profile</button><button data-open="shortcuts">Shortcuts</button><button data-open="plans">Plans</button><button data-open="settings">Settings</button><button data-open="home">Home</button></div>
 </section>
 <div id="topBar">
-  <a id="uniReturn" href="index.html?v=614">← My Music</a>
+  <a id="uniReturn" href="index.html?v=615">← My Music</a>
   <div id="topCenter"><b>Bryar</b><span id="topTabName">Seraphiym Studio</span></div>
   <button id="navDirectory">Directory</button>
 </div>
@@ -4364,7 +4364,7 @@ nav[aria-label="Studio tabs"],#googleBottomBar{display:none!important}
 
 </style>
 <script>
-window.UNI={"app": "studio", "admin": true, "name": "Seraphiym Studio Admin", "version": "in My Music Seraphiym Admin 6.14", "v": 614, "musicName": "My Music Seraphiym Admin"};
+window.UNI={"app": "studio", "admin": true, "name": "Seraphiym Studio Admin", "version": "in My Music Seraphiym Admin 6.15", "v": 615, "musicName": "My Music Seraphiym Admin"};
 /* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
    One key for every app. Canonical localStorage keys (never rename):
    seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
@@ -6840,7 +6840,7 @@ function buildNav(){
   var scrim=document.createElement('div'); scrim.id='sideNavScrim'; scrim.setAttribute('aria-hidden','true');
   scrim.addEventListener('click',function(){closeNav();});
   var nav=document.createElement('aside'); nav.id='sideNav'; nav.setAttribute('role','navigation'); nav.setAttribute('aria-label','Seraphiym menu');
-  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.14</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
+  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.15</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
    +'<div class="side-hide-row"><button type="button" id="sideNavHideTabs" aria-pressed="false">Hide all tabs</button></div>'
    +'<div class="side-groups">';
   for(var gi=0;gi<GROUPS.length;gi++){
@@ -7810,8 +7810,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 </script>
 
-<style id="responsive-614-css">
-/* ===== 6.14 RESPONSIVE FIT (Earl screenshot 2026-12-11 20:23) =====
+<style id="responsive-615-css">
+/* ===== 6.15 RESPONSIVE FIT (Earl screenshot 2026-12-11 20:23) =====
    Content was wider than the phone: right edge clipped, type/cards
    oversized, top overlay collapsed to the hamburger row, nested fold
    heads duplicated the heading under them, Back bars ran off-screen.
@@ -7871,17 +7871,43 @@ main{padding-top:calc(var(--top-h) + 6px)!important}
   button{padding:9px 12px}
   #topOverlay button{padding:5px 9px;font-size:clamp(12px,3.6vw,15px)}
 }
+
+/* ===== 6.15 Earl add: folded viewing pages another 10% down.
+   Content only (type/cards/stories/buttons/feed/images); the top
+   25dvh overlay controls keep their size and stay tappable. ===== */
+body{font-size:clamp(12.6px,3.6vw,14.4px)}
+#topOverlay{font-size:clamp(14px,4vw,16px);overflow-y:auto;overflow-x:hidden;padding-bottom:6px;scrollbar-width:thin}
+#topOverlay>*{flex:0 0 auto}
+#topOverlay button{min-height:36px}
+h1{font-size:clamp(16.2px,4.95vw,23.4px)!important}
+h2{font-size:clamp(14.4px,4.5vw,18.9px)!important}
+h3{font-size:clamp(13.5px,4.05vw,16.2px)!important}
+h4{font-size:clamp(12.6px,3.78vw,14.4px)!important}
+#topOverlay>header h1{font-size:clamp(15px,4.6vw,19px)!important}
+.panel,.card,section.panel{padding:clamp(7.2px,2.7vw,12.6px)}
+main button,.tt-screen button{padding:8px 11px}
+.fold-foot button,.screen-fold-bar button{min-height:44px}
+.tt-media img,.tt-media video{max-height:37.8vh}
+.feed-card{min-height:61.2vh}
+.tt-caption h3{font-size:19.8px}
+.tt-top{gap:14px;padding:12.6px 14.4px 7.2px}
+.tt-top b{font-size:16.2px}
+/* story circles 10% down, labels never clipped */
+.tt-stories{max-height:none;overflow-y:visible;padding-bottom:4px}
+.story-chip{min-width:58px;padding:4px 2px}
+.story-avatar{width:50px;height:50px;margin-bottom:4px}
+.story-handle,.tt-story b{font-size:11px;line-height:1.2;white-space:normal;overflow:visible;overflow-wrap:anywhere}
 </style>
-<script id="responsive-614-js">
-/* 6.14: start with the top controls OPEN once (6.13 could persist
+<script id="responsive-615-js">
+/* 6.15: start with the top controls OPEN once (6.13 could persist
    collapsed, leaving only the hamburger row), drop duplicated fold
    headings / single-step heads / nested duplicate Back bars. */
 (function(){
 'use strict';
-if(window.__responsive614)return; window.__responsive614=true;
+if(window.__responsive615)return; window.__responsive615=true;
 try{
-  if(!localStorage.getItem('seraphiym_614_overlay_opened')){
-    localStorage.setItem('seraphiym_614_overlay_opened','1');
+  if(!localStorage.getItem('seraphiym_615_overlay_opened')){
+    localStorage.setItem('seraphiym_615_overlay_opened','1');
     localStorage.setItem('seraphiym_top_overlay_collapsed','0');
     if(window.TopOverlay)TopOverlay.setCollapsed(false);
   }
@@ -7917,7 +7943,60 @@ function run(){try{dedupe();}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 setTimeout(run,400); setTimeout(run,1500);
 document.addEventListener('click',function(){setTimeout(run,60);},true);
-window.Responsive614={dedupe:run};
+window.Responsive615={dedupe:run};
+})();
+</script>
+<script id="seraphiym-voice-cloning-js">
+/* Voice Cloning Tool — 5GB dedicated (Earl 2026-12-11). Folded station.
+   Intake/library/quota only. No training, no upload without Earl's word. */
+(function(){
+"use strict";
+var CAP=5*1024*1024*1024, KEY="seraphiym_voice_cloning_v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{files:[],used:0}}catch(e){return{files:[],used:0}}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function fmt(b){if(b<1024)return b+" B";if(b<1048576)return (b/1024).toFixed(1)+" KB";if(b<1073741824)return (b/1048576).toFixed(1)+" MB";return (b/1073741824).toFixed(2)+" GB"}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function build(){
+ if(document.getElementById("vcStation"))return;
+ var host=document.querySelector("section.panel")||document.querySelector("main")||document.body;
+ var sec=el("section","panel");sec.id="vcStation";
+ sec.innerHTML="<h2>Voice Cloning</h2><p class='small'>5 GB dedicated of the 15 GB app-data Drive. Your voice only, segment-checked. Nothing trains or uploads without your word.</p>";
+ var steps=[
+  ["Library","Minutes by tier, range map, quota. Today: ~16.6 raw sung min, mostly low E2–C3, exercises to ~306 Hz. Higher songs grow the range."],
+  ["Add voice data","Record in a quiet room, phone a hand-span away, one song per file — or pick audio. Dedupe by hash; raw never edited."],
+  ["Segment check","His voice only, slice by slice. Other voices, bands, guides out. Doubtful slices stay out, listed for your ear."],
+  ["Datasets","RVC slices 2–10 s tiered A/B; TTS spoken clips; one chorus held out as test. Tier C never silently mixed."],
+  ["Train","Honest paths: cloud GPU = hours but voice uploads elsewhere (your word only); this machine = days; paid = money. Gate stays closed until you rule a route."],
+  ["Models & packs","Versioned models and Bryar packs. A bad model never overwrites a good one. Nothing public says whose voice it is."]];
+ steps.forEach(function(st,i){
+  var d=el("details","vc-step"); if(i===0)d.open=true;
+  d.appendChild(el("summary",null,"Step "+(i+1)+" of "+steps.length+" · "+st[0]));
+  d.appendChild(el("p","small",st[1])); sec.appendChild(d);
+ });
+ var data=load(), pct=Math.min(100,data.used/CAP*100);
+ var q=el("div","small");q.id="vcQuota";
+ q.innerHTML="Quota: <b>"+fmt(data.used)+" / 5.00 GB ("+pct.toFixed(1)+"%)</b>"+
+  (pct>=95?" — PAUSED: ask before intake":pct>=85?" — warning 85%":pct>=70?" — warning 70%":"")+
+  "<div style='height:10px;background:#333;border-radius:5px;margin:6px 0'><div style='height:10px;width:"+pct+"%;background:#e8b93e;border-radius:5px'></div></div>"+
+  "5 GB holds ~83 hrs raw MP3, ~17 hrs clean WAV/slices, dozens of models.";
+ sec.appendChild(q);
+ var pick=el("input");pick.type="file";pick.accept="audio/*";pick.multiple=true;pick.id="vcPick";
+ var list=el("div","small");list.id="vcList";
+ function render(){list.innerHTML=data.files.length?data.files.map(function(f){return "• "+f.name+" — "+fmt(f.size)+" — "+f.state}).join("<br>"):"No files queued yet."}
+ pick.addEventListener("change",function(){
+  Array.prototype.forEach.call(pick.files,function(f){
+   data.files.push({name:f.name,size:f.size,state:"queued: dedupe → segment-check → label → tier → slice"});
+   data.used+=f.size;});
+  save(data);render();buildQuotaOnly();});
+ function buildQuotaOnly(){var n=document.getElementById("vcStation");if(n){n.remove();build();}}
+ sec.appendChild(el("p","small","Add voice data (queued on this phone; upload only on your word):"));
+ sec.appendChild(pick);sec.appendChild(list);render();
+ var train=el("button",null,"Train — locked until you rule a route");train.disabled=true;train.id="vcTrain";
+ sec.appendChild(train);
+ if(host.tagName==="MAIN"||host===document.body)host.appendChild(sec);else host.parentNode.insertBefore(sec,host.nextSibling);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
+window.SeraphiymVoiceCloning={capBytes:CAP,build:build};
 })();
 </script>
 </body>
