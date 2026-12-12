@@ -346,7 +346,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 <body>
 <header>
   <button id="hamburgerBtn" class="hamburger-btn" aria-label="Open navigation">☰</button>
-  <button id="headerSearchBtn" class="header-search">Search Seraphiym · 6.18</button>
+  <button id="headerSearchBtn" class="header-search">Search Seraphiym · 6.19</button>
   <div class="header-actions"><button id="accountAvatarBtn" class="account-avatar" aria-label="Account">P</button></div>
 </header>
 <section id="topMainTabs" aria-label="Main tabs">
@@ -4779,7 +4779,7 @@ nav[aria-label="Studio tabs"],#googleBottomBar{display:none!important}
 
 </style>
 <script>
-window.UNI={"app": "studio", "admin": true, "name": "Seraphiym Studio Admin", "version": "in My Music Seraphiym Admin 6.18", "v": 618, "musicName": "My Music Seraphiym Admin"};
+window.UNI={"app": "studio", "admin": true, "name": "Seraphiym Studio Admin", "version": "in My Music Seraphiym Admin 6.19", "v": 619, "musicName": "My Music Seraphiym Admin"};
 /* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
    One key for every app. Canonical localStorage keys (never rename):
    seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
@@ -7255,7 +7255,7 @@ function buildNav(){
   var scrim=document.createElement('div'); scrim.id='sideNavScrim'; scrim.setAttribute('aria-hidden','true');
   scrim.addEventListener('click',function(){closeNav();});
   var nav=document.createElement('aside'); nav.id='sideNav'; nav.setAttribute('role','navigation'); nav.setAttribute('aria-label','Seraphiym menu');
-  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.18</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
+  var html='<div class="side-head"><b>Seraphiym</b><span class="side-ver">Admin 6.19</span><button type="button" id="sideNavClose" aria-label="Close menu">\u2715</button></div>'
    +'<div class="side-hide-row"><button type="button" id="sideNavHideTabs" aria-pressed="false">Hide all tabs</button></div>'
    +'<div class="side-groups">';
   for(var gi=0;gi<GROUPS.length;gi++){
@@ -8714,6 +8714,895 @@ function addButtons(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButtons);else addButtons();
 [300,900,1800,3200].forEach(function(t){setTimeout(addButtons,t);});
 window.SeraphiymEditor={open:openEditor};
+})();
+</script>
+<style id="home-step1-css">
+/* HOME STEP 1 (Admin only): the media player IS the home screen.
+   Full-screen one-at-a-time posts under the stationary top overlay, so the
+   six doors (Player/Editor/Bryar/Ledger/Drive/Library) stay visible and
+   reachable above it. Bryar hosts at the top of home. Words = one line. */
+#homeStep1{position:fixed;left:0;right:0;bottom:0;top:25dvh;z-index:8600;
+ display:none;flex-direction:column;background:#0b0714;color:#fff;
+ box-sizing:border-box;overflow:hidden;border-top:3px solid #e8b93e;
+ font-family:inherit}
+#homeStep1.open{display:flex}
+#homeStep1 *{box-sizing:border-box}
+#homeStep1 button{font:inherit;cursor:pointer}
+#homeStep1 .hs-bryar{flex:0 0 auto;display:flex;align-items:center;gap:8px;
+ padding:7px 10px;background:linear-gradient(90deg,#241650,#120b24);
+ border-bottom:1px solid rgba(232,185,62,.5)}
+#homeStep1 .hs-bavatar{flex:0 0 auto;width:40px;height:40px;border-radius:50%;
+ display:grid;place-items:center;background:#e8b93e;color:#17102e;
+ font-weight:900;font-size:20px}
+#homeStep1 .hs-btext{flex:1 1 auto;min-width:0;line-height:1.2}
+#homeStep1 .hs-btext b{display:block;font-size:15px;color:#ffe9a8;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homeStep1 .hs-btext span{display:block;font-size:12px;color:#e8e2ff;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homeStep1 .hs-bryar button{flex:0 0 auto;min-height:44px;border-radius:999px;
+ padding:7px 11px;font-weight:800;font-size:13px;border:1px solid rgba(255,255,255,.35);
+ background:#2a1d55;color:#fff}
+#homeStep1 .hs-bryar button.hs-gold{background:#e8b93e;color:#17102e;border:0}
+#homeStep1 .hs-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;
+ background:linear-gradient(160deg,#241650,#120b24)}
+#homeStep1 .hs-art{position:absolute;inset:0;transition:background .4s}
+#homeStep1 .hs-art .hs-articon{position:absolute;inset:0;display:grid;
+ place-items:center;font-size:96px;opacity:.32}
+#homeStep1 #hsMedia{position:absolute;inset:0}
+#homeStep1 #hsMedia img,#homeStep1 #hsMedia video{width:100%;height:100%;
+ object-fit:cover;display:block;background:#000}
+#homeStep1 .hs-shade{position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 30%,transparent 52%,rgba(0,0,0,.88))}
+#homeStep1 .hs-chip{position:absolute;top:10px;left:10px;z-index:4;
+ background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);
+ border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800}
+#homeStep1 .hs-lyric{position:absolute;left:14px;right:76px;top:29%;z-index:3;
+ text-align:center;font-size:clamp(20px,6vw,29px);font-weight:900;line-height:1.25;
+ text-shadow:0 3px 14px #000;pointer-events:none;overflow-wrap:anywhere}
+#homeStep1.words-off .hs-lyric{display:none}
+#homeStep1 .hs-big{position:absolute;inset:0;z-index:2;width:100%;height:100%;
+ background:transparent;border:0;color:#fff;display:grid;place-items:center}
+#homeStep1 .hs-big i{font-style:normal;width:84px;height:84px;border-radius:50%;
+ display:grid;place-items:center;font-size:38px;background:rgba(0,0,0,.5);
+ border:2px solid rgba(255,255,255,.65);text-shadow:0 3px 12px #000;
+ transition:opacity .25s}
+#homeStep1.playing .hs-big i{opacity:0}
+#homeStep1 .hs-meta{position:absolute;left:14px;right:76px;bottom:12px;z-index:4;
+ text-shadow:0 2px 9px #000;min-width:0}
+#homeStep1 #hsArtist{font-weight:800;font-size:15px;color:#ffe9a8;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homeStep1 #hsTitle{font-size:clamp(20px,6vw,27px);font-weight:900;line-height:1.15;
+ margin:3px 0;overflow-wrap:anywhere}
+#homeStep1 #hsCaption{font-size:13px;line-height:1.35;color:#e8e2ff;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#homeStep1 .hs-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
+#homeStep1 .hs-badge{background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);
+ border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800}
+#homeStep1 #hsControls{min-height:36px;border-radius:999px;padding:5px 11px;
+ font-size:12px;font-weight:800;background:#e8b93e;color:#17102e;border:0}
+#homeStep1 .hs-rail{position:absolute;right:8px;bottom:10px;z-index:5;
+ display:flex;flex-direction:column;gap:4px;align-items:center}
+#homeStep1 .hs-rail-item{display:flex;flex-direction:column;align-items:center;gap:1px}
+#homeStep1 .hs-rail button{width:46px;height:46px;border-radius:50%;border:0;
+ background:rgba(0,0,0,.58);color:#fff;font-size:20px;font-weight:900;
+ display:grid;place-items:center;padding:0}
+#homeStep1 .hs-rail button.on{background:#e8b93e;color:#17102e}
+#homeStep1 .hs-rail button.liked{background:#e0245e;color:#fff}
+#homeStep1 .hs-rail span{font-size:10px;font-weight:800;line-height:1.1;
+ text-shadow:0 2px 6px #000;max-width:56px;text-align:center}
+#homeStep1 .hs-progressrow{flex:0 0 auto;display:flex;align-items:center;gap:8px;
+ padding:6px 12px 2px;background:#000;font-size:12px;font-weight:700}
+#homeStep1 #hsProgress{flex:1 1 auto;height:22px;display:flex;align-items:center;cursor:pointer}
+#homeStep1 #hsProgress .hs-track{position:relative;width:100%;height:5px;
+ border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}
+#homeStep1 #hsFill{position:absolute;left:0;top:0;bottom:0;width:0;background:#f5c542}
+#homeStep1 .hs-nav{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+ gap:8px;padding:4px 10px calc(6px + env(safe-area-inset-bottom));background:#000}
+#homeStep1 .hs-nav button{min-height:48px;min-width:0;flex:0 1 auto;border-radius:999px;
+ border:1px solid rgba(255,255,255,.35);background:#1d1438;color:#fff;
+ font-weight:900;font-size:16px;padding:8px 16px}
+#homeStep1 .hs-nav button.hs-gold{background:#e8b93e;color:#17102e;border:0}
+#homeStep1 #hsAdmin{flex:1 1 auto;background:#2a1d55}
+#homeStep1 #hsCount{font-size:11px;font-weight:800;color:#cfc7e8;white-space:nowrap}
+#homeStep1 .hs-toast{position:absolute;left:12px;right:12px;bottom:118px;z-index:30;
+ background:rgba(10,6,24,.96);border:1px solid #e8b93e;border-radius:14px;
+ padding:11px 13px;font-size:14px;line-height:1.4;display:none}
+#homeStep1 .hs-toast.show{display:block}
+#homeStep1 .hs-sheet{position:absolute;inset:0;z-index:40;background:#120b24;
+ display:none;flex-direction:column}
+#homeStep1 .hs-sheet.open{display:flex}
+#homeStep1 .hs-sheet-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;
+ padding:10px 12px;border-bottom:1px solid rgba(232,185,62,.5)}
+#homeStep1 .hs-sheet-head b{flex:1 1 auto;font-size:18px;color:#ffe9a8;min-width:0}
+#homeStep1 .hs-sheet-head button{width:46px;height:46px;border-radius:50%;border:0;
+ background:#2a1d55;color:#fff;font-size:20px;font-weight:900}
+#homeStep1 .hs-sheet-body{flex:1 1 auto;overflow-y:auto;padding:12px;
+ -webkit-overflow-scrolling:touch}
+#homeStep1 .hs-sheet-body h3{margin:16px 0 6px;font-size:16px;color:#ffe9a8}
+#homeStep1 .hs-sheet-body h3:first-child{margin-top:0}
+#homeStep1 .hs-sheet-body p{font-size:14px;line-height:1.45;color:#e8e2ff;margin:6px 0}
+#homeStep1 .hs-sheet-body .hs-note{font-size:13px;color:#cfc7e8}
+#homeStep1 .hs-seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#homeStep1 .hs-seg button{flex:1 1 40%;min-height:48px;border-radius:14px;
+ border:1px solid rgba(255,255,255,.35);background:#1d1438;color:#fff;
+ font-weight:800;font-size:14px;padding:8px 6px}
+#homeStep1 .hs-seg button.on{background:#e8b93e;color:#17102e;border-color:#e8b93e}
+#homeStep1 .hs-toggle{display:flex;align-items:center;gap:10px;width:100%;
+ min-height:54px;border-radius:14px;border:1px solid rgba(255,255,255,.35);
+ background:#1d1438;color:#fff;font-weight:800;font-size:15px;
+ padding:9px 12px;text-align:left;margin:8px 0}
+#homeStep1 .hs-toggle .hs-pill{margin-left:auto;flex:0 0 auto;border-radius:999px;
+ padding:5px 13px;background:#3a2a6e;color:#fff;font-size:13px}
+#homeStep1 .hs-toggle.on .hs-pill{background:#e8b93e;color:#17102e}
+#homeStep1 .hs-field{display:block;width:100%;min-height:50px;border-radius:14px;
+ border:1px solid rgba(255,255,255,.35);background:#0b0714;color:#fff;
+ font:inherit;font-size:16px;padding:11px 12px;margin:8px 0}
+#homeStep1 textarea.hs-field{min-height:104px;resize:vertical;line-height:1.4}
+#homeStep1 .hs-primary{width:100%;min-height:54px;border-radius:999px;border:0;
+ background:#e8b93e;color:#17102e;font-weight:900;font-size:17px;margin:14px 0 8px}
+#homeStep1 .hs-comment{background:rgba(255,255,255,.07);
+ border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 12px;margin:8px 0}
+#homeStep1 .hs-comment b{color:#ffe9a8}
+#homeStep1 .hs-comment p{margin:3px 0 0}
+</style>
+<script id="home-step1-js">
+/* HOME STEP 1: player is the home screen. One post at a time, folded.
+   Real posts/songs already on this phone are read (never rewritten except
+   the like/save/comment/privacy fields the person taps here). A song with
+   no audio file is a words preview and says so — no fake sound, no fake
+   posting, no contacts are ever read by this build. */
+(function(){
+'use strict';
+if(window.__homeStep1)return; window.__homeStep1=true;
+function el(id){return document.getElementById(id);}
+function lsJson(key,fallback){
+ try{var v=JSON.parse(localStorage.getItem(key)||'null');
+  return v==null?fallback:v;}catch(e){return fallback;}
+}
+function lsSet(key,value){
+ try{localStorage.setItem(key,JSON.stringify(value));return true;}
+ catch(e){return false;}
+}
+var HOME_KEY='seraphiym_home_posts_v1';
+var STATE_KEY='seraphiym_home_state_v1';
+var CONTACTS_KEY='seraphiym_home_contacts_sync_v1';
+var PRIVACY=[
+ ['Public','Anyone can see this post.'],
+ ['Followers','Only people who follow you can see this post.'],
+ ['Friends','Only your friends can see this post.'],
+ ['Only me','Private. This post stays on this phone.']];
+var SAMPLE=[
+ {id:'sample-white-horse',kind:'song',title:'Let That White Horse Ride',
+  artist:'@man born in the mud',tags:'#TestimonySong #Kingdom',
+  lines:['Let that white horse ride.','Let the King ride on.']},
+ {id:'sample-harvest',kind:'song',title:'The Harvest Is Coming',
+  artist:'@man born in the mud',tags:'#Revelation14 #Harvest',
+  lines:['The harvest is coming.','The sickle will swing.',
+   'The earth is ripe for the gathering of the King.']},
+ {id:'sample-fear-god',kind:'song',title:'Fear God and Give Him Glory',
+  artist:'@man born in the mud',tags:'#Revelation14 #PraiseJehovah',
+  lines:['Fear God and give Him glory.']},
+ {id:'sample-revolving-door',kind:'song',title:'Revolving Door',
+  artist:'@man born in the mud',tags:'#RevolvingDoor #JehovahFoundMe',
+  lines:['But Jehovah found me in the mud.','He never let me go.']},
+ {id:'sample-name',kind:'song',title:'The Name Was There All Along',
+  artist:'@man born in the mud',tags:'#Psalm8318 #TheName',
+  lines:['The name was there all along, printed plain where it belonged.']},
+ {id:'sample-psalm',kind:'text',title:'Psalm 83:18',
+  artist:'Scripture-led · Bryar checked',tags:'#Psalm8318',
+  lines:['“That men may know that thou, whose name alone is Jehovah, '+
+   'art the most high over all the earth.”']}];
+var ARTS=['linear-gradient(160deg,#7c2d12,#e8b93e)',
+ 'linear-gradient(160deg,#365314,#eab308)',
+ 'linear-gradient(160deg,#1e3a8a,#7c3aed)',
+ 'linear-gradient(160deg,#581c87,#b45309)',
+ 'linear-gradient(160deg,#134e4a,#e8b93e)',
+ 'linear-gradient(160deg,#241650,#7c3aed)'];
+var state=lsJson(STATE_KEY,{});
+['liked','saved','privacy','commentsOn','comments'].forEach(function(k){
+ if(!state[k]||typeof state[k]!=='object')state[k]={};});
+var posts=[],idx=0,playing=false,prog=0,dur=0,timer=null,mediaEl=null,
+ wordsOn=true,toastTimer=null,sessionMedia={};
+function saveState(){lsSet(STATE_KEY,state);}
+function contactsOn(){
+ try{return localStorage.getItem(CONTACTS_KEY)==='1';}catch(e){return false;}
+}
+function setContactsOn(v){
+ try{localStorage.setItem(CONTACTS_KEY,v?'1':'0');}catch(e){}
+}
+function normPrivacy(v){
+ v=String(v||'').toLowerCase();
+ if(v.indexOf('follow')>=0)return 'Followers';
+ if(v.indexOf('friend')>=0)return 'Friends';
+ if(v.indexOf('only')>=0||v.indexOf('private')>=0)return 'Only me';
+ return 'Public';
+}
+function mediaUrlOf(p){
+ var u=p.media_url||p.mediaUrl||p.media||p.mediaData||p.url||'';
+ if(typeof u!=='string')return '';
+ if(u.indexOf('/media/')===0)
+  return 'https://seraphiym-social.onrender.com'+u;
+ if(/^(data:image\/|data:video\/|data:audio\/|blob:|https?:\/\/)/.test(u))
+  return u;
+ return '';
+}
+function kindOf(p,url){
+ var k=String(p.kind||p.mediaKind||p.mediaType||p.type||'').toLowerCase();
+ if(k.indexOf('video')>=0)return 'video';
+ if(k.indexOf('image')>=0||k.indexOf('photo')>=0)return 'photo';
+ if(k.indexOf('audio')>=0||k.indexOf('song')>=0)return 'song';
+ if(url){
+  if(/^data:video\/|\.(mp4|webm|mov|mkv|3gp)(\?|#|$)/i.test(url))return 'video';
+  if(/^data:audio\/|\.(mp3|m4a|wav|ogg|aac|flac)(\?|#|$)/i.test(url))return 'song';
+  return 'photo';
+ }
+ if(k.indexOf('text')>=0)return 'text';
+ return p.lyrics?'song':'text';
+}
+function commentsOf(p){
+ var list=Array.isArray(p.comments)?p.comments:[];
+ return list.map(function(c){
+  if(typeof c==='string')return {by:'Comment',text:c};
+  return {by:String((c&&(c.by||c.author||c.name))||'Comment'),
+   text:String((c&&c.text)||'')};
+ }).filter(function(c){return c.text;});
+}
+function normalize(p,source){
+ if(!p||!(p.title||p.name||p.text))return null;
+ var url=mediaUrlOf(p);
+ var lines=Array.isArray(p.lines)?p.lines.map(String).filter(Boolean)
+  :String(p.lyrics||'').split('\n').map(function(s){return s.trim();})
+   .filter(Boolean);
+ var text=String(p.text||p.caption||'');
+ if(!lines.length&&text)lines=[text];
+ var id=String(p.id||(source+'-'+String(p.title||p.name||text).slice(0,40)));
+ var post={id:id,source:source,kind:kindOf(p,url),
+  title:String(p.title||p.name||'Untitled'),
+  artist:String(p.artist||p.creator||p.handle||'@man born in the mud'),
+  text:text,tags:String(p.tags||''),lines:lines.slice(0,40),
+  mediaUrl:url,mediaStored:!!p.mediaStored,
+  localMediaId:p.localMediaId||'',
+  likes:Number(p.likes)||0,
+  liked:!!p.liked,saved:!!p.saved,comments:commentsOf(p),
+  privacy:normPrivacy(p.privacy),
+  commentsOn:!(p.commentsOn===false||p.commentsEnabled===false||
+   p.commentsOff===true)};
+ if(id in state.liked)post.liked=!!state.liked[id];
+ if(id in state.saved)post.saved=!!state.saved[id];
+ if(id in state.privacy)post.privacy=normPrivacy(state.privacy[id]);
+ if(id in state.commentsOn)post.commentsOn=!!state.commentsOn[id];
+ if(Array.isArray(state.comments[id]))
+  post.comments=post.comments.concat(commentsOf({comments:state.comments[id]}));
+ if(sessionMedia[id])post.mediaUrl=sessionMedia[id];
+ return post;
+}
+function collect(){
+ var out=[],seenId={},seenTitle={};
+ function add(list,source){
+  if(!Array.isArray(list))return;
+  list.forEach(function(raw){
+   var p=normalize(raw,source);if(!p)return;
+   var t=p.title.toLowerCase();
+   if(seenId[p.id])return;
+   if((source==='songs'||source==='my-songs')&&seenTitle[t])return;
+   seenId[p.id]=true;seenTitle[t]=true;out.push(p);
+  });
+ }
+ add(lsJson(HOME_KEY,[]),'home');
+ add(lsJson('seraphiym_public_posts_v1',[]),'feed');
+ add(lsJson('seraphiym_public_posts',[]),'studio-feed');
+ add(lsJson('seraphiym_songs_v1',[]),'songs');
+ add(lsJson('seraphiym_my_songs',[]),'my-songs');
+ if(!out.length)SAMPLE.forEach(function(s){
+  var p=normalize(s,'starter');if(p)out.push(p);});
+ return out;
+}
+/* Write a tapped field back to the list the post came from, when it has one.
+   Starter posts and state overrides live in the home state only. */
+var SOURCE_KEYS={home:HOME_KEY,feed:'seraphiym_public_posts_v1',
+ 'studio-feed':'seraphiym_public_posts'};
+function writeBack(post,fields){
+ var key=SOURCE_KEYS[post.source];if(!key)return;
+ var list=lsJson(key,[]);if(!Array.isArray(list))return;
+ var hit=false;
+ list.forEach(function(p){
+  if(p&&String(p.id)===post.id){
+   Object.keys(fields).forEach(function(k){p[k]=fields[k];});hit=true;}
+ });
+ if(hit)lsSet(key,list);
+}
+/* Picked media bytes: same on-phone IndexedDB store the feed already uses,
+   so photo/video/audio posts survive closing the app. */
+function mediaDb(){
+ return new Promise(function(resolve,reject){
+  if(!window.indexedDB)return reject(new Error('no IndexedDB'));
+  var req=indexedDB.open('seraphiym_media_v1',1);
+  req.onupgradeneeded=function(){req.result.createObjectStore('media');};
+  req.onsuccess=function(){resolve(req.result);};
+  req.onerror=function(){reject(req.error);};
+ });
+}
+function mediaPut(key,blob,kind,name){
+ return mediaDb().then(function(db){
+  return new Promise(function(resolve,reject){
+   var tx=db.transaction('media','readwrite');
+   tx.objectStore('media').put({blob:blob,kind:kind,name:name||'',
+    type:blob.type||'',created:Date.now()},key);
+   tx.oncomplete=function(){resolve(true);};
+   tx.onerror=function(){reject(tx.error);};
+  });
+ });
+}
+function mediaGet(key){
+ return mediaDb().then(function(db){
+  return new Promise(function(resolve,reject){
+   var req=db.transaction('media','readonly').objectStore('media').get(key);
+   req.onsuccess=function(){resolve(req.result||null);};
+   req.onerror=function(){reject(req.error);};
+  });
+ });
+}
+function hydrateMedia(){
+ posts.forEach(function(p){
+  if(!p.mediaStored||p.mediaUrl)return;
+  mediaGet(p.localMediaId||p.id).then(function(rec){
+   if(rec&&rec.blob){
+    p.mediaUrl=URL.createObjectURL(rec.blob);
+    if(posts[idx]===p&&!playing)render();
+   }
+  }).catch(function(){});
+ });
+}
+function cur(){return posts[idx]||null;}
+function fmt(s){
+ if(!isFinite(s)||s<0)return '--:--';
+ s=Math.floor(s);
+ return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);
+}
+function toast(msg){
+ var t=el('hsToast');if(!t)return;
+ t.textContent=msg;t.classList.add('show');
+ if(toastTimer)clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){t.classList.remove('show');},4200);
+}
+function prompt(){
+ var p=cur(),box=el('hsPrompt');if(!box||!p)return;
+ if(playing)box.textContent='Playing — tap to pause. Words show one line at a time.';
+ else if(p.kind==='song'&&!p.mediaUrl)
+  box.textContent='Tap to play the words — no audio file on this post yet.';
+ else box.textContent='Welcome to Main. Tap to play · swipe up for next.';
+}
+function lineNow(){
+ var p=cur();if(!p)return '';
+ var lines=p.lines.length?p.lines:[p.title];
+ var i=dur>0?Math.floor((prog/dur)*lines.length):0;
+ return lines[Math.max(0,Math.min(lines.length-1,i))];
+}
+function paintProgress(){
+ var fill=el('hsFill'),time=el('hsTime'),d=el('hsDur'),ly=el('hsLyric');
+ if(fill)fill.style.width=(dur>0?Math.min(100,(prog/dur)*100):0)+'%';
+ if(time)time.textContent=fmt(prog);
+ if(d)d.textContent=dur>0?fmt(dur):'--:--';
+ if(ly)ly.textContent=lineNow();
+}
+function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+function setPlaying(v){
+ var root=el('homeStep1');
+ if(v&&mediaEl&&mediaEl.play){
+  var pr=mediaEl.play();
+  if(pr&&pr.catch)pr.catch(function(){
+   playing=false;if(root)root.classList.remove('playing');
+   el('hsBigIcon').textContent='▶';prompt();
+   toast('Tap the post again to play.');});
+  playing=true;
+ }else if(v){
+  playing=true;stopTimer();
+  timer=setInterval(function(){
+   prog+=0.25;
+   if(dur>0&&prog>=dur){goTo(idx+1,true);return;}
+   paintProgress();
+  },250);
+ }else{
+  playing=false;stopTimer();
+  if(mediaEl&&mediaEl.pause)mediaEl.pause();
+ }
+ if(root)root.classList.toggle('playing',playing);
+ var icon=el('hsBigIcon');if(icon)icon.textContent=playing?'❚❚':'▶';
+ prompt();
+}
+function render(){
+ var p=cur();if(!p)return;
+ stopTimer();
+ var host=el('hsMedia');host.innerHTML='';mediaEl=null;
+ el('hsArt').style.background=ARTS[idx%ARTS.length];
+ el('hsArtIcon').textContent=p.kind==='song'?'♪':p.kind==='video'?'▶':
+  p.kind==='photo'?'▣':'📖';
+ el('hsArtIcon').style.display=p.mediaUrl&&p.kind!=='song'?'none':'grid';
+ if(p.mediaUrl&&p.kind==='video'){
+  mediaEl=document.createElement('video');
+  mediaEl.src=p.mediaUrl;mediaEl.playsInline=true;
+  mediaEl.setAttribute('playsinline','');
+  mediaEl.preload='metadata';
+  host.appendChild(mediaEl);
+ }else if(p.mediaUrl&&p.kind==='photo'){
+  var img=document.createElement('img');
+  img.src=p.mediaUrl;img.alt=p.title;host.appendChild(img);
+ }else if(p.mediaUrl&&p.kind==='song'){
+  mediaEl=document.createElement('audio');
+  mediaEl.src=p.mediaUrl;mediaEl.preload='metadata';
+  host.appendChild(mediaEl);
+ }
+ if(mediaEl){
+  dur=0;
+  mediaEl.addEventListener('loadedmetadata',function(){
+   dur=mediaEl.duration||0;paintProgress();});
+  mediaEl.addEventListener('timeupdate',function(){
+   prog=mediaEl.currentTime||0;
+   if(mediaEl.duration)dur=mediaEl.duration;
+   paintProgress();});
+  mediaEl.addEventListener('ended',function(){goTo(idx+1,true);});
+  mediaEl.addEventListener('error',function(){
+   toast('That media file would not play on this phone.');});
+ }else{
+  dur=Math.max(12,(p.lines.length||1)*5);
+ }
+ el('hsArtist').textContent=p.artist;
+ el('hsTitle').textContent=p.title;
+ el('hsCaption').textContent=[p.text,p.tags].filter(Boolean).join(' ');
+ el('hsBadgeKind').textContent=
+  (p.kind==='song'?'♪ Song':p.kind==='video'?'▶ Video':
+   p.kind==='photo'?'▣ Photo':'📖 Text')+
+  (p.source==='starter'?' · starter':'')+
+  (p.kind==='song'&&!p.mediaUrl?' · words preview':'');
+ el('hsBadgePrivacy').textContent='🔒 '+p.privacy;
+ el('hsBadgeComments').textContent=p.commentsOn?
+  '💬 Comments on':'💬 Comments off';
+ el('hsChip').textContent='🏠 Main · '+(idx+1)+' of '+posts.length;
+ var like=el('hsLike');
+ like.classList.toggle('liked',p.liked);
+ el('hsLikeN').textContent='Like'+(p.likes?' · '+(p.likes+(p.liked?1:0)):'');
+ var save=el('hsSave');
+ save.classList.toggle('on',p.saved);
+ el('hsSaveN').textContent=p.saved?'Saved':'Save';
+ el('hsTalkN').textContent='Talk'+(p.comments.length?' · '+p.comments.length:'');
+ el('hsWords').classList.toggle('on',wordsOn);
+ el('homeStep1').classList.toggle('words-off',!wordsOn);
+ paintProgress();prompt();
+}
+function goTo(n,keepPlaying){
+ if(!posts.length)return;
+ var was=playing||keepPlaying;
+ setPlaying(false);
+ idx=((n%posts.length)+posts.length)%posts.length;
+ prog=0;render();
+ if(was)setPlaying(true);
+}
+function refresh(keepId){
+ posts=collect();
+ if(keepId){
+  var i=posts.findIndex(function(p){return p.id===keepId;});
+  if(i>=0)idx=i;
+ }
+ if(idx>=posts.length)idx=0;
+ render();hydrateMedia();
+}
+/* ---------- sheets: Talk / Post composer / Post controls ---------- */
+function h(tag,cls,text){
+ var n=document.createElement(tag);
+ if(cls)n.className=cls;
+ if(text!=null)n.textContent=text;
+ return n;
+}
+function openSheet(title){
+ setPlaying(false);
+ el('hsSheetTitle').textContent=title;
+ var body=el('hsSheetBody');body.innerHTML='';
+ el('hsSheet').classList.add('open');
+ return body;
+}
+function closeSheet(){el('hsSheet').classList.remove('open');}
+function segControl(options,current,onPick){
+ var box=h('div','hs-seg'),value=current;
+ options.forEach(function(opt){
+  var b=h('button','',opt);b.type='button';
+  b.setAttribute('aria-pressed',opt===value?'true':'false');
+  if(opt===value)b.classList.add('on');
+  b.onclick=function(){
+   value=opt;
+   box.querySelectorAll('button').forEach(function(x){
+    x.classList.toggle('on',x===b);
+    x.setAttribute('aria-pressed',x===b?'true':'false');});
+   onPick(opt);
+  };
+  box.appendChild(b);
+ });
+ return box;
+}
+function toggleControl(label,current,onPick){
+ var value=!!current;
+ var b=h('button','hs-toggle');b.type='button';
+ b.setAttribute('role','switch');
+ var name=h('span','',label),pill=h('span','hs-pill',value?'On':'Off');
+ b.appendChild(name);b.appendChild(pill);
+ b.classList.toggle('on',value);
+ b.setAttribute('aria-checked',value?'true':'false');
+ b.onclick=function(){
+  value=!value;
+  b.classList.toggle('on',value);
+  b.setAttribute('aria-checked',value?'true':'false');
+  pill.textContent=value?'On':'Off';
+  onPick(value);
+ };
+ return b;
+}
+function privacyBlock(body,current,onPick){
+ body.appendChild(h('h3','','Who can see this post?'));
+ var note=h('p','hs-note','');
+ function show(v){
+  var hit=PRIVACY.filter(function(x){return x[0]===v;})[0];
+  note.textContent=(hit?hit[1]+' ':'')+
+   'Your choice is saved with the post on this phone. This build does '+
+   'not post to the public server yet, so Public, Followers and Friends '+
+   'take effect when that step is wired. Only me never leaves this phone.';
+ }
+ body.appendChild(segControl(PRIVACY.map(function(x){return x[0];}),
+  current,function(v){show(v);onPick(v);}));
+ body.appendChild(note);show(current);
+}
+function commentsBlock(body,current,onPick){
+ body.appendChild(h('h3','','Comments'));
+ body.appendChild(toggleControl('Comments on this post',current,onPick));
+ body.appendChild(h('p','hs-note',
+  'On: people can talk under this post. Off: Talk shows “Comments are '+
+  'off for this post” and no new comments can be added.'));
+}
+function contactsBlock(body){
+ body.appendChild(h('h3','','Find friends'));
+ var status=h('p','hs-note','');
+ function show(v){
+  status.textContent=v?
+   'Choice saved on this phone: On. No contacts have been read, '+
+   'uploaded or synced — that only happens later, after you give '+
+   'permission. This build does not access your contacts.':
+   'Off. Your contacts are not read, uploaded or synced.';
+ }
+ body.appendChild(toggleControl(
+  'Find friends from my contacts (optional)',contactsOn(),
+  function(v){setContactsOn(v);show(v);}));
+ body.appendChild(h('p','hs-note',
+  'Optional, and off unless you turn it on. Turning it on here only '+
+  'saves your choice on this phone — no contacts are accessed without '+
+  'your permission in a later step.'));
+ body.appendChild(status);show(contactsOn());
+}
+function openTalk(){
+ var p=cur();if(!p)return;
+ var body=openSheet('💬 Talk — '+p.title);
+ if(!p.commentsOn){
+  body.appendChild(h('p','','Comments are off for this post.'));
+  body.appendChild(h('p','hs-note',
+   'Turn comments on in ⚙ Post controls if you want people to talk here.'));
+  return;
+ }
+ if(!p.comments.length)
+  body.appendChild(h('p','hs-note','No comments yet. Start the talk kindly.'));
+ p.comments.forEach(function(c){
+  var box=h('div','hs-comment');
+  box.appendChild(h('b','',c.by));
+  box.appendChild(h('p','',c.text));
+  body.appendChild(box);
+ });
+ var input=h('textarea','hs-field');
+ input.placeholder='Write a kind comment…';
+ input.setAttribute('aria-label','Write a comment');
+ body.appendChild(input);
+ var btn=h('button','hs-primary','Post comment');btn.type='button';
+ btn.onclick=function(){
+  var text=input.value.trim();if(!text)return;
+  var comment={by:'You',text:text};
+  p.comments.push(comment);
+  if(!Array.isArray(state.comments[p.id]))state.comments[p.id]=[];
+  state.comments[p.id].push(comment);saveState();
+  writeBack(p,{comments:p.comments});
+  render();openTalk();
+  toast('Comment saved on this phone.');
+ };
+ body.appendChild(btn);
+}
+function openControls(){
+ var p=cur();if(!p)return;
+ var body=openSheet('⚙ Post controls');
+ body.appendChild(h('p','',p.title+' — '+p.artist+
+   '. Admin controls this post on Main.'));
+ var privacy=p.privacy,commentsOn=p.commentsOn;
+ privacyBlock(body,privacy,function(v){privacy=v;});
+ commentsBlock(body,commentsOn,function(v){commentsOn=v;});
+ contactsBlock(body);
+ var btn=h('button','hs-primary','Save post controls');btn.type='button';
+ btn.onclick=function(){
+  p.privacy=privacy;p.commentsOn=commentsOn;
+  state.privacy[p.id]=privacy;
+  state.commentsOn[p.id]=commentsOn;saveState();
+  writeBack(p,{privacy:privacy,commentsOn:commentsOn});
+  closeSheet();render();
+  toast('Saved on this phone: '+privacy+' · comments '+
+   (commentsOn?'on':'off')+'.');
+ };
+ body.appendChild(btn);
+}
+function openComposer(){
+ var body=openSheet('＋ Publish to Main — from Admin');
+ var kind='Song',privacy='Public',commentsOn=true;
+ body.appendChild(h('h3','','What are you posting?'));
+ var file=h('input','hs-field');file.type='file';
+ file.setAttribute('aria-label','Choose a media file (optional)');
+ var fileNote=h('p','hs-note','');
+ function setKind(k){
+  kind=k;
+  file.accept=k==='Song'?'audio/*':k==='Video'?'video/*':
+   k==='Photo'?'image/*':'';
+  file.disabled=k==='Text';
+  fileNote.textContent=k==='Text'?
+   'Text posts need no file — your words are the post.':
+   'Optional: pick the '+k.toLowerCase()+' file from this phone. '+
+   'It is saved on this phone with the post.';
+ }
+ body.appendChild(segControl(['Song','Video','Photo','Text'],'Song',setKind));
+ var title=h('input','hs-field');title.type='text';
+ title.placeholder='Title';title.setAttribute('aria-label','Post title');
+ body.appendChild(title);
+ var words=h('textarea','hs-field');
+ words.placeholder='Words — one line at a time. Press Enter for the next line.';
+ words.setAttribute('aria-label','Words, one line at a time');
+ body.appendChild(words);
+ var tags=h('input','hs-field');tags.type='text';
+ tags.placeholder='Tags (optional) — #TestimonySong';
+ tags.setAttribute('aria-label','Tags (optional)');
+ body.appendChild(tags);
+ body.appendChild(file);body.appendChild(fileNote);setKind('Song');
+ privacyBlock(body,privacy,function(v){privacy=v;});
+ commentsBlock(body,commentsOn,function(v){commentsOn=v;});
+ contactsBlock(body);
+ var status=h('p','hs-note','');body.appendChild(status);
+ var btn=h('button','hs-primary','Publish to Main');btn.type='button';
+ btn.onclick=function(){
+  var t=title.value.trim(),w=words.value.trim();
+  if(!t&&!w){
+   status.textContent='Add a title or some words first.';return;}
+  btn.disabled=true;status.textContent='Saving on this phone…';
+  var lines=w.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+  var post={id:'home-'+Date.now().toString(36),
+   kind:kind.toLowerCase(),title:t||lines[0]||'Untitled',
+   artist:'@man born in the mud',text:lines.join(' '),tags:tags.value.trim(),
+   lines:lines,likes:0,liked:false,saved:false,comments:[],
+   privacy:privacy,commentsOn:commentsOn};
+  var chosen=file.files&&file.files[0];
+  function finish(mediaNote){
+   var list=lsJson(HOME_KEY,[]);
+   if(!Array.isArray(list))list=[];
+   list.unshift(post);
+   if(!lsSet(HOME_KEY,list)){
+    status.textContent='This phone would not save the post (storage full?).';
+    btn.disabled=false;return;
+   }
+   closeSheet();refresh(post.id);idx=0;prog=0;render();
+   toast('Published to Main on this phone ('+privacy+', comments '+
+    (commentsOn?'on':'off')+'). '+mediaNote+
+    'It is not posted to the public server yet — that is a later step.');
+  }
+  if(chosen&&kind!=='Text'){
+   sessionMedia[post.id]=URL.createObjectURL(chosen);
+   mediaPut(post.id,chosen,post.kind,chosen.name).then(function(){
+    post.mediaStored=true;post.localMediaId=post.id;
+    finish('Media saved with it. ');
+   }).catch(function(){
+    finish('Media plays this session only — this phone would not store it. ');
+   });
+  }else finish('');
+ };
+ body.appendChild(btn);
+ body.appendChild(h('p','hs-note',
+  'Admin runs Main from here. Honest note: Publish to Main saves the '+
+  'post on this phone and puts it first on Main. Public server posting '+
+  'is a later step — nothing here claims the public can see it yet.'));
+}
+/* ---------- build / open / close ---------- */
+function build(){
+ if(el('homeStep1'))return;
+ var w=document.createElement('section');w.id='homeStep1';
+ w.setAttribute('aria-label','Main — Bible-based social home player, run from Admin');
+ w.innerHTML=
+  '<div class="hs-bryar"><div class="hs-bavatar">B</div>'+
+  '<div class="hs-btext"><b>Bryar — host of Main</b>'+
+  '<span id="hsPrompt">Welcome home.</span></div>'+
+  '<button type="button" id="hsAsk">Ask Bryar</button>'+
+  '<button type="button" id="hsCompose" class="hs-gold">＋ Post</button></div>'+
+  '<div class="hs-stage" id="hsStage">'+
+  '<div class="hs-art" id="hsArt"><div class="hs-articon" id="hsArtIcon">♪</div></div>'+
+  '<div id="hsMedia"></div><div class="hs-shade"></div>'+
+  '<div class="hs-chip" id="hsChip">🏠 Main · home player</div>'+
+  '<div class="hs-lyric" id="hsLyric"></div>'+
+  '<button type="button" class="hs-big" id="hsBig" aria-label="Play or pause">'+
+  '<i id="hsBigIcon">▶</i></button>'+
+  '<div class="hs-meta"><div id="hsArtist"></div><div id="hsTitle"></div>'+
+  '<div id="hsCaption"></div><div class="hs-badges">'+
+  '<span class="hs-badge" id="hsBadgeKind"></span>'+
+  '<span class="hs-badge" id="hsBadgePrivacy"></span>'+
+  '<span class="hs-badge" id="hsBadgeComments"></span>'+
+  '<button type="button" id="hsControls">⚙ Post controls</button>'+
+  '</div></div>'+
+  '<div class="hs-rail">'+
+  '<div class="hs-rail-item"><button type="button" id="hsLike" aria-label="Like">♥</button><span id="hsLikeN">Like</span></div>'+
+  '<div class="hs-rail-item"><button type="button" id="hsTalk" aria-label="Talk">💬</button><span id="hsTalkN">Talk</span></div>'+
+  '<div class="hs-rail-item"><button type="button" id="hsSave" aria-label="Save">▣</button><span id="hsSaveN">Save</span></div>'+
+  '<div class="hs-rail-item"><button type="button" id="hsShare" aria-label="Share">↗</button><span>Share</span></div>'+
+  '<div class="hs-rail-item"><button type="button" id="hsWords" aria-label="Words">Aa</button><span>Words</span></div>'+
+  '</div></div>'+
+  '<div class="hs-progressrow"><span id="hsTime">0:00</span>'+
+  '<div id="hsProgress" aria-label="Seek"><div class="hs-track">'+
+  '<i id="hsFill"></i></div></div><span id="hsDur">--:--</span></div>'+
+  '<div class="hs-nav"><button type="button" id="hsBack">‹ Back</button>'+
+  '<button type="button" id="hsAdmin">🔧 Admin controls</button>'+
+  '<button type="button" id="hsNext" class="hs-gold">Next ›</button></div>'+
+  '<div class="hs-toast" id="hsToast" aria-live="polite"></div>'+
+  '<div class="hs-sheet" id="hsSheet"><div class="hs-sheet-head">'+
+  '<b id="hsSheetTitle"></b>'+
+  '<button type="button" id="hsSheetClose" aria-label="Close">✕</button></div>'+
+  '<div class="hs-sheet-body" id="hsSheetBody"></div></div>';
+ document.body.appendChild(w);
+ el('hsBig').onclick=function(){setPlaying(!playing);};
+ el('hsBack').onclick=function(){goTo(idx-1,false);};
+ el('hsNext').onclick=function(){goTo(idx+1,false);};
+ el('hsCompose').onclick=openComposer;
+ el('hsAdmin').onclick=function(){
+  closeHome();setDoorOn('');
+  var nav=el('shellNav');
+  if(nav){nav.setAttribute('aria-label','Admin controls — six doors');
+   nav.title='Admin controls';}
+ };
+ el('hsControls').onclick=openControls;
+ el('hsTalk').onclick=openTalk;
+ el('hsSheetClose').onclick=closeSheet;
+ el('hsAsk').onclick=function(){
+  closeHome();
+  if(window.SeraphiymShell&&window.SeraphiymShell.go)window.SeraphiymShell.go('bryar');
+ };
+ el('hsLike').onclick=function(){
+  var p=cur();if(!p)return;
+  p.liked=!p.liked;state.liked[p.id]=p.liked;saveState();
+  writeBack(p,{liked:p.liked});render();
+ };
+ el('hsSave').onclick=function(){
+  var p=cur();if(!p)return;
+  p.saved=!p.saved;state.saved[p.id]=p.saved;saveState();
+  writeBack(p,{saved:p.saved});render();
+  toast(p.saved?'Saved on this phone.':'Removed from saved.');
+ };
+ el('hsWords').onclick=function(){
+  wordsOn=!wordsOn;render();
+  toast(wordsOn?'Words on — one line at a time.':'Words off.');
+ };
+ el('hsShare').onclick=function(){
+  var p=cur();if(!p)return;
+  var text=p.title+' — '+p.artist+(p.tags?' '+p.tags:'');
+  if(navigator.share){
+   navigator.share({title:p.title,text:text}).catch(function(){});
+  }else if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(text).then(function(){
+    toast('Copied — paste it anywhere to share.');}).catch(function(){});
+  }else toast(text);
+ };
+ el('hsProgress').onclick=function(e){
+  if(!(dur>0))return;
+  var r=el('hsProgress').getBoundingClientRect();
+  var frac=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  prog=frac*dur;
+  if(mediaEl)mediaEl.currentTime=prog;
+  paintProgress();
+ };
+ var tx=null,ty=null;
+ var stage=el('hsStage');
+ stage.addEventListener('touchstart',function(e){
+  tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+ stage.addEventListener('touchend',function(e){
+  if(tx==null||el('hsSheet').classList.contains('open'))return;
+  var dx=e.changedTouches[0].clientX-tx,
+      dy=e.changedTouches[0].clientY-ty;
+  tx=ty=null;
+  if(Math.abs(dy)>50&&Math.abs(dy)>=Math.abs(dx))
+   goTo(idx+(dy<0?1:-1),false);
+  else if(Math.abs(dx)>60)goTo(idx+(dx<0?1:-1),false);
+ },{passive:true});
+ document.addEventListener('keydown',function(e){
+  if(!w.classList.contains('open'))return;
+  var tag=e.target&&e.target.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+  if(e.key==='ArrowDown'||e.key==='ArrowRight')goTo(idx+1,false);
+  else if(e.key==='ArrowUp'||e.key==='ArrowLeft')goTo(idx-1,false);
+  else if(e.key===' '){e.preventDefault();setPlaying(!playing);}
+ });
+}
+function adjustTop(){
+ var top=el('topOverlay'),w=el('homeStep1');
+ if(!top||!w||!top.getBoundingClientRect)return;
+ var bottom=top.getBoundingClientRect().bottom;
+ if(bottom>0&&bottom<window.innerHeight*0.6)w.style.top=bottom+'px';
+}
+function setDoorOn(k){
+ var nav=el('shellNav');if(!nav)return;
+ nav.querySelectorAll('button').forEach(function(b){
+  b.classList.toggle('on',b.dataset.door===k);});
+}
+function openHome(){
+ build();labelDoors();adjustTop();
+ ['publicHome','playerWin','ledgerWin','editorWin'].forEach(function(id){
+  var n=el(id);if(n)n.classList.remove('open');});
+ document.body.classList.remove('side-nav-open','tt-open');
+ el('homeStep1').classList.add('open');
+ setDoorOn('player');
+ if(!posts.length)refresh();
+ else render();
+}
+function closeHome(){
+ setPlaying(false);closeSheet();
+ var w=el('homeStep1');if(w)w.classList.remove('open');
+}
+function labelDoors(){
+ var nav=el('shellNav');
+ if(nav){
+  nav.setAttribute('aria-label','Admin controls — six doors');
+  nav.title='Admin controls';
+  nav.querySelectorAll('button').forEach(function(b){
+   if(b.dataset.door==='player'&&b.textContent.indexOf('Main')<0)
+    b.innerHTML='<span class="ic">▶</span>Main';
+  });
+ }
+ var side=el('sideNavShell');
+ if(side)side.textContent='🏠 Main — home player';
+}
+function wrapShell(){
+ if(window.SeraphiymShell&&!window.SeraphiymShell.__homeStep1){
+  window.SeraphiymShell.__homeStep1=true;
+  window.SeraphiymShell.home=openHome;
+  window.SeraphiymShell.player=openHome;
+ }
+}
+/* Six doors stay behind/above home: Player door IS home now; every other
+   door closes home and runs its existing engine untouched. */
+document.addEventListener('click',function(e){
+ var t=e.target;
+ if(!t||!t.closest)return;
+ if(t.closest('#topOverlayToggle')){
+  setTimeout(adjustTop,350);return;
+ }
+ var door=t.closest('#shellNav button[data-door]');
+ if(door){
+  if(door.dataset.door==='player'){
+   e.preventDefault();e.stopPropagation();openHome();
+  }else closeHome();
+  return;
+ }
+ if(t.closest('#sideNavShell')){
+  e.preventDefault();e.stopPropagation();openHome();
+ }
+},true);
+function install(){
+ build();wrapShell();labelDoors();adjustTop();
+ posts=collect();idx=0;prog=0;render();hydrateMedia();
+ openHome();
+}
+if(document.readyState==='loading')
+ document.addEventListener('DOMContentLoaded',install);
+else install();
+[300,900,1800,3200].forEach(function(t){
+ setTimeout(function(){wrapShell();labelDoors();adjustTop();},t);});
+window.addEventListener('resize',adjustTop);
+window.SeraphiymHome={open:openHome,close:closeHome,
+ next:function(){goTo(idx+1,false);},
+ back:function(){goTo(idx-1,false);},
+ refresh:refresh,
+ posts:function(){return posts.slice();},
+ index:function(){return idx;}};
 })();
 </script>
 </body>
